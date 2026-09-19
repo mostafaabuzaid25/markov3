@@ -1,9 +1,11 @@
 ---
-name: VSCodium Web IDE + Ollama [1.135.06055] [2026]
+name: "VSCodium Server + Ollama [1.135.06055] [2026]"
 category: Interactive Apps
 subcategory: Servers
 role: batch_connect
 description: |
-  Browser-based VSCodium IDE (serve-web) with a local Ollama backend and
-  the Continue AI extension preinstalled.
+  Launch a [VSCodium] serve-web IDE on the Markov3 cluster with a local
+  Ollama backend and the Continue AI extension preinstalled.
+
+  [VSCodium]: https://vscodium.com/
 icon: fas://code

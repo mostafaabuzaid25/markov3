@@ -275,7 +275,46 @@ The first launch downloads a large dependency tree (PyTorch, Transformers, NVIDI
 
 ---
 
-## 6. Creating a New Containerized OOD App
+## 6. VSCodium + Ollama App — `mxa1026_vscodium`
+
+Location: `/home/mxa1026/ondemand/dev/markov3/mxa1026_vscodium`
+
+### 6.1 What it does
+
+Browser-based VSCodium IDE (`codium-server`, the reh-web build) running **directly on the compute node** — no container, same architecture as `mxa1026_codeserver`. A per-session Ollama backend on a dynamic port powers the preinstalled Continue extension.
+
+### 6.2 How it differs from `mxa1026_codeserver`
+
+| | code-server app | vscodium app |
+|---|---|---|
+| Server | `code-server` on `0.0.0.0:$port` | `codium-server` on `127.0.0.1:$UPSTREAM_PORT` + `proxy.py` on `0.0.0.0:$port` |
+| Auth | `--auth=password` + `key` cookie + POST `/login` | `--connection-token` + `?tkn=` / `vscode-tkn` cookie |
+| Working dir | positional arg | `--default-folder` + `?folder=` in connect URL |
+| conn_params | `code_server_version` | `token`, `working_dir` |
+| Runtime | `/usr/local/software/code-server` | scratch: `vscodium-runtime/vscodium-web`, `ollama-runtime/{bin,lib}` |
+
+### 6.3 Why `proxy.py` is still needed
+
+This portal has **only `/rnode/`** (`/node/` 404s). `/rnode/` strips the prefix before forwarding, but `codium-server` is a base-path-aware backend — it is launched with `--server-base-path /rnode/<host>/<port>` so every absolute URL it emits already carries the prefix. `proxy.py` listens on the `connection.yml` port, re-adds `$BASE_PATH` to each stripped request path, and forwards to `127.0.0.1:$UPSTREAM_PORT` over plain HTTP. It also relays WebSocket upgrades (required — the workbench's remote extension host connects over WS through the same base path).
+
+Verified locally: `?tkn=` → `302` + `Set-Cookie: vscode-tkn=<token>` → workbench HTML, static assets (19MB workbench.js) stream correctly, `vscode-tkn` cookie alone authenticates, bad/missing token → 403.
+
+### 6.4 Runtimes on scratch
+
+- `codium-server`: `/scratch/markov3/users/vscodium-runtime/vscodium-web/bin/codium-server` (reh-web tarball; self-heals via curl if missing). The **desktop** VSCodium tarball (`vscodium-runtime/codium`, Electron) is a different artifact used by the deployed `usr/` VNC variant — do not confuse them.
+- `ollama`: `/scratch/markov3/users/ollama-runtime/{bin,lib}` — extracted from `rhel9-ollama.sif`'s `/usr/local/{bin/ollama,lib/ollama}`; runs fine on the host (same RHEL9 glibc).
+- **Shared model seed:** `/scratch/markov3/users/ollama-runtime/models` — the image's `/opt/ollama/models` copied out (26G: llama3.1:8b, mistral:7b, qwen2.5:14b, phi4:14b, nomic-embed-text). `script.sh` `cp -asn`-seeds each user's `/scratch/markov3/users/$USER/ollama/models` every launch (instant, idempotent); it also deletes dangling symlinks first so stores seeded from inside the container (target `/opt/ollama/models/...`, which does not exist on the host) self-heal.
+- Continue VSIX: `/scratch/markov3/users/vscodium-web-ext/Continue.continue-2.1.0/extension` → symlinked into `$VSC_DATA/extensions`; `~/.continue/config.yaml` is rewritten each launch with the session's `OLLAMA_LOCAL_PORT`.
+
+### 6.5 Notes
+
+- `working_dir` is resolved in `before.sh.erb` (dir exists → itself, file → dirname, else `$HOME`) and exported as a conn_param so `view.html.erb` can add `?folder=` to the connect URL.
+- GPU: no container, so no `--nv` needed — `ollama serve` detects host CUDA directly.
+- `ollama serve` needs `lib/ollama` next to `bin/ollama` — keep the `runtime/{bin,lib}` layout.
+
+---
+
+## 7. Creating a New Containerized OOD App
 
 Use `mxa1026_cops` or `mxa1026_ollama` as a template. The minimal files are:
 
@@ -303,7 +342,7 @@ Checklist:
 
 ---
 
-## 7. Deployment
+## 8. Deployment
 
 The dev tree is at `/home/mxa1026/ondemand/dev/markov3`. OOD does **not** automatically pick up apps from this directory on the dev node. An administrator must sync them to the OOD web node's app directory (commonly `/var/www/ood/apps/sys/` or the equivalent for this site).
 
@@ -311,9 +350,9 @@ Until an admin deploys, only the developer may see the app, or it may not be vis
 
 ---
 
-## 8. Debugging
+## 9. Debugging
 
-### 8.1 Session output directory
+### 9.1 Session output directory
 
 Every interactive session writes to:
 
@@ -330,7 +369,7 @@ Key files:
 - `script.sh` — the rendered `template/script.sh.erb`.
 - `proxy.py` / other copied assets — the rendered `template/` files.
 
-### 8.2 Common errors
+### 9.2 Common errors
 
 | Symptom | Likely cause | Fix |
 |--------|---------------|-----|
@@ -342,7 +381,7 @@ Key files:
 | CORS / mixed-content errors | Open WebUI or COPS makes absolute requests to a different origin | The backend must be configured or the proxy must rewrite absolute URLs |
 | Slow asset loading | Single-threaded proxy or per-request TLS handshakes | Use `ThreadingHTTPServer` and keep `log_message` quiet |
 
-### 8.3 Live tests
+### 9.3 Live tests
 
 From the login node you can usually reach the compute node by its short name or IP if the cluster network allows it. Test the service directly:
 
@@ -359,7 +398,7 @@ curl -sS -o /dev/null -w "%{http_code}\n" http://127.0.0.1:$PORT/
 
 ---
 
-## 9. Historical Notes and Decisions
+## 10. Historical Notes and Decisions
 
 - **COPS target changed from `192.168.216.44:443` to `cops.priv.cwru.edu` and back.** `cops.priv.cwru.edu` resolves to the same IP inside the cluster but is not resolvable from all clients. The IP is kept as the upstream target to avoid DNS issues.
 - **COPS proxy evolution:** started as a raw TCP-to-TLS tunnel, became an HTTP/HTTPS reverse proxy, gained WebSocket support, briefly gained response-body URL rewriting for the iDRAC console, then was reverted to the simpler reverse-proxy behavior because response rewriting was fragile and the iDRAC DNS issue is client-side.
@@ -367,7 +406,7 @@ curl -sS -o /dev/null -w "%{http_code}\n" http://127.0.0.1:$PORT/
 
 ---
 
-## 10. References
+## 11. References
 
 - OnDemand `rnode`/`node` reverse proxy docs: `https://osc.github.io/ood-documentation/latest/how-tos/app-development/interactive/view.html`
 - OnDemand batch connect template variables: `https://osc.github.io/ood-documentation/latest/how-tos/app-development/interactive/template.html`

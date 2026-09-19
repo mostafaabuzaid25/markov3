@@ -3,9 +3,6 @@
 
   # Generate form id, based on host and port
   form_id = Digest::SHA1.hexdigest("--" + host.to_s + "--" + port.to_s + "--")
-
-  # Folder the workbench opens on connect (falls back to $HOME upstream)
-  folder = working_dir.to_s.empty? ? "" : "&folder=#{ERB::Util.url_encode(working_dir)}"
 %>
 
 <script type="text/javascript">
@@ -26,7 +23,10 @@
 
 <form id="<%= form_id %>" action="/rnode/<%= host %>/<%= port %>/" method="get" target="_blank">
   <input type="hidden" name="tkn" value="<%= token %>">
-  <button class="btn btn-primary" type="submit" formaction="/rnode/<%= host %>/<%= port %>/?tkn=<%= token %><%= folder %>">
+  <% unless working_dir.to_s.empty? %>
+  <input type="hidden" name="folder" value="<%= working_dir %>">
+  <% end %>
+  <button class="btn btn-primary" type="submit">
     <i class="fa fa-code"></i> Connect to VSCodium
   </button>
 </form>

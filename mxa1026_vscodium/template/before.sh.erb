@@ -25,8 +25,11 @@ export BASE_PATH="/rnode/${host}/${port}"
 # Connection token required by codium-server (?tkn= / vscode-tkn cookie).
 export token="$(create_passwd 32)"
 
-# Folder opened in the workbench and used for the ?folder= connect URL.
+# Folder opened in the workbench: resolved here so connection.yml and
+# script.sh agree on the final path (file picks collapse to their dir).
 export working_dir="<%= context.working_dir %>"
+[[ -d "$working_dir" ]] || working_dir="$HOME"
+[[ -f "$working_dir" ]] && working_dir="$(dirname "$working_dir")"
 
 # Make sure the generated app script is executable for the wrapper.
 chmod +x "${PWD}/script.sh" 2>/dev/null || true

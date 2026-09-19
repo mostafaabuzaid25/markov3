@@ -5,7 +5,24 @@
   </p>
   <p>
     The <strong>Continue</strong> extension is preinstalled and preconfigured
-    to use this session's local Ollama backend (llama3.2:1b + pre-seeded
-    models). Settings persist in <code>~/.local/share/ondemand/vscodium-web</code>.
+    to use this session's local Ollama backend (llama3.2:1b is pulled
+    automatically on first launch). Settings persist in
+    <code>~/.local/share/ondemand/vscodium-web</code>.
   </p>
+</div>
+
+<div class="card mt-3">
+  <div class="card-header">
+    <span>Session logs</span>
+  </div>
+  <div class="card-body">
+    <details>
+      <summary>Session logs</summary>
+      <% if File.exist?(output_file) %>
+        <pre class="bg-light p-2 border" style="max-height: 300px; overflow: auto;"><%= File.read(output_file) %></pre>
+      <% else %>
+        <p class="text-muted">No output log available yet.</p>
+      <% end %>
+    </details>
+  </div>
 </div>
