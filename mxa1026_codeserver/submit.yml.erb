@@ -67,6 +67,10 @@ batch_connect:
     # image's ollama — script.sh stages ollama from scratch instead.
     SINGULARITY_BIND="$HOME,/run,/usr/local,/scratch,/mnt/vstor,/var/lib/sss/pipes/,/etc/pam.d/system-auth,$TMPDIR,$TMPDIR/log:/var/log"
 
+    # The image has no git — bind the host binary + helpers so Source
+    # Control works (libpcre2/libz/libcrypto/ssh/curl all exist inside).
+    SINGULARITY_BIND="$SINGULARITY_BIND,/usr/bin/git,/usr/libexec/git-core"
+
     # Slurm files/paths we need to bind so job control works from terminal
     SLURM_DIRS="/etc/slurm,/var/run/munge,/usr/lib64/slurm"
     SLURM_COMMANDS="/usr/bin/squeue,/usr/bin/sbatch,/usr/bin/sinfo,/usr/bin/sacct,/usr/bin/sdiag,/usr/bin/sprio,/usr/bin/scontrol"
