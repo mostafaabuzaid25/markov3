@@ -37,6 +37,12 @@ for seed in /opt/ollama/models /scratch/markov3/users/ollama-runtime/models; do
 done
 
 export OLLAMA_HOST="127.0.0.1:${OLLAMA_LOCAL_PORT:-11434}"
+# Same bounds as mxa1026_codeserver: one loaded model, one parallel
+# request, and keep the model in VRAM for the whole session (default
+# keep_alive is 5m; every idle timeout paid a multi-second GPU reload).
+export OLLAMA_MAX_LOADED_MODELS=1
+export OLLAMA_NUM_PARALLEL=1
+export OLLAMA_KEEP_ALIVE=-1
 ollama serve &
 
 # Wait for Ollama, then guarantee a small chat model exists.
