@@ -111,6 +111,45 @@ print("patched webviewEndpoint into workbench.html", file=sys.stderr)
 WVPATCH
 fi
 
+# Same idea for the webview service worker: resource loads (the whole
+# extension GUI bundle) normally go through postMessage -> remote
+# extension host -> file reads, chunked back per request -- very slow
+# for multi-MB webviews like Continue. Inject a same-origin fast path:
+# the SW first tries GET <rnode-base>/__wvres?path=<abs path>, which
+# proxy.py streams straight off disk (root-restricted); on any failure
+# it falls back to the original postMessage mechanism.
+SW_JS="$CODIUM_HOME/out/vs/workbench/contrib/webview/browser/pre/service-worker.js"
+if [ -f "$SW_JS" ] && ! grep -q "__wvres" "$SW_JS"; then
+    python3 - "$SW_JS" <<'SWPATCH'
+import sys
+p = sys.argv[1]
+s = open(p, encoding="utf-8").read()
+anchor = 'sw.addEventListener("fetch",t=>{const r=new URL(t.request.url);'
+idx = s.find(anchor)
+if idx < 0:
+    sys.exit("service-worker.js: fetch handler anchor not found")
+inject = (
+    '{if(typeof resourceBaseAuthority=="string"'
+    '&&r.protocol==="https:"'
+    '&&r.hostname.endsWith("."+resourceBaseAuthority)'
+    '&&(t.request.method==="GET"||t.request.method==="HEAD"))'
+    '{const _e=r.hostname.slice(0,r.hostname.length-'
+    '(resourceBaseAuthority.length+1)),_s=_e.split("+",1)[0],'
+    '_n=_e.slice(_s.length+1);'
+    'return t.respondWith(fetch(rootPath.split("/").slice(0,4).join("/")'
+    '+"/__wvres?path="+encodeURIComponent(r.pathname),'
+    '{method:t.request.method})'
+    '.then(_q=>_q.ok?_q:processResourceRequest(t,{scheme:_s,authority:_n,'
+    'path:r.pathname,query:r.search.replace(/^\\?/,"")}))'
+    '.catch(()=>processResourceRequest(t,{scheme:_s,authority:_n,'
+    'path:r.pathname,query:r.search.replace(/^\\?/,"")})));}}'
+)
+s = s[:idx + len(anchor)] + inject + s[idx + len(anchor):]
+open(p, "w", encoding="utf-8").write(s)
+print("patched __wvres fast path into service-worker.js", file=sys.stderr)
+SWPATCH
+fi
+
 # --- Continue extension: pre-staged VSIX on scratch -> user's ext dir ---
 # Only when no real Continue is installed -- a gallery install (e.g.
 # continue-2.0.0) wins, and our staged symlink is removed so Continue
@@ -245,5 +284,8 @@ for i in $(seq 1 60); do
     curl -sf "http://127.0.0.1:${UPSTREAM_PORT}${BASE_PATH}/version" >/dev/null 2>&1 && break
     sleep 2
 done
+
+# Dirs the proxy's /__wvres fast path may serve webview files from.
+export WVRES_ROOTS="$EXT_DIR:$CODIUM_EXT:$CODIUM_HOME:$HOME"
 
 exec python3 "$SESSION_DIR/proxy.py"

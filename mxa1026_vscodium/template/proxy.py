@@ -10,16 +10,23 @@ on 127.0.0.1:$UPSTREAM_PORT over plain HTTP. WebSocket upgrade is relayed.
 """
 import http.client
 import http.server
+import mimetypes
 import os
 import re
 import select
 import socket
 import sys
+from urllib.parse import parse_qs, urlparse
 
 UPSTREAM_HOST = "127.0.0.1"
 UPSTREAM_PORT = int(os.environ["UPSTREAM_PORT"])
 LOCAL_PORT = int(os.environ["PORT"])
 BASE_PATH = os.environ["BASE_PATH"].rstrip("/")
+
+# Colon-separated dirs the /__wvres fast path may serve files from
+# (extension dirs, the codium runtime, HOME for previews).
+WVRES_ROOTS = [os.path.realpath(r)
+               for r in os.environ.get("WVRES_ROOTS", "").split(":") if r]
 
 
 def upstream_path(path):
@@ -182,11 +189,56 @@ class ProxyHandler(http.server.BaseHTTPRequestHandler):
         finally:
             conn.close()
 
+    def _is_wvres(self):
+        p = urlparse(self.path).path
+        m = re.match(r"^/(?:rnode|node)/[^/]+/\d+(.*)$", p)
+        if m:
+            p = m.group(1) or "/"
+        return p == "/__wvres"
+
+    def _serve_wvres(self):
+        """Serve a webview resource straight off disk. The service worker
+        prefers this over its postMessage->extension-host round-trip, which
+        made multi-MB webview bundles (Continue's gui) load very slowly."""
+        target = parse_qs(urlparse(self.path).query).get("path", [""])[0]
+        real = os.path.realpath(target) if target.startswith("/") else ""
+        if not real or not any(real == r or real.startswith(r + "/")
+                               for r in WVRES_ROOTS):
+            self.send_error(403)
+            return
+        try:
+            st = os.stat(real)
+        except OSError:
+            self.send_error(404)
+            return
+        ctype = mimetypes.guess_type(real)[0] or "application/octet-stream"
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(st.st_size))
+        self.send_header("ETag", f'"{st.st_mtime_ns:x}-{st.st_size:x}"')
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("Connection", "close")
+        self.end_headers()
+        if self.command == "HEAD":
+            return
+        try:
+            with open(real, "rb") as f:
+                while chunk := f.read(65536):
+                    self.wfile.write(chunk)
+        except OSError:
+            pass
+
     def do_GET(self):
-        self._forward()
+        if self._is_wvres():
+            self._serve_wvres()
+        else:
+            self._forward()
 
     def do_HEAD(self):
-        self._forward()
+        if self._is_wvres():
+            self._serve_wvres()
+        else:
+            self._forward()
 
     def do_POST(self):
         self._forward()
