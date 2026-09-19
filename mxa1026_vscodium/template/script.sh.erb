@@ -6,6 +6,9 @@
 # too, reverse-proxying the codium-server on 127.0.0.1 (shared netns).
 export PATH="/usr/local/bin:/opt/webui-venv/bin:$PATH"
 
+# Session dir holds proxy.py — capture it BEFORE cd'ing to working_dir.
+SESSION_DIR="<%= session.staged_root %>"
+
 # Working directory was already resolved in before.sh (also in
 # connection.yml for the ?folder= connect URL).
 cd "${working_dir:-$HOME}" || cd "$HOME"
@@ -159,4 +162,4 @@ for i in $(seq 1 60); do
     sleep 2
 done
 
-exec python3 "$PWD/proxy.py"
+exec python3 "$SESSION_DIR/proxy.py"
