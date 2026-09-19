@@ -8,6 +8,7 @@ export host="${host:-$(hostname)}"
 # Ports: the public endpoint written to connection.yml, the internal
 # codium-server port, and the local Ollama backend port.
 export port=$(find_port "${host}")
+export PORT="${port}"
 export UPSTREAM_PORT=$(find_port "${host}")
 while [ "$UPSTREAM_PORT" = "$port" ]; do
     export UPSTREAM_PORT=$(find_port "${host}")
