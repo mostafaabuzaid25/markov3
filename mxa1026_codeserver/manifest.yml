@@ -1,9 +1,10 @@
 ---
-name: "mxa1026 Code Server [4.96.2] [2026]"
+name: "mxa1026 Code Server + Ollama [4.96.2] [2026]"
 category: Interactive Apps
 subcategory: Servers
 role: batch_connect
 description: |
- Launch a [VS Code:] server on the Markov3 cluster.
+ Launch a [VS Code:] server on the Markov3 cluster with a per-session
+ Ollama backend and the Continue AI extension (inside rhel9-ollama.sif).
 
  [VS Code:]: https://code.visualstudio.com/

@@ -1,8 +1,14 @@
 # Export the module function if it exists
 [[ $(type -t module) == "function" ]] && export -f module
 
-# Find available port to run server on
+# Find available ports: one for code-server, one for the session's
+# private Ollama backend
 export port=$(find_port ${host})
+export PORT="${port}"
+export OLLAMA_LOCAL_PORT=$(find_port ${host})
+while [ "$OLLAMA_LOCAL_PORT" = "$port" ]; do
+    export OLLAMA_LOCAL_PORT=$(find_port ${host})
+done
 
 # Export compute node the script is running on
 export host="${host}"
@@ -12,3 +18,5 @@ export password="$(create_passwd 16)"
 
 # Installed code-server version on Markov3
 export code_server_version="4.96.2"
+
+chmod +x "${PWD}/script.sh" 2>/dev/null || true

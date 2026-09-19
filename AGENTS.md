@@ -313,6 +313,17 @@ Verified locally: `?tkn=` → `302` + `Set-Cookie: vscode-tkn=<token>` → workb
 - `ollama serve` needs `lib/ollama` next to `bin/ollama` — keep the `runtime/{bin,lib}` layout for the scratch fallback.
 - **Webview fix (Continue GUI):** this VSCodium build's `product.json` ships a `webviewContentExternalBaseUrlTemplate` pointing at a stale Microsoft CDN commit (`ef65ac1…`), so every extension webview iframe loaded a blank shim → Continue's panel stuck "loading". `script.sh` patches `workbench.html` at session start: a small inline script sets `webviewEndpoint` (in the `vscode-workbench-web-configuration` options JSON) to our own static route `{{WORKBENCH_WEB_BASE_URL}}/out/vs/workbench/contrib/webview/browser/pre` — scheme/host/port/commit all auto-derived. Webview *content* never hits the network: the service-worker shim resolves `*.vscode-resource.vscode-cdn.net` sentinel URLs via postMessage through the remote extension host. The patch is idempotent (skips if `webviewEndpoint` already present) and re-applies if the runtime is restaged.
 
+### 6.6 Sibling app — `mxa1026_codeserver` (code-server + Ollama + Continue)
+
+Same Ollama+Continue stack on **code-server 4.96.2** instead of codium-server. code-server serves relative URLs so `/rnode/` works natively — **no proxy.py, no webview patch** (its workbench already uses same-origin webviews, which is why Continue's GUI works there out of the box).
+
+- `submit.yml.erb`: `basic` template + the **mxa1026_ollama-style** `script_wrapper` — same bind list `$HOME,/run,/usr/local,/scratch,/mnt/vstor,/var/lib/sss/pipes,/etc/pam.d/system-auth,$TMPDIR,$TMPDIR/log:/var/log`. The `/usr/local` bind brings `/usr/local/software/code-server` (and host tools) but masks the image's ollama, so `script.sh` stages it via the home symlink trick (`$HOME/.local/share/ondemand/ollama-webui/{bin,lib}` → `/scratch/markov3/users/ollama-runtime`), exactly like `mxa1026_ollama`.
+- `before.sh.erb`: `port`/`PORT` for code-server + `OLLAMA_LOCAL_PORT` with a collision re-draw loop.
+- `script.sh.erb`: `unset VSCODE_IPC_HOOK_CLI` (a leaked value makes code-server act as a CLI client and exit), Ollama model seed, `~/.continue/config.yaml` per session port, Continue VSIX linked into `$CODE_SERVER_DATAROOT/extensions` **only if no `continue.continue-*` exists** (a gallery-installed 2.0.0 is left untouched), then `exec code-server --auth=password --bind-addr=0.0.0.0:$port`.
+- Auth unchanged: `view.html.erb` sets the `key` cookie + POSTs `password` to `/rnode/<h>/<p>/login`.
+
+Verified in-container: ollama 0.34.0 on the session port, code-server login → cookie → workbench → `?folder=` redirect, all 200/302.
+
 ---
 
 ## 7. Creating a New Containerized OOD App

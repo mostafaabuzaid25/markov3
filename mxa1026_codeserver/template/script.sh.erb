@@ -1,5 +1,23 @@
 #!/usr/bin/env bash
 
+# --- code-server + local Ollama + Continue (inside rhel9-ollama.sif) ---
+# Same environment as mxa1026_ollama: the /usr/local host bind brings the
+# host's tools and /usr/local/software/code-server — but masks the
+# image's /usr/local/bin/ollama, so the shared scratch runtime is linked
+# into a home bin dir put first on PATH (same trick as mxa1026_ollama).
+export PATH="$HOME/.local/share/ondemand/ollama-webui/bin:/usr/local/software/code-server/bin:/opt/webui-venv/bin:/usr/local/bin:$PATH"
+
+# If launched from a shell that already ran a VS Code server, leaked
+# VSCODE_IPC_HOOK_CLI makes code-server act as a CLI client and exit.
+unset VSCODE_IPC_HOOK_CLI
+
+OLLAMA_RT="$HOME/.local/share/ondemand/ollama-webui"
+if ! command -v ollama >/dev/null 2>&1 && [ ! -x "$OLLAMA_RT/bin/ollama" ] && [ -d /scratch/markov3/users/ollama-runtime ]; then
+    mkdir -p "$OLLAMA_RT/bin" "$OLLAMA_RT/lib"
+    ln -sfn /scratch/markov3/users/ollama-runtime/bin/ollama "$OLLAMA_RT/bin/ollama"
+    ln -sfn /scratch/markov3/users/ollama-runtime/lib/ollama "$OLLAMA_RT/lib/ollama"
+fi
+
 # Resolve the working directory
 working_dir="<%= context.working_dir %>"
 if [[ ! -d "$working_dir" ]]; then
@@ -11,26 +29,128 @@ fi
 
 cd "$working_dir" || cd "$HOME"
 
+# Models live on scratch (multi-GB, per-user) rather than $HOME.
+export OLLAMA_MODELS="/scratch/markov3/users/${USER}/ollama/models"
+mkdir -p "$OLLAMA_MODELS"
+
+# Seed the user's model store from an image-baked or shared store.
+# cp -as creates real dirs + symlinked blobs: instant, and new pulls
+# still work (new files land in the real dirs). Runs every launch —
+# it is idempotent (-n) and self-heals stores whose symlinks point at
+# a seed path that no longer exists.
+find "$OLLAMA_MODELS" -type l ! -exec test -e {} \; -delete 2>/dev/null
+for seed in /opt/ollama/models /scratch/markov3/users/ollama-runtime/models; do
+    if [ -d "$seed" ]; then
+        cp -asn "$seed/." "$OLLAMA_MODELS/" 2>/dev/null
+        break
+    fi
+done
+
+export OLLAMA_HOST="127.0.0.1:${OLLAMA_LOCAL_PORT:-11434}"
+ollama serve &
+
+# Wait for Ollama, then guarantee a small chat model exists.
+(
+    for i in $(seq 1 60); do
+        curl -sf "http://${OLLAMA_HOST}/api/version" >/dev/null 2>&1 && break
+        sleep 2
+    done
+    if ! ollama list 2>/dev/null | awk 'NR>1 {print $1}' | grep -qx "llama3.2:1b"; then
+        echo "$(date): pulling small model llama3.2:1b ..."
+        ollama pull llama3.2:1b
+    fi
+) &
+
+# --- code-server data root + Continue extension ---
 CODE_SERVER_DATAROOT="$HOME/.local/share/code-server"
-mkdir -p "$CODE_SERVER_DATAROOT/extensions"
+EXT_DIR="$CODE_SERVER_DATAROOT/extensions"
+mkdir -p "$EXT_DIR"
+
+# Pre-staged Continue VSIX on scratch -> user's code-server ext dir.
+# Only when no Continue is installed yet — an existing install (e.g. a
+# gallery-installed continue-2.0.0) is left untouched.
+CODIUM_EXT="/scratch/markov3/users/vscodium-web-ext"
+if ! compgen -G "$EXT_DIR/continue.continue-*" >/dev/null && [ -d "$CODIUM_EXT/Continue.continue-2.1.0/extension" ]; then
+    ln -sfn "$CODIUM_EXT/Continue.continue-2.1.0/extension" \
+        "$EXT_DIR/continue.continue-2.1.0"
+fi
+
+# --- Continue provider config: point at THIS session's Ollama port ---
+mkdir -p "$HOME/.continue"
+cat > "$HOME/.continue/config.yaml" <<CONFEOF
+name: Markov3 Assistant
+version: 1.0.0
+schema: v1
+models:
+  - name: llama3.2:1b
+    provider: ollama
+    model: llama3.2:1b
+    apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
+    roles: [chat, edit, apply, autocomplete]
+  - name: llama3.1:8b
+    provider: ollama
+    model: llama3.1:8b
+    apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
+    roles: [chat]
+  - name: mistral:7b
+    provider: ollama
+    model: mistral:7b
+    apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
+    roles: [chat]
+  - name: qwen2.5:14b
+    provider: ollama
+    model: qwen2.5:14b
+    apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
+    roles: [chat]
+  - name: phi4:14b
+    provider: ollama
+    model: phi4:14b
+    apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
+    roles: [chat]
+  - name: nomic-embed-text
+    provider: ollama
+    model: nomic-embed-text
+    apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
+    roles: [embed]
+context:
+  - provider: code
+  - provider: docs
+  - provider: terminal
+  - provider: file
+  - provider: folder
+CONFEOF
+
+# --- User settings: telemetry off, no welcome tab, quiet startup ---
+mkdir -p "$CODE_SERVER_DATAROOT/User"
+cat > "$CODE_SERVER_DATAROOT/User/settings.json" <<SETEOF
+{
+    "workbench.startupEditor": "none",
+    "telemetry.telemetryLevel": "off",
+    "continue.telemetryEnabled": false,
+    "update.mode": "none",
+    "extensions.autoUpdate": false
+}
+SETEOF
 
 # Expose the password to the server.
 export PASSWORD="$password"
 
-# Use the Markov3 code-server installation
-export PATH="/usr/local/software/code-server/bin:$PATH"
-
 # Print compute node.
-echo "$(date): Running on compute node $(hostname):$port"
-
+echo "$(date): Running on compute node $(hostname)"
+echo "$(date): Ollama backend: http://${OLLAMA_HOST}"
 echo "$(date): Started code-server"
 echo ""
 
-code-server \
+set -x
+
+# code-server serves relative URLs so it survives /rnode/ prefix stripping
+# natively — no local proxy needed (unlike codium-server).
+exec code-server \
     --auth="password" \
     --bind-addr="0.0.0.0:${port}" \
     --disable-telemetry \
     --ignore-last-opened \
     --user-data-dir="$CODE_SERVER_DATAROOT" \
+    --extensions-dir="$EXT_DIR" \
     --log debug \
     "$working_dir"
