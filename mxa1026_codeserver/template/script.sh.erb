@@ -67,10 +67,13 @@ EXT_DIR="$CODE_SERVER_DATAROOT/extensions"
 mkdir -p "$EXT_DIR"
 
 # Pre-staged Continue VSIX on scratch -> user's code-server ext dir.
-# Only when no Continue is installed yet — an existing install (e.g. a
-# gallery-installed continue-2.0.0) is left untouched.
+# Only when no real Continue is installed — a gallery install (e.g.
+# continue-2.0.0) wins, and our staged symlink is removed so Continue
+# never sees two copies (it reports duplicate rules.md otherwise).
 CODIUM_EXT="/scratch/markov3/users/vscodium-web-ext"
-if ! compgen -G "$EXT_DIR/continue.continue-*" >/dev/null && [ -d "$CODIUM_EXT/Continue.continue-2.1.0/extension" ]; then
+if find "$EXT_DIR" -maxdepth 1 -name "continue.continue-*" ! -type l -print -quit | grep -q .; then
+    rm -f "$EXT_DIR/continue.continue-2.1.0"
+elif [ -d "$CODIUM_EXT/Continue.continue-2.1.0/extension" ]; then
     ln -sfn "$CODIUM_EXT/Continue.continue-2.1.0/extension" \
         "$EXT_DIR/continue.continue-2.1.0"
 fi
@@ -87,6 +90,11 @@ models:
     model: llama3.2:1b
     apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
     roles: [chat, edit, apply, autocomplete]
+  - name: qwen2.5-coder:32b
+    provider: ollama
+    model: qwen2.5-coder:32b
+    apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
+    roles: [chat]
   - name: llama3.1:8b
     provider: ollama
     model: llama3.1:8b
