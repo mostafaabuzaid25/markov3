@@ -1,7 +1,0 @@
----
-name: BOINC Client (Desktop) [2026]
-category: Interactive Apps
-subcategory: System
-role: batch_connect
-description: BOINC manager running from the LinuxServer BOINC image inside the rhel9 desktop session
-icon: fas://server
