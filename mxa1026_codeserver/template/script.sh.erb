@@ -125,6 +125,19 @@ models:
     model: nomic-embed-text
     apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
     roles: [embed]
+  - name: deepseek-r1:8b
+    provider: ollama
+    model: deepseek-r1:8b
+    apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
+    roles: [chat]
+  # AUTODETECT lists every model the session's Ollama serves — anything
+  # the user pulls mid-session appears in the picker automatically.
+  # apiBase is required: without it Continue probes the default 11434.
+  - name: Autodetect (all local models)
+    provider: ollama
+    model: AUTODETECT
+    apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
+    roles: [chat]
 context:
   - provider: code
   - provider: docs
