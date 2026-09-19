@@ -1,32 +1,34 @@
 #!/usr/bin/env bash
 
-# --- VSCodium serve-web + local Ollama (all inside rhel9-ollama.sif) ---
-# /usr/local is NOT bound here, so the image's ollama + llama-server and
-# webui-venv python are visible directly.
-export PATH="/usr/local/bin:/opt/webui-venv/bin:$PATH"
-
-# The serve-web server comes from the vscodium-reh-web asset (the reh-web
-# build ships the browser workbench; plain vscodium-reh does NOT, and the
-# desktop tarball has no server at all).
-CODIUM_HOME="/scratch/markov3/users/vscodium-runtime/vscodium-web"
-CODIUM_EXT="/scratch/markov3/users/vscodium-web-ext"
-VSC_DATA="$HOME/.local/share/ondemand/vscodium-web"
-
-# Self-heal: fetch the reh-web tarball if the shared scratch copy is missing.
-if [ ! -x "$CODIUM_HOME/bin/codium-server" ]; then
-    mkdir -p "$CODIUM_HOME"
-    curl -fsSL \
-        "https://github.com/VSCodium/vscodium/releases/download/1.135.06055/vscodium-reh-web-linux-x64-1.135.06055.tar.gz" \
-        | tar xz -C "$CODIUM_HOME"
+# Resolve the working directory
+working_dir="<%= context.working_dir %>"
+if [[ ! -d "$working_dir" ]]; then
+    working_dir="$HOME"
+fi
+if [[ -f "$working_dir" ]]; then
+    working_dir="$(dirname "$working_dir")"
 fi
 
-# --- Ollama backend (models on scratch, dynamic port) ---
+cd "$working_dir" || cd "$HOME"
+
+# --- Ollama backend (shared runtime on scratch, no container needed) ---
+OLLAMA_RT="/scratch/markov3/users/ollama-runtime"
+export PATH="$OLLAMA_RT/bin:$PATH"
+
+# Models live on scratch (multi-GB, per-user) rather than $HOME.
 export OLLAMA_MODELS="/scratch/markov3/users/${USER}/ollama/models"
 mkdir -p "$OLLAMA_MODELS"
 
-# Seed image-baked models once via symlinks (instant; pulls still work).
-if [ ! -f "$OLLAMA_MODELS/.preseeded" ] && [ -d /opt/ollama/models ]; then
-    cp -asn /opt/ollama/models/. "$OLLAMA_MODELS/" 2>/dev/null
+# Seed the user's model store from an image-baked or shared store once.
+# cp -as creates real dirs + symlinked blobs: instant, and new pulls
+# still work (new files land in the real dirs). Runs once via a marker.
+if [ ! -f "$OLLAMA_MODELS/.preseeded" ]; then
+    for seed in /opt/ollama/models /scratch/markov3/users/ollama-runtime/models; do
+        if [ -d "$seed" ]; then
+            cp -asn "$seed/." "$OLLAMA_MODELS/" 2>/dev/null
+            break
+        fi
+    done
     touch "$OLLAMA_MODELS/.preseeded"
 fi
 
@@ -45,8 +47,23 @@ ollama serve &
     fi
 ) &
 
+# --- VSCodium serve-web runtime (pre-staged reh-web asset on scratch) ---
+# The reh-web build ships the browser workbench; plain vscodium-reh does
+# NOT, and the desktop tarball has no server at all.
+CODIUM_HOME="/scratch/markov3/users/vscodium-runtime/vscodium-web"
+CODIUM_EXT="/scratch/markov3/users/vscodium-web-ext"
+VSC_DATA="$HOME/.local/share/ondemand/vscodium-web"
+
+# Self-heal: fetch the reh-web tarball if the shared scratch copy is missing.
+if [ ! -x "$CODIUM_HOME/bin/codium-server" ]; then
+    mkdir -p "$CODIUM_HOME"
+    curl -fsSL \
+        "https://github.com/VSCodium/vscodium/releases/download/1.135.06055/vscodium-reh-web-linux-x64-1.135.06055.tar.gz" \
+        | tar xz -C "$CODIUM_HOME"
+fi
+
 # --- Continue extension: pre-staged VSIX on scratch -> user's ext dir ---
-EXT_DIR="$HOME/.vscode-oss/extensions"
+EXT_DIR="$VSC_DATA/extensions"
 mkdir -p "$EXT_DIR"
 if [ ! -e "$EXT_DIR/continue.continue-2.1.0" ] && [ -d "$CODIUM_EXT/Continue.continue-2.1.0/extension" ]; then
     ln -sfn "$CODIUM_EXT/Continue.continue-2.1.0/extension" \
@@ -64,7 +81,7 @@ models:
     provider: ollama
     model: llama3.2:1b
     apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
-    roles: [chat, edit, apply]
+    roles: [chat, edit, apply, autocomplete]
   - name: llama3.1:8b
     provider: ollama
     model: llama3.1:8b
@@ -90,11 +107,6 @@ models:
     model: nomic-embed-text
     apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
     roles: [embed]
-  - name: autocomplete
-    provider: ollama
-    model: llama3.2:1b
-    apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
-    roles: [autocomplete]
 context:
   - provider: code
   - provider: docs
@@ -115,10 +127,13 @@ cat > "$VSC_DATA/user-data/User/settings.json" <<SETEOF
 }
 SETEOF
 
-echo "$(date): Compute node $(hostname)"
+# Print compute node.
+echo "$(date): Running on compute node $(hostname)"
 echo "$(date): Ollama backend: http://${OLLAMA_HOST}"
 echo "$(date): codium-server on 127.0.0.1:${UPSTREAM_PORT} (base ${BASE_PATH}/)"
-echo "$(date): prefix proxy on 0.0.0.0:${PORT}"
+echo "$(date): prefix proxy on 0.0.0.0:${port}"
+echo "$(date): Started VSCodium serve-web"
+echo ""
 
 set -x
 
@@ -134,6 +149,7 @@ set -x
     --accept-server-license-terms \
     --telemetry-level off \
     --server-data-dir "$VSC_DATA/server" \
+    --extensions-dir "$EXT_DIR" \
     --user-data-dir "$VSC_DATA/user-data" &
 
 for i in $(seq 1 60); do
