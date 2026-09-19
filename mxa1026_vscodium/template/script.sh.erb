@@ -66,6 +66,45 @@ if [ ! -x "$CODIUM_HOME/bin/codium-server" ]; then
         | tar xz -C "$CODIUM_HOME"
 fi
 
+# --- Fix extension webviews (Continue GUI) ---
+# product.json ships a webviewContentExternalBaseUrlTemplate pointing at a
+# stale Microsoft CDN commit, so every extension webview iframe tries to
+# load its shim from an external URL that cannot serve this build and
+# renders blank forever. The workbench prefers options.webviewEndpoint
+# (from the page's vscode-workbench-web-configuration JSON) over the
+# product.json template, so inject a tiny script into workbench.html that
+# sets webviewEndpoint to our OWN static route — resolved from the page's
+# WORKBENCH_WEB_BASE_URL so scheme/host/port/commit are always correct.
+# Webview *content* is then delivered via postMessage through the service
+# worker shim, so no external network is involved at all.
+WB_HTML="$CODIUM_HOME/out/vs/code/browser/workbench/workbench.html"
+if [ -f "$WB_HTML" ] && ! grep -q "webviewEndpoint" "$WB_HTML"; then
+    python3 - "$WB_HTML" <<'WVPATCH'
+import sys
+p = sys.argv[1]
+s = open(p, encoding="utf-8").read()
+if "webviewEndpoint" in s:
+    sys.exit(0)
+patch = (
+    '\t\t<script>(function(){try{var m=document.getElementById('
+    '"vscode-workbench-web-configuration");if(!m)return;'
+    'var d=JSON.parse(m.getAttribute("data-settings"));'
+    'd.webviewEndpoint=new URL("{{WORKBENCH_WEB_BASE_URL}}"'
+    '+"/out/vs/workbench/contrib/webview/browser/pre",'
+    'window.location.origin).toString();'
+    'm.setAttribute("data-settings",JSON.stringify(d));'
+    '}catch(e){console.error("webviewEndpoint patch:",e)}})();</script>\n'
+)
+anchor = '<meta id="vscode-workbench-auth-session"'
+idx = s.find(anchor)
+if idx < 0:
+    sys.exit("workbench.html: auth-session anchor not found")
+s = s[:idx] + patch + s[idx:]
+open(p, "w", encoding="utf-8").write(s)
+print("patched webviewEndpoint into workbench.html", file=sys.stderr)
+WVPATCH
+fi
+
 # --- Continue extension: pre-staged VSIX on scratch -> user's ext dir ---
 EXT_DIR="$VSC_DATA/extensions"
 mkdir -p "$EXT_DIR"

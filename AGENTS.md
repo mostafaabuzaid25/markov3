@@ -311,6 +311,7 @@ Verified locally: `?tkn=` → `302` + `Set-Cookie: vscode-tkn=<token>` → workb
 - `working_dir` is resolved in `before.sh.erb` (dir exists → itself, file → dirname, else `$HOME`) and exported as a conn_param so `view.html.erb` can add `?folder=` to the connect URL.
 - GPU: `--nv` + the NVIDIA lib/bin binds are added when `num_gpu > 0`; `ollama serve` inside the container then sees the GPU.
 - `ollama serve` needs `lib/ollama` next to `bin/ollama` — keep the `runtime/{bin,lib}` layout for the scratch fallback.
+- **Webview fix (Continue GUI):** this VSCodium build's `product.json` ships a `webviewContentExternalBaseUrlTemplate` pointing at a stale Microsoft CDN commit (`ef65ac1…`), so every extension webview iframe loaded a blank shim → Continue's panel stuck "loading". `script.sh` patches `workbench.html` at session start: a small inline script sets `webviewEndpoint` (in the `vscode-workbench-web-configuration` options JSON) to our own static route `{{WORKBENCH_WEB_BASE_URL}}/out/vs/workbench/contrib/webview/browser/pre` — scheme/host/port/commit all auto-derived. Webview *content* never hits the network: the service-worker shim resolves `*.vscode-resource.vscode-cdn.net` sentinel URLs via postMessage through the remote extension host. The patch is idempotent (skips if `webviewEndpoint` already present) and re-applies if the runtime is restaged.
 
 ---
 
