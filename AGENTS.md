@@ -24,7 +24,7 @@ This document describes the containerized OnDemand interactive applications bein
 
 ## 2. Container Approach for Batch Connect Apps
 
-All OOD interactive apps on Markov use Singularity/Apptainer. The interactive service itself runs inside the container; the compute node only needs Slurm and the Singularity runtime.
+All OOD interactive apps on Markov use Singularity/Apptainer. The interactive service itself runs inside the container; the compute node only needs Slurm and the Singularity runtime. **This is a hard rule — see `rule.md`.** No app service runs directly on the host.
 
 ### 2.1 Container images and definitions
 
@@ -281,17 +281,17 @@ Location: `/home/mxa1026/ondemand/dev/markov3/mxa1026_vscodium`
 
 ### 6.1 What it does
 
-Browser-based VSCodium IDE (`codium-server`, the reh-web build) running **directly on the compute node** — no container, same architecture as `mxa1026_codeserver`. A per-session Ollama backend on a dynamic port powers the preinstalled Continue extension.
+Browser-based VSCodium IDE (`codium-server`, the reh-web build) running **inside `rhel9-ollama.sif`** via the standard `script_wrapper` — see `rule.md` (container-first is mandatory for all apps). A per-session Ollama backend on a dynamic port powers the preinstalled Continue extension. The UX mirrors `mxa1026_codeserver`: one click, token-cookie auth, `working_dir` opens directly.
 
 ### 6.2 How it differs from `mxa1026_codeserver`
 
 | | code-server app | vscodium app |
 |---|---|---|
-| Server | `code-server` on `0.0.0.0:$port` | `codium-server` on `127.0.0.1:$UPSTREAM_PORT` + `proxy.py` on `0.0.0.0:$port` |
+| Runtime | `code-server` on the host | everything inside `rhel9-ollama.sif` |
+| Server | `code-server` on `0.0.0.0:$port` | `codium-server` on `127.0.0.1:$UPSTREAM_PORT` + `proxy.py` on `0.0.0.0:$port` (both in-container; shared netns) |
 | Auth | `--auth=password` + `key` cookie + POST `/login` | `--connection-token` + `?tkn=` / `vscode-tkn` cookie |
 | Working dir | positional arg | `--default-folder` + `?folder=` in connect URL |
 | conn_params | `code_server_version` | `token`, `working_dir` |
-| Runtime | `/usr/local/software/code-server` | scratch: `vscodium-runtime/vscodium-web`, `ollama-runtime/{bin,lib}` |
 
 ### 6.3 Why `proxy.py` is still needed
 
@@ -302,15 +302,15 @@ Verified locally: `?tkn=` → `302` + `Set-Cookie: vscode-tkn=<token>` → workb
 ### 6.4 Runtimes on scratch
 
 - `codium-server`: `/scratch/markov3/users/vscodium-runtime/vscodium-web/bin/codium-server` (reh-web tarball; self-heals via curl if missing). The **desktop** VSCodium tarball (`vscodium-runtime/codium`, Electron) is a different artifact used by the deployed `usr/` VNC variant — do not confuse them.
-- `ollama`: `/scratch/markov3/users/ollama-runtime/{bin,lib}` — extracted from `rhel9-ollama.sif`'s `/usr/local/{bin/ollama,lib/ollama}`; runs fine on the host (same RHEL9 glibc).
-- **Shared model seed:** `/scratch/markov3/users/ollama-runtime/models` — the image's `/opt/ollama/models` copied out (26G: llama3.1:8b, mistral:7b, qwen2.5:14b, phi4:14b, nomic-embed-text). `script.sh` `cp -asn`-seeds each user's `/scratch/markov3/users/$USER/ollama/models` every launch (instant, idempotent); it also deletes dangling symlinks first so stores seeded from inside the container (target `/opt/ollama/models/...`, which does not exist on the host) self-heal.
+- `ollama`: inside the container the image's `/usr/local/bin/ollama` + `/usr/local/lib/ollama` are used directly (`/usr/local` is NOT bound). `/scratch/markov3/users/ollama-runtime/{bin,lib}` is the extracted copy for any host-side/fallback use.
+- **Shared model seed:** `/scratch/markov3/users/ollama-runtime/models` — the image's `/opt/ollama/models` copied out (26G: llama3.1:8b, mistral:7b, qwen2.5:14b, phi4:14b, nomic-embed-text). `script.sh` `cp -asn`-seeds each user's `/scratch/markov3/users/$USER/ollama/models` every launch (instant, idempotent); it also deletes dangling symlinks first so stores whose links point at a removed seed path self-heal.
 - Continue VSIX: `/scratch/markov3/users/vscodium-web-ext/Continue.continue-2.1.0/extension` → symlinked into `$VSC_DATA/extensions`; `~/.continue/config.yaml` is rewritten each launch with the session's `OLLAMA_LOCAL_PORT`.
 
 ### 6.5 Notes
 
 - `working_dir` is resolved in `before.sh.erb` (dir exists → itself, file → dirname, else `$HOME`) and exported as a conn_param so `view.html.erb` can add `?folder=` to the connect URL.
-- GPU: no container, so no `--nv` needed — `ollama serve` detects host CUDA directly.
-- `ollama serve` needs `lib/ollama` next to `bin/ollama` — keep the `runtime/{bin,lib}` layout.
+- GPU: `--nv` + the NVIDIA lib/bin binds are added when `num_gpu > 0`; `ollama serve` inside the container then sees the GPU.
+- `ollama serve` needs `lib/ollama` next to `bin/ollama` — keep the `runtime/{bin,lib}` layout for the scratch fallback.
 
 ---
 

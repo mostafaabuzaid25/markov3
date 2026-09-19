@@ -1,19 +1,20 @@
 #!/usr/bin/env bash
 
+# --- VSCodium serve-web + local Ollama (all inside rhel9-ollama.sif) ---
+# /usr/local is NOT bound here, so the image's ollama + llama-server and
+# webui-venv python are visible directly. proxy.py runs in the container
+# too, reverse-proxying the codium-server on 127.0.0.1 (shared netns).
+export PATH="/usr/local/bin:/opt/webui-venv/bin:$PATH"
+
 # Working directory was already resolved in before.sh (also in
 # connection.yml for the ?folder= connect URL).
 cd "${working_dir:-$HOME}" || cd "$HOME"
 
-# --- Ollama backend (shared runtime on scratch, no container needed) ---
+# --- Ollama backend (image runtime; scratch copy as fallback) ---
 OLLAMA_RT="/scratch/markov3/users/ollama-runtime"
-if [ ! -x "$OLLAMA_RT/bin/ollama" ]; then
-    # Self-heal: extract the runtime from the image once (shared store).
-    mkdir -p "$OLLAMA_RT/bin" "$OLLAMA_RT/lib"
-    /usr/local/software/singularity/4.3.1/bin/singularity exec \
-        --bind /scratch /usr/local/ha/containers/rhel9-ollama.sif \
-        /bin/bash -c "cp -a /usr/local/bin/ollama '$OLLAMA_RT/bin/ollama'; cp -a /usr/local/lib/ollama '$OLLAMA_RT/lib/ollama'" 2>/dev/null || true
+if ! command -v ollama >/dev/null 2>&1 && [ -x "$OLLAMA_RT/bin/ollama" ]; then
+    export PATH="$OLLAMA_RT/bin:$PATH"
 fi
-export PATH="$OLLAMA_RT/bin:$PATH"
 
 # Models live on scratch (multi-GB, per-user) rather than $HOME.
 export OLLAMA_MODELS="/scratch/markov3/users/${USER}/ollama/models"
@@ -23,7 +24,7 @@ mkdir -p "$OLLAMA_MODELS"
 # cp -as creates real dirs + symlinked blobs: instant, and new pulls
 # still work (new files land in the real dirs). Runs every launch —
 # it is idempotent (-n) and self-heals stores whose symlinks point at
-# a container-only /opt path that does not exist on the host.
+# a seed path that no longer exists.
 find "$OLLAMA_MODELS" -type l ! -exec test -e {} \; -delete 2>/dev/null
 for seed in /opt/ollama/models /scratch/markov3/users/ollama-runtime/models; do
     if [ -d "$seed" ]; then
