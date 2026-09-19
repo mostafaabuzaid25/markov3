@@ -275,52 +275,18 @@ The first launch downloads a large dependency tree (PyTorch, Transformers, NVIDI
 
 ---
 
-## 6. VSCodium + Ollama App — `mxa1026_vscodium`
+## 6. code-server + Ollama App — `mxa1026_codeserver`
 
-Location: `/home/mxa1026/ondemand/dev/markov3/mxa1026_vscodium`
+Location: `/home/mxa1026/ondemand/dev/markov3/mxa1026_codeserver`
 
-### 6.1 What it does
+Browser-based VS Code IDE (code-server 4.96.2) running **inside `rhel9-ollama.sif`** via the standard `script_wrapper` — see `rule.md` (container-first is mandatory for all apps). A per-session Ollama backend on a dynamic port powers the Continue extension. code-server serves relative URLs so `/rnode/` works natively — **no proxy.py, no webview patch** (its workbench already uses same-origin webviews, which is why Continue's GUI works out of the box).
 
-Browser-based VSCodium IDE (`codium-server`, the reh-web build) running **inside `rhel9-ollama.sif`** via the standard `script_wrapper` — see `rule.md` (container-first is mandatory for all apps). A per-session Ollama backend on a dynamic port powers the preinstalled Continue extension. The UX mirrors `mxa1026_codeserver`: one click, token-cookie auth, `working_dir` opens directly.
-
-### 6.2 How it differs from `mxa1026_codeserver`
-
-| | code-server app | vscodium app |
-|---|---|---|
-| Runtime | `code-server` on the host | everything inside `rhel9-ollama.sif` |
-| Server | `code-server` on `0.0.0.0:$port` | `codium-server` on `127.0.0.1:$UPSTREAM_PORT` + `proxy.py` on `0.0.0.0:$port` (both in-container; shared netns) |
-| Auth | `--auth=password` + `key` cookie + POST `/login` | `--connection-token` + `?tkn=` / `vscode-tkn` cookie |
-| Working dir | positional arg | `--default-folder` + `?folder=` in connect URL |
-| conn_params | `code_server_version` | `token`, `working_dir` |
-
-### 6.3 Why `proxy.py` is still needed
-
-This portal has **only `/rnode/`** (`/node/` 404s). `/rnode/` strips the prefix before forwarding, but `codium-server` is a base-path-aware backend — it is launched with `--server-base-path /rnode/<host>/<port>` so every absolute URL it emits already carries the prefix. `proxy.py` listens on the `connection.yml` port, re-adds `$BASE_PATH` to each stripped request path, and forwards to `127.0.0.1:$UPSTREAM_PORT` over plain HTTP. It also relays WebSocket upgrades (required — the workbench's remote extension host connects over WS through the same base path).
-
-Verified locally: `?tkn=` → `302` + `Set-Cookie: vscode-tkn=<token>` → workbench HTML, static assets (19MB workbench.js) stream correctly, `vscode-tkn` cookie alone authenticates, bad/missing token → 403.
-
-### 6.4 Runtimes on scratch
-
-- `codium-server`: `/scratch/markov3/users/vscodium-runtime/vscodium-web/bin/codium-server` (reh-web tarball; self-heals via curl if missing). The **desktop** VSCodium tarball (`vscodium-runtime/codium`, Electron) is a different artifact used by the deployed `usr/` VNC variant — do not confuse them.
-- `ollama`: inside the container the image's `/usr/local/bin/ollama` + `/usr/local/lib/ollama` are used directly (`/usr/local` is NOT bound). `/scratch/markov3/users/ollama-runtime/{bin,lib}` is the extracted copy for any host-side/fallback use.
-- **Shared model seed:** `/scratch/markov3/users/ollama-runtime/models` — the image's `/opt/ollama/models` copied out (26G: llama3.1:8b, mistral:7b, qwen2.5:14b, phi4:14b, nomic-embed-text). `script.sh` `cp -asn`-seeds each user's `/scratch/markov3/users/$USER/ollama/models` every launch (instant, idempotent); it also deletes dangling symlinks first so stores whose links point at a removed seed path self-heal.
-- Continue VSIX: `/scratch/markov3/users/vscodium-web-ext/Continue.continue-2.1.0/extension` → symlinked into `$VSC_DATA/extensions`; `~/.continue/config.yaml` is rewritten each launch with the session's `OLLAMA_LOCAL_PORT`.
-
-### 6.5 Notes
-
-- `working_dir` is resolved in `before.sh.erb` (dir exists → itself, file → dirname, else `$HOME`) and exported as a conn_param so `view.html.erb` can add `?folder=` to the connect URL.
-- GPU: `--nv` + the NVIDIA lib/bin binds are added when `num_gpu > 0`; `ollama serve` inside the container then sees the GPU.
-- `ollama serve` needs `lib/ollama` next to `bin/ollama` — keep the `runtime/{bin,lib}` layout for the scratch fallback.
-- **Webview fix (Continue GUI):** this VSCodium build's `product.json` ships a `webviewContentExternalBaseUrlTemplate` pointing at a stale Microsoft CDN commit (`ef65ac1…`), so every extension webview iframe loaded a blank shim → Continue's panel stuck "loading". `script.sh` patches `workbench.html` at session start: a small inline script sets `webviewEndpoint` (in the `vscode-workbench-web-configuration` options JSON) to our own static route `{{WORKBENCH_WEB_BASE_URL}}/out/vs/workbench/contrib/webview/browser/pre` — scheme/host/port/commit all auto-derived. Webview *content* never hits the network: the service-worker shim resolves `*.vscode-resource.vscode-cdn.net` sentinel URLs via postMessage through the remote extension host. The patch is idempotent (skips if `webviewEndpoint` already present) and re-applies if the runtime is restaged.
-
-### 6.6 Sibling app — `mxa1026_codeserver` (code-server + Ollama + Continue)
-
-Same Ollama+Continue stack on **code-server 4.96.2** instead of codium-server. code-server serves relative URLs so `/rnode/` works natively — **no proxy.py, no webview patch** (its workbench already uses same-origin webviews, which is why Continue's GUI works there out of the box).
-
-- `submit.yml.erb`: `basic` template + the **mxa1026_ollama-style** `script_wrapper` — same bind list `$HOME,/run,/usr/local,/scratch,/mnt/vstor,/var/lib/sss/pipes,/etc/pam.d/system-auth,$TMPDIR,$TMPDIR/log:/var/log`. The `/usr/local` bind brings `/usr/local/software/code-server` (and host tools) but masks the image's ollama, so `script.sh` stages it via the home symlink trick (`$HOME/.local/share/ondemand/ollama-webui/{bin,lib}` → `/scratch/markov3/users/ollama-runtime`), exactly like `mxa1026_ollama`. The image has **no git**, so `/usr/bin/git` + `/usr/libexec/git-core` are bound too (needed for Source Control; same in `mxa1026_vscodium`).
+- `submit.yml.erb`: `basic` template + the **mxa1026_ollama-style** `script_wrapper` — same bind list `$HOME,/run,/usr/local,/scratch,/mnt/vstor,/var/lib/sss/pipes,/etc/pam.d/system-auth,$TMPDIR,$TMPDIR/log:/var/log`. The `/usr/local` bind brings `/usr/local/software/code-server` (and host tools) but masks the image's ollama, so `script.sh` stages it via the home symlink trick (`$HOME/.local/share/ondemand/ollama-webui/{bin,lib}` → `/scratch/markov3/users/ollama-runtime`), exactly like `mxa1026_ollama`. The image has **no git**, so `/usr/bin/git` + `/usr/libexec/git-core` are bound too (needed for Source Control).
 - `before.sh.erb`: `port`/`PORT` for code-server + `OLLAMA_LOCAL_PORT` with a collision re-draw loop.
-- `script.sh.erb`: `unset VSCODE_IPC_HOOK_CLI` (a leaked value makes code-server act as a CLI client and exit), Ollama model seed, `~/.continue/config.yaml` per session port, Continue VSIX linked into `$CODE_SERVER_DATAROOT/extensions` **only if no `continue.continue-*` exists** (a gallery-installed 2.0.0 is left untouched), then `exec code-server --auth=password --bind-addr=0.0.0.0:$port`.
+- `script.sh.erb`: `unset VSCODE_IPC_HOOK_CLI` (a leaked value makes code-server act as a CLI client and exit), Ollama model seed, `~/.continue/config.yaml` rewritten each launch with the session's `OLLAMA_LOCAL_PORT` (explicit models + an `AUTODETECT` entry with `apiBase` so anything `ollama pull`ed mid-session appears), `OLLAMA_KEEP_ALIVE=-1` so the model stays resident in VRAM, then `exec code-server --auth=password --bind-addr=0.0.0.0:$port`.
+- Continue is user-installed from the gallery (2.0.0). `script.sh` can also symlink a staged VSIX (`$CODIUM_EXT/Continue.continue-2.1.0/extension`) but only when **no** `continue.continue-*` dir exists — a real install always wins and the symlink is removed to avoid Continue's duplicate-rules warning.
 - Auth unchanged: `view.html.erb` sets the `key` cookie + POSTs `password` to `/rnode/<h>/<p>/login`.
+- `working_dir` form field opens the selected directory; `num_mem` defaults to 16 GB (idle stack ~4 GB before any model; an early 4 GB job OOM-killed the extension host while loading an 8.5 GB model).
 
 Verified in-container: ollama 0.34.0 on the session port, code-server login → cookie → workbench → `?folder=` redirect, all 200/302.
 
