@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+
+# Use the compute node short hostname for the OnDemand rnode proxy URL.
+# The proxy.py will rewrite the upstream Host header and strip any rnode prefix.
+export host=$(hostname)
+
+# Find an available port on the compute node for the local proxy.
+export port=$(find_port "${host}")
+export PORT="${port}"
+
+# Target COPS HTTPS service.
+export REMOTE_HOST="192.168.216.44"
+export REMOTE_PORT="443"
+
+# The container wrapper runs script.sh as an executable.
+chmod +x "${PWD}/script.sh" 2>/dev/null || true

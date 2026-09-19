@@ -1,0 +1,3 @@
+containers/*/build.log
+containers/*/ollama_build.log
+path/to/large-file

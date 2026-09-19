@@ -1,0 +1,8 @@
+---
+name: "mxa1026_Module Browser [1.1] [2026]"
+category: Clusters
+description: |-
+ Browse modules on the clusters for detailed information on the modules.
+icon: fa://box
+url: module-browser
+new_window: false

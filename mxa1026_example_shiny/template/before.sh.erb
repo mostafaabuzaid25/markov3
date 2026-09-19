@@ -1,0 +1,25 @@
+# Create app directory on local disk
+export APP_DIR="$PWD/app"
+mkdir -p "$APP_DIR"
+
+# Stage the Shiny app files
+umask 077
+cat > "$APP_DIR/app.R" << 'RSCRIPT'
+<%= File.read("/var/www/ood/apps/sys/mxa1026_example_shiny/template/app/app.R") %>
+RSCRIPT
+
+cat > "$PWD/launcher.R" << 'EOF'
+shiny::runApp(appDir = Sys.getenv("APP_DIR"), port = as.numeric(Sys.getenv("port")), host = "0.0.0.0", launch.browser = FALSE)
+EOF
+
+# Clean the environment
+module purge
+
+# Export the module function if it exists
+[[ $(type -t module) == "function" ]] && export -f module
+
+# Find available port to run server on
+export port=$(find_port ${host})
+
+# Generate password
+export password="$(create_passwd 32)"

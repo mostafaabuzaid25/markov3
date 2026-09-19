@@ -1,0 +1,7 @@
+---
+name: "mxa1026 TensorBoard [1.1] [2026]"
+category: Interactive Apps
+subcategory: Servers
+role: batch_connect
+description: |
+ Start a TensorBoard server on the Markov3 cluster

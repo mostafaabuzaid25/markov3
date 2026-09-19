@@ -1,0 +1,9 @@
+---
+name: "mxa1026 Mathematica [15.0.1] [2026]"
+category: Interactive Apps
+subcategory: GUIs
+role: batch_connect
+description: |
+  Start [Mathematica] 15.0.1 on a Markov3 VNC desktop.
+
+  [Mathematica]: https://www.wolfram.com/mathematica/

@@ -1,0 +1,4 @@
+function a(e){e.preventDefault();let n=e.target.href;if(n==null){let t=e.target.closest("a");if(t.hasChildNodes(e.target))n=t.href;else return}if(window.open(n)==null){let t=document.getElementById("js-alert-danger-template").innerHTML,r="This link is configured to open in a new window, but it doesn't seem to have opened. Please disable your popup blocker for this page and try again.",c=document.querySelectorAll('div[role="main"]')[0],o=document.createElement("div");o.innerHTML=t.split("ALERT_MSG").join(r),c.prepend(o)}}document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll("a[target=_blank]").forEach(n=>{n.addEventListener("click",t=>{a(t)})})});
+//# sourceMappingURL=/pun/sys/dashboard/assets/dashboard.js-615e076f4d35e0d516198ae84ca05e330af3b116f635a6a5f643480f64c8e069.map
+//!
+;

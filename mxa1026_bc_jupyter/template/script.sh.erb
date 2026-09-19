@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Set working directory to home directory
+cd "${HOME}"
+
+# If R was requested, load the module now
+if [[ $R_VERSION != "0" ]]; then
+    module load $R_VERSION
+fi
+
+# Launch the Jupyter Notebook Server
+set -x
+source /opt/jvenv/bin/activate
+jupyter ${SERVER_TYPE} --config="${CONFIG_FILE}" 

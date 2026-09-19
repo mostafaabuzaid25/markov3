@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+
+# Resolve the working directory
+working_dir="<%= context.working_dir %>"
+if [[ ! -d "$working_dir" ]]; then
+    working_dir="$HOME"
+fi
+if [[ -f "$working_dir" ]]; then
+    working_dir="$(dirname "$working_dir")"
+fi
+
+cd "$working_dir" || cd "$HOME"
+
+CODE_SERVER_DATAROOT="$HOME/.local/share/code-server"
+mkdir -p "$CODE_SERVER_DATAROOT/extensions"
+
+# Expose the password to the server.
+export PASSWORD="$password"
+
+# Use the Markov3 code-server installation
+export PATH="/usr/local/software/code-server/bin:$PATH"
+
+# Print compute node.
+echo "$(date): Running on compute node $(hostname):$port"
+
+echo "$(date): Started code-server"
+echo ""
+
+code-server \
+    --auth="password" \
+    --bind-addr="0.0.0.0:${port}" \
+    --disable-telemetry \
+    --ignore-last-opened \
+    --user-data-dir="$CODE_SERVER_DATAROOT" \
+    --log debug \
+    "$working_dir"

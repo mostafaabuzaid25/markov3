@@ -1,0 +1,6 @@
+Bootstrap: docker
+From: lscr.io/linuxserver/vscodium-web:latest
+
+%labels
+    Name vscodium-web
+    Purpose "LinuxServer VSCodium web IDE for OOD reverse-proxy app"

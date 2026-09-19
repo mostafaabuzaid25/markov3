@@ -1,0 +1,24 @@
+Bootstrap: docker
+From: ubuntu:24.04
+
+%post
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update
+    # XFCE desktop + VNC (OOD 'vnc' template calls vncserver inside the
+    # container), WebKitGTK 4.1 for Tauri apps like ChatOSS, fonts/icons.
+    apt-get install -y --no-install-recommends \
+        xfce4 xfce4-terminal dbus-x11 xterm \
+        tigervnc-standalone-server tigervnc-tools \
+        libwebkit2gtk-4.1-0 libjavascriptcoregtk-4.1-0 \
+        fonts-dejavu adwaita-icon-theme-full librsvg2-common \
+        gsettings-desktop-schemas libglib2.0-bin \
+        curl ca-certificates sudo locales procps psmisc
+    apt-get clean
+    rm -rf /var/lib/apt/lists/*
+
+%environment
+    export LC_ALL=C.UTF-8
+
+%labels
+    Name ubuntu24-xfce
+    Purpose "XFCE + TigerVNC + WebKitGTK 4.1 desktop for OOD apps (ChatOSS)"

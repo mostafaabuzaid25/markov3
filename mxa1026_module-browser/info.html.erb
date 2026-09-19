@@ -1,0 +1,63 @@
+<%
+require 'yaml'
+require 'json'
+
+module_path = File.expand_path('modules.yml', __dir__)
+begin
+  modules = YAML.load_file(module_path) || {}
+  error = nil
+rescue => e
+  modules = {}
+  error = e.message
+end
+
+total_versions = modules.values.sum(&:size)
+%>
+
+<div class="card mt-3">
+  <div class="card-header">
+    <span>Module Browser</span>
+  </div>
+  <div class="card-body">
+    <% if error %>
+      <p class="text-danger">Unable to load modules: <%= error %></p>
+    <% else %>
+      <p class="text-muted small">
+        <%= modules.size %> modules, <%= total_versions %> total versions loaded from <code>modules.yml</code>.
+      </p>
+      <input type="text" id="module-search" class="form-control mb-2" placeholder="Filter by module name or version...">
+      <div style="max-height: 400px; overflow-y: auto; border: 1px solid #dee2e6; padding: .5rem;">
+        <ul id="module-list" class="list-unstyled mb-0"></ul>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<% unless error %>
+<script>
+const moduleData = <%= modules.to_json %>;
+const listEl = document.getElementById('module-list');
+const searchEl = document.getElementById('module-search');
+
+function renderModules(filter) {
+  const terms = filter.toLowerCase().split(/\s+/).filter(Boolean);
+  listEl.innerHTML = '';
+  let shown = 0;
+  for (const [name, versions] of Object.entries(moduleData)) {
+    const haystack = (name + ' ' + versions.join(' ')).toLowerCase();
+    if (terms.every(t => haystack.includes(t))) {
+      const li = document.createElement('li');
+      const strong = document.createElement('strong');
+      strong.textContent = name;
+      li.appendChild(strong);
+      li.appendChild(document.createTextNode(': ' + versions.join(', ')));
+      listEl.appendChild(li);
+      shown++;
+    }
+  }
+}
+
+searchEl.addEventListener('input', (e) => renderModules(e.target.value));
+renderModules('');
+</script>
+<% end %>

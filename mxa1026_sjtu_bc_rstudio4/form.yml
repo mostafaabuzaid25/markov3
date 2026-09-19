@@ -1,0 +1,54 @@
+---
+title: "RStudio 4 (SJTU) [2026.01.2] [2026]"
+cluster: "markov3"
+description: "Start an RStudio Server on a Markov3 node"
+attributes:
+  r_version:
+    label: "R Version"
+    widget: "select"
+    options:
+      - ["4.5.2", "R/4.5.2"]
+      - ["None", "0"]
+  bc_account:
+    label: "Slurm Group (Lab Group)"
+  type_partition:
+    widget: select
+    options:
+      - [ "markov_cpu", "markov_cpu", data-set-num-gpu: 0]
+      - [ "markov_gpu", "markov_gpu", data-hide-num-gpu: false]
+  bc_num_hours:
+    label: "Session Duration"
+    widget: "number_field"
+    value: 1
+    min: 1
+    max: 60
+  num_cores:
+    label: "Number of CPU Cores"
+    widget: "number_field"
+    value: 16
+    min: 2 
+    max: 128
+  num_mem:
+    label: "Memory (GB)"
+    widget: "number_field"
+    value: 4
+    min: 4
+    max: 256 
+  num_gpu:
+    label: "Number of GPU Devices"
+    widget: "number_field"
+    value: 1
+    min: 0 
+    max: 8
+    hide_by_default: true   
+ 
+form:
+  - bc_account
+  - type_partition
+  - bc_num_hours
+  - num_cores
+  - num_mem
+  - num_gpu
+  - r_version
+  - bc_email_on_started
+submit: "submit.yml.erb"

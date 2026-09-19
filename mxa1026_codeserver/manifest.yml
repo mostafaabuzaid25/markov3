@@ -1,0 +1,9 @@
+---
+name: "mxa1026 Code Server [4.96.2] [2026]"
+category: Interactive Apps
+subcategory: Servers
+role: batch_connect
+description: |
+ Launch a [VS Code:] server on the Markov3 cluster.
+
+ [VS Code:]: https://code.visualstudio.com/

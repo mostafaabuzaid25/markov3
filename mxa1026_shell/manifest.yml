@@ -1,0 +1,8 @@
+---
+name: "mxa1026_Shell [1.1] [2026]"
+category: Clusters
+icon: fa://terminal
+description: |-
+ Open OnDemand web-based terminal
+role: shell
+new_window: true

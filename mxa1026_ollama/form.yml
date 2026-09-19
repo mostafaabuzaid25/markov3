@@ -1,0 +1,57 @@
+---
+title: "Ollama Open WebUI (Desktop) [2026]"
+cluster: "markov3"
+description: |
+  Run Ollama and Open WebUI inside the rhel9-ollama Singularity container on an
+  XFCE desktop. Open WebUI is opened automatically in Firefox kiosk mode, so the
+  browser talks to the backend on localhost — no reverse-proxy URL rewriting.
+attributes:
+  bc_account:
+    label: "Slurm Group (Lab Group)"
+    value: "arc_staff"
+  desktop:
+    value: "rhel9-xfce"
+    widget: "hidden_field"
+  type_partition:
+    widget: select
+    value: "markov_cpu"
+    options:
+      - [ "markov_cpu", "markov_cpu", data-set-num-gpu: 0 ]
+      - [ "markov_gpu", "markov_gpu", data-hide-num-gpu: false ]
+  bc_num_hours:
+    label: "Session Duration (hours)"
+    widget: "number_field"
+    value: 2
+    min: 1
+    max: 60
+  num_cores:
+    label: "Number of CPU Cores"
+    widget: "number_field"
+    value: 7
+    min: 1
+    max: 128
+  num_mem:
+    label: "Memory (GB)"
+    widget: "number_field"
+    value: 8
+    min: 1
+    max: 256
+  num_gpu:
+    label: "GPUs (optional, for Ollama backend)"
+    widget: "number_field"
+    value: 0
+    min: 0
+    max: 8
+    hide_by_default: true
+form:
+  - bc_vnc_idle
+  - bc_account
+  - type_partition
+  - desktop
+  - bc_num_hours
+  - num_cores
+  - num_mem
+  - num_gpu
+  - bc_vnc_resolution
+  - bc_email_on_started
+submit: "submit.yml.erb"

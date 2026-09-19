@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# dockrun — "rootless docker" for Markov3 without a daemon or subuid.
+#
+# Runs a docker image's rootfs inside a single-uid user namespace:
+#   singularity pull (SIF) -> sif dump -> unsquashfs -> unshare -Urm chroot
+#
+# Usage:
+#   dockrun IMAGE [CMD...]           run CMD (default: image entrypoint shell)
+#   dockrun -v host:ctr IMAGE CMD    bind a host path into the rootfs
+#   dockrun -e K=V IMAGE CMD         set an env var inside
+#   dockrun --rootfs DIR IMAGE CMD   reuse an already-unpacked rootfs
+#
+# Notes:
+#   - Everything inside is uid 0 mapped to YOU; no /etc/subuid needed.
+#   - Network is the job's own netns (docker --network=host equivalent):
+#     no -p flag — services just bind their port.
+#   - Cache: unpacked rootfs lives in ~/.local/share/dockrun/<image-slug>
+#
+SINGULARITY=/usr/local/software/singularity/4.3.1/bin/singularity
+CACHE_DIR="${DOCKRUN_CACHE:-$HOME/.local/share/dockrun}"
+
+set -e
+BINDS=(); ENVS=(); ROOTFS=""
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        -v) BINDS+=("$2"); shift 2;;
+        -e) ENVS+=("$2"); shift 2;;
+        --rootfs) ROOTFS="$2"; shift 2;;
+        --) shift; break;;
+        -*) echo "dockrun: unknown flag $1" >&2; exit 2;;
+        *) break;;
+    esac
+done
+IMAGE="$1"; shift || true
+[ -n "$IMAGE" ] || { sed -n '2,20p' "$0"; exit 2; }
+
+slug=$(echo "$IMAGE" | sed 's|docker://||; s|[/:]|_|g')
+[ -z "$ROOTFS" ] && ROOTFS="$CACHE_DIR/$slug/rootfs"
+
+if [ ! -d "$ROOTFS/bin" ] && [ ! -d "$ROOTFS/usr/bin" ]; then
+    echo "dockrun: unpacking $IMAGE -> $ROOTFS" >&2
+    mkdir -p "$CACHE_DIR/$slug" "$ROOTFS"
+    SIF="$CACHE_DIR/$slug/image.sif"
+    SQSH="$CACHE_DIR/$slug/image.sqsh"
+    [ -f "$SIF" ] || "$SINGULARITY" pull -F "$SIF" "docker://$IMAGE" >&2
+    # Squashfs partition = FS type object in the SIF descriptor list
+    FSID=$("$SINGULARITY" sif list "$SIF" | awk '/FS \(Squashfs/ {print $1; exit}')
+    [ -n "$FSID" ] || { echo "dockrun: no squashfs partition in $SIF" >&2; exit 1; }
+    "$SINGULARITY" sif dump "$FSID" "$SIF" > "$SQSH"
+    /usr/sbin/unsquashfs -q -f -d "$ROOTFS" "$SQSH" >&2
+    rm -f "$SQSH"
+fi
+
+# Minimal runtime plumbing: resolv.conf for DNS, fresh /proc + /dev via
+# bind mounts set up inside the user namespace.
+cp /etc/resolv.conf "$ROOTFS/etc/resolv.conf" 2>/dev/null || true
+
+NS_CMD="cd /; "
+for b in "${BINDS[@]}"; do
+    h="${b%%:*}"; c="${b##*:}"
+    NS_CMD+="mkdir -p '$c'; mount --bind '$h' '$c'; "
+done
+NS_CMD+="mount -t proc proc /proc 2>/dev/null; "
+NS_CMD+="mount --bind /dev /dev 2>/dev/null; "
+NS_CMD+="mount --bind /tmp /tmp 2>/dev/null; "
+for e in "${ENVS[@]}"; do NS_CMD+="export $e; "; done
+if [ $# -gt 0 ]; then NS_CMD+="exec \"\$@\""; else NS_CMD+="exec /bin/sh -l"; fi
+
+exec unshare -Urm chroot "$ROOTFS" /bin/sh -c "$NS_CMD" -sh "$@"

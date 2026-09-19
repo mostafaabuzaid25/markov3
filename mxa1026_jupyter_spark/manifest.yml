@@ -1,0 +1,7 @@
+---
+name: "mxa1026 Jupyter Spark [4.0.1] [2026]"
+category: Interactive Apps
+subcategory: Servers
+role: batch_connect
+description: |
+ Start Jupyter Spark on the Markov3 cluster.

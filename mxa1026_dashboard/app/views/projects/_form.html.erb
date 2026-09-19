@@ -1,0 +1,108 @@
+<%
+  edit_project_action = action_name != "new" && action_name != "create"
+
+  path_selector_id = "project_directory_path_selector"
+
+  path_selector_locals = {
+    path_selector_id: path_selector_id,
+    show_files: false,
+    show_hidden: false,
+    file_pattern: '',
+    initial_directory: CurrentUser.home,
+    table_id: "#{path_selector_id}_table",
+    breadcrumb_id: "#{path_selector_id}_breadcrumb",
+    button_id: "#{path_selector_id}_button",
+    input_field_id: 'project_directory',
+    favorites: pathselector_favorites(nil),
+    popup_title: 'Select Your Working Directory',
+  }
+%>
+
+<div class='card'>
+  <%- unless @templates.to_a.empty? -%>
+    <div class='card-header'>
+      <%= form.select(:template, @templates, { prompt: "--- select template ---" }, required: true, label_class: "h4")%>
+    </div>
+  <%- end -%>
+  <div class='card-group'>
+    <div class='card'>
+      <div class='card-body'>
+        <div class="col">
+          <div class="field">
+            <%= form.text_field :name, placeholder: I18n.t('dashboard.jobs_project_name_placeholder'),
+                    help: I18n.t('dashboard.jobs_project_name_validation') %>
+          </div>
+
+          <div class="field">
+            <%= form.text_field(:directory, placeholder: I18n.t('dashboard.jobs_project_directory_placeholder'),
+                                readonly: edit_project_action,
+                                required: false,
+                                help: edit_project_action ? '' : I18n.t('dashboard.jobs_project_directory_help_html', root_directory: Project.dataroot.to_s).html_safe,
+                                data: { 'path-selector': true })%>
+
+            <button 
+              type="button" class="btn btn-primary mt-2 <%= edit_project_action ? 'd-none' : '' %>" 
+              data-bs-toggle="modal" data-bs-target="#<%= path_selector_id %>" 
+            >
+              <%= I18n.t('dashboard.select_path') %>
+            </button>
+
+            <%= render(partial: 'shared/path_selector_table', locals: path_selector_locals ) %>
+          </div>
+
+          <div class="field">
+            <%= form.text_area :description, placeholder: I18n.t('dashboard.jobs_project_description_placeholder') %>
+          </div>
+          <% unless @project.private? && edit_project_action %>
+            <div class="field">
+              <% help_html = edit_project_action ? '' : form_label_tooltip(I18n.t('dashboard.jobs_project_group_help')) %>
+              <%= form.select(:group_owner,
+                              CurrentUser.group_names,
+                              { label: "#{I18n.t('dashboard.jobs_project_group_owner')} #{help_html}".html_safe },
+                              { disabled: edit_project_action })
+              %>
+              <%= form.form_group(:setgid) do
+                    form.check_box(:setgid,
+                                   checked: edit_project_action ? @project.directory.setgid? : true,
+                                   switch: true,
+                                   label: "Set setgid bit? #{form_label_tooltip(I18n.t('dashboard.jobs_project_setgid_help'))}".html_safe,
+                                   disabled: edit_project_action)
+                  end
+              %>
+            </div>
+	        <% end %>
+        </div>
+      </div>
+      </div>
+      <div class="card">
+      <div class='card-body'>
+        <div class="col">
+          <div class="field">
+          <%= javascript_include_tag('icon_picker', nonce: true, type: 'module') %>
+          <%= form.text_field :icon, placeholder: "cog", id: "product_icon_select", value: @project.icon_class, aria: {label: 'filter icons'} %>
+            <% if @project.icon =~ /(fa[bsrl]?):\/\/(.*)/ %>
+              <% icon = $2; style = $1 %>
+              <p class="text-center">
+                <%= fa_icon(icon, fa_style: style, id: "product_icon")  %>
+              </p>
+            <% else %>
+              <p class="text-center">
+                <%= fa_icon("cog", fa_style: "fas", id: "product_icon") %>
+              </p>
+            <% end %>
+              <ul id="icon_picker_list">
+              </ul>
+          </div>
+        </div>
+      </div>
+      </div>
+    </div>
+  </div>
+  <br>
+  <p>
+    <%= form.submit 'Save', class: 'btn btn-primary', title: 'Save project' %>
+    <%= form.button 'Reset', type: :reset, class: 'btn btn-default', title: 'Clear form fields' %>
+    <%= link_to 'Back', projects_path, class: 'btn btn-default', title: 'Return to projects page' %>
+  </p>
+</div>
+

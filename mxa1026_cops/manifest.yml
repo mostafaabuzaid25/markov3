@@ -1,0 +1,10 @@
+---
+name: "mxa1026 COPS [2026]"
+category: Interactive Apps
+subcategory: Servers
+role: batch_connect
+description: |
+  Stream the COPS HTTPS service at 192.168.216.44:443 through the OnDemand reverse proxy.
+  A small job creates an SSL tunnel on a compute node so the service is served under the OnDemand domain.
+
+  [COPS Dashboard]: https://192.168.216.44

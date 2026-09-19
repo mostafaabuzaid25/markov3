@@ -1,0 +1,6733 @@
+ADGofTest:
+- '0.3'
+AICcmodavg:
+- 2.3-4
+ALDEx2:
+- 1.42.0
+ALL:
+- 1.52.0
+AMAPVox:
+- 2.2.1
+ANCOMBC:
+- 2.12.0
+AOCL-BLAS:
+- 5.0-GCC-14.2.0
+- 5.1-GCC-14.3.0
+- 5.2-GCC-15.2.0
+ATACseqQC:
+- 1.34.0
+AUC:
+- 0.3.2
+AUCell:
+- 1.32.0
+Abseil:
+- 20240722.0-GCCcore-13.3.0
+- 20250512.1-GCCcore-14.3.0
+AgiMicroRna:
+- 2.60.0
+AlgDesign:
+- 1.2.1.2
+Algorithm::Dependency:
+- '1.112'
+Algorithm::Diff:
+- '1.201'
+Amelia:
+- 1.8.3
+AnnotationDbi:
+- 1.72.0
+AnnotationFilter:
+- 1.34.0
+AnnotationForge:
+- 1.52.0
+AnnotationHub:
+- 4.0.0
+AnyEvent:
+- '7.17'
+App::Cmd:
+- '0.335'
+- '0.336'
+- '0.337'
+- '0.340'
+App::cpanminus:
+- '1.7046'
+- '1.7047'
+- '1.7048'
+- '1.7049'
+AppConfig:
+- '1.71'
+Archive::Extract:
+- '0.88'
+Armadillo:
+- 15.0.1-foss-2025b
+Array::Transpose:
+- '0.06'
+- '0.07'
+Array::Utils:
+- '0.5'
+Arrow:
+- 17.0.0-gfbf-2024a
+- 22.0.0-gfbf-2025b
+Authen::NTLM:
+- '1.09'
+Authen::SASL:
+- '2.16'
+- '2.1700'
+- '2.1800'
+- '2.2000'
+AutoLoader:
+- '5.74'
+Autoconf:
+- 2.71-GCCcore-12.3.0
+- 2.72-GCCcore-13.3.0
+- 2.72-GCCcore-14.2.0
+- 2.72-GCCcore-14.3.0
+- 2.72-GCCcore-15.2.0
+Automake:
+- 1.16.5-GCCcore-12.3.0
+- 1.16.5-GCCcore-13.3.0
+- 1.17-GCCcore-14.2.0
+- 1.18-GCCcore-14.3.0
+- 1.18.1-GCCcore-15.2.0
+Autotools:
+- 20220317-GCCcore-12.3.0
+- 20231222-GCCcore-13.3.0
+- 20240712-GCCcore-14.2.0
+- 20250527-GCCcore-14.3.0
+- 20250626-GCCcore-15.2.0
+B::COW:
+- '0.007'
+B::Hooks::EndOfScope:
+- '0.26'
+- '0.28'
+B::Lint:
+- '1.20'
+BB:
+- 2019.10-1
+BBmisc:
+- '1.13'
+BCEE:
+- 1.3.2
+BCFtools:
+- 1.22-GCC-14.3.0
+BDgraph:
+- '2.74'
+BEDTools:
+- 2.31.1-GCC-14.3.0
+BH:
+- 1.87.0-1
+BIEN:
+- 1.2.7
+BIGL:
+- 1.9.3
+BLIS:
+- 0.9.0-GCC-12.3.0
+- 1.0-GCC-13.3.0
+- 1.1-GCC-14.2.0
+- 2.0-GCC-14.3.0
+- 2.0-GCC-15.2.0
+BMA:
+- 3.18.20
+BSgenome:
+- 1.78.0
+BSgenome.Cfamiliaris.UCSC.canFam3:
+- 1.4.0
+BSgenome.Hsapiens.UCSC.hg19:
+- 1.4.3
+BSgenome.Hsapiens.UCSC.hg38:
+- 1.4.5
+BSgenome.Mmusculus.UCSC.mm10:
+- 1.4.3
+Babel:
+- 2.12.1
+- 2.15.0
+- 2.17.0
+BamTools:
+- 2.5.3-GCC-14.3.0
+BatchJobs:
+- '1.10'
+BayesLogit:
+- '2.1'
+BayesPen:
+- '1.0'
+BayesianTools:
+- 0.1.8
+BeautifulSoup:
+- 4.14.2-GCCcore-14.3.0
+- 4.14.3-GCCcore-15.2.0
+- 4.14.2
+BiasedUrn:
+- 2.0.12
+Biobase:
+- 2.70.0
+BiocBaseUtils:
+- 1.12.0
+BiocFileCache:
+- 3.0.0
+BiocGenerics:
+- 0.56.0
+BiocIO:
+- 1.20.0
+BiocManager:
+- 1.30.26
+BiocNeighbors:
+- 2.4.0
+BiocParallel:
+- 1.44.0
+BiocSingular:
+- 1.26.0
+BiocStyle:
+- 2.38.0
+BiocVersion:
+- 3.22.0
+Biostrings:
+- 2.78.0
+Bison:
+- 3.8.2-GCCcore-12.3.0
+- 3.8.2-GCCcore-13.3.0
+- 3.8.2-GCCcore-14.2.0
+- 3.8.2-GCCcore-14.3.0
+- 3.8.2-GCCcore-15.2.0
+- 3.8.2
+Boost:
+- 1.82.0-GCC-12.3.0
+- 1.85.0-GCC-13.3.0
+- 1.88.0-GCC-14.2.0
+- 1.88.0-GCC-14.3.0
+- 1.90.0-GCCcore-15.2.0
+Boruta:
+- 9.0.0
+Bottleneck:
+- 1.3.7
+- 1.3.8
+Brobdingnag:
+- 1.2-9
+Brotli:
+- 1.0.9-GCCcore-12.3.0
+- 1.1.0-GCCcore-13.3.0
+- 1.1.0-GCCcore-14.2.0
+- 1.1.0-GCCcore-14.3.0
+- 1.2.0-GCCcore-15.2.0
+Brunsli:
+- 0.1-GCCcore-14.3.0
+Business::ISBN:
+- '3.008'
+- '3.009'
+- '3.012'
+- '3.014'
+Business::ISBN::Data:
+- '20230516.001'
+- '20240614.001'
+- '20241205.001'
+- '20250801.001'
+- '20260519.001'
+CAGEfightR:
+- 1.30.0
+CAGEr:
+- 2.16.0
+CAMERA:
+- 1.66.0
+CBPS:
+- '0.23'
+CFITSIO:
+- 4.6.2-GCCcore-14.3.0
+CGHbase:
+- 1.70.0
+CGHcall:
+- 2.72.0
+CGI:
+- '4.57'
+- '4.66'
+- '4.70'
+- '4.72'
+CMake:
+- 3.26.3-GCCcore-12.3.0
+- 3.29.3-GCCcore-13.3.0
+- 3.31.3-GCCcore-14.2.0
+- 3.31.8-GCCcore-14.3.0
+- 3.31.11-GCCcore-15.2.0
+- 4.0.3-GCCcore-14.3.0
+- 4.2.1-GCCcore-15.2.0
+CNEr:
+- 1.46.0
+CPAN::Meta::Check:
+- '0.017'
+- '0.018'
+CPAN::Meta::Requirements:
+- '2.143'
+- '2.145'
+CPAN::Requirements::Dynamic:
+- '0.001'
+- '0.002'
+CPAN::Uploader:
+- '0.103018'
+- '0.103019'
+CPANPLUS:
+- '0.9914'
+- '0.9916'
+CUDA:
+- 11.8.0
+- 12.1.1
+- 12.4.0
+- 12.6.0
+- 12.8.0
+- 12.9.1
+CVST:
+- 0.2-3
+CVXR:
+- 1.0-15
+CacheControl:
+- 0.12.14
+- 0.14.0
+- 0.14.2
+- 0.14.3
+Cairo:
+- 1.7-0
+Canary::Stability:
+- '2013'
+Capture::Tiny:
+- '0.48'
+- '0.50'
+Carp:
+- '1.50'
+Carp::Clan:
+- '6.08'
+Carp::Heavy:
+- '1.50'
+Catch2:
+- 2.13.9-GCCcore-12.3.0
+- 2.13.10-GCCcore-13.3.0
+- 2.13.10-GCCcore-14.2.0
+- 2.13.10-GCCcore-14.3.0
+- 2.13.10-GCCcore-15.2.0
+Category:
+- 2.76.0
+Cbc:
+- 2.10.12-foss-2024a
+Cgl:
+- 0.60.8-foss-2024a
+ChIPpeakAnno:
+- 3.44.0
+ChIPseeker:
+- 1.45.0
+Class::Accessor:
+- '0.51'
+Class::DBI:
+- v3.0.17
+Class::DBI::SQLite:
+- '0.11'
+Class::Data::Inheritable:
+- '0.09'
+- '0.10'
+Class::ISA:
+- '0.36'
+Class::Inspector:
+- '1.36'
+Class::Load:
+- '0.25'
+Class::Load::XS:
+- '0.10'
+Class::Method::Modifiers:
+- '2.15'
+Class::Singleton:
+- '1.6'
+Class::Tiny:
+- '1.008'
+Class::Trigger:
+- '0.15'
+Class::XSAccessor:
+- '1.19'
+Clone:
+- '0.46'
+- '0.47'
+- '0.50'
+Clone::Choose:
+- '0.010'
+Clp:
+- 1.17.10-foss-2024a
+CoinUtils:
+- 2.11.12-GCC-13.3.0
+ComICS:
+- 1.0.4
+CompQuadForm:
+- 1.4.4
+ComplexHeatmap:
+- 2.26.0
+ComplexUpset:
+- 1.3.3
+Compress::Raw::Bzip2:
+- '2.212'
+- '2.213'
+- '2.218'
+Compress::Raw::Zlib:
+- '2.204'
+- '2.212'
+- '2.213'
+- '2.222'
+Config::General:
+- '2.65'
+- '2.67'
+Config::INI:
+- '0.029'
+Config::MVP:
+- '2.200013'
+Config::MVP::Reader::INI:
+- '2.101465'
+Config::Simple:
+- '4.58'
+Config::Tiny:
+- '2.29'
+- '2.30'
+ConsRank:
+- 2.1.5
+ConsensusClusterPlus:
+- 1.74.0
+Const::Exporter:
+- 1.2.2
+- v1.2.3
+- v1.3.0
+Const::Fast:
+- '0.014'
+CovSel:
+- 1.2.2
+Crypt::DES:
+- '2.07'
+Crypt::Rijndael:
+- '1.16'
+Crypt::URandom:
+- '0.55'
+Cwd:
+- '3.75'
+Cwd::Guard:
+- '0.05'
+Cycler:
+- 0.12.1
+Cython:
+- 0.29.35
+- 3.0.8-GCCcore-12.3.0
+- 3.0.10-GCCcore-13.3.0
+- 3.1.1-GCCcore-14.2.0
+- 3.1.2-GCCcore-14.3.0
+- 3.2.4-GCCcore-15.2.0
+CytoML:
+- 2.22.0
+DBD::CSV:
+- '0.60'
+- '0.62'
+DBD::SQLite:
+- '1.72'
+- '1.74'
+- '1.76'
+- '1.78'
+DBI:
+- 1.2.3
+- '1.643'
+- '1.645'
+- '1.647'
+DBIx::Admin::CreateTable:
+- '2.11'
+DBIx::Admin::DSNManager:
+- '2.02'
+DBIx::Admin::TableInfo:
+- '3.04'
+DBIx::ContextualFetch:
+- '1.03'
+DBIx::Simple:
+- '1.37'
+DBus:
+- 1.15.4-GCCcore-12.3.0
+- 1.15.8-GCCcore-13.3.0
+- 1.16.2-GCCcore-14.3.0
+DECIPHER:
+- 3.6.0
+DEGseq:
+- 1.64.0
+DESeq2:
+- 1.50.0
+DEXSeq:
+- 1.56.0
+DEoptim:
+- 2.2-8
+DEoptimR:
+- 1.1-4
+DHARMa:
+- 0.4.7
+DMCfun:
+- 4.0.1
+DMRcaller:
+- 1.42.0
+DNABarcodes:
+- 1.40.0
+DNAcopy:
+- 1.84.0
+DO.db:
+- '2.9'
+DOSE:
+- 4.4.0
+DRIMSeq:
+- 1.38.0
+DRR:
+- 0.0.4
+DSS:
+- 2.58.0
+DT:
+- 0.34.0
+DTRreg:
+- '2.3'
+Data::Dump:
+- '1.25'
+Data::Dumper:
+- '2.183'
+Data::Dumper::Concise:
+- '2.023'
+Data::Grove:
+- '0.08'
+Data::OptList:
+- '0.114'
+Data::Section:
+- '0.200008'
+Data::Section::Simple:
+- '0.07'
+Data::Stag:
+- '0.14'
+Data::Types:
+- '0.17'
+Data::UUID:
+- '1.226'
+- '1.227'
+DataCombine:
+- 0.2.21
+Date::Handler:
+- '1.2'
+Date::Language:
+- '2.33'
+- '2.35'
+DateTime:
+- '1.59'
+- '1.65'
+- '1.66'
+DateTime::Locale:
+- '1.38'
+- '1.42'
+- '1.44'
+- '1.45'
+DateTime::TimeZone:
+- '2.60'
+- '2.62'
+- '2.63'
+- '2.65'
+- '2.68'
+DateTime::Tiny:
+- '1.07'
+- '1.08'
+DelayedArray:
+- 0.36.0
+DelayedMatrixStats:
+- 1.32.0
+DepthProc:
+- 2.1.6
+Deriv:
+- 4.2.0
+DescTools:
+- 0.99.60
+Devel::CheckCompiler:
+- '0.07'
+Devel::CheckLib:
+- '1.16'
+Devel::Cycle:
+- '1.12'
+Devel::FindPerl:
+- '0.016'
+Devel::GlobalDestruction:
+- '0.14'
+Devel::OverloadInfo:
+- '0.007'
+- '0.008'
+Devel::Size:
+- '0.83'
+- '0.84'
+- '0.85'
+- '0.87'
+Devel::StackTrace:
+- '2.04'
+- '2.05'
+DiagrammeR:
+- 1.0.11
+DiceKriging:
+- 1.6.1
+Digest::HMAC:
+- '1.04'
+- '1.05'
+Digest::MD5::File:
+- '0.08'
+Digest::SHA1:
+- '2.13'
+DirichletMultinomial:
+- 1.52.0
+DiscriMiner:
+- 0.1-29
+Dist::CheckConflicts:
+- '0.11'
+Dist::Zilla:
+- '6.030'
+- '6.032'
+- '6.033'
+- '6.037'
+DistributionUtils:
+- 0.6-2
+Doxygen:
+- 1.9.7-GCCcore-12.3.0
+- 1.11.0-GCCcore-13.3.0
+- 1.14.0-GCCcore-14.2.0
+- 1.14.0-GCCcore-14.3.0
+- 1.17.0-GCCcore-15.2.0
+DropletUtils:
+- 1.30.0
+DynDoc:
+- 1.88.0
+EBImage:
+- 4.52.0
+ECOSolveR:
+- 0.5.5
+ENMeval:
+- 2.0.5.2
+EValue:
+- 4.1.4
+EasyABC:
+- 1.5.2
+EasyBuild:
+- 5.0.0
+- 5.2.0
+- 5.3.0
+- 5.4.0
+Eigen:
+- 3.4.0-GCCcore-12.3.0
+- 3.4.0-GCCcore-13.3.0
+- 3.4.0-GCCcore-14.2.0
+- 3.4.0-GCCcore-14.3.0
+- 5.0.0-GCCcore-15.2.0
+Email::Date::Format:
+- '1.008'
+Encode:
+- '3.19'
+- '3.21'
+- '3.24'
+Encode::Locale:
+- '1.05'
+EnsDb.Hsapiens.v75:
+- 2.99.0
+EnsDb.Hsapiens.v79:
+- 2.99.0
+EnsDb.Hsapiens.v86:
+- 2.99.0
+EnvStats:
+- 3.1.0
+Error:
+- '0.17029'
+- '0.17030'
+Eval::Closure:
+- '0.14'
+ExPosition:
+- 2.11.0
+Exact:
+- '3.3'
+Exception::Class:
+- '1.45'
+Expect:
+- '1.35'
+- '1.38'
+ExperimentHub:
+- 3.0.0
+Exporter:
+- '5.77'
+- '5.78'
+Exporter::Declare:
+- '0.114'
+Exporter::Tiny:
+- '1.006002'
+- '1.006003'
+ExtUtils::CBuilder:
+- '0.280236'
+ExtUtils::Config:
+- '0.008'
+- '0.009'
+- '0.010'
+ExtUtils::Constant:
+- '0.25'
+ExtUtils::CppGuess:
+- '0.26'
+- '0.27'
+ExtUtils::Helpers:
+- '0.026'
+- '0.027'
+- '0.028'
+ExtUtils::InstallPaths:
+- '0.012'
+- '0.013'
+- '0.014'
+- '0.015'
+ExtUtils::MakeMaker:
+- '7.70'
+- '7.76'
+- '7.78'
+ExtUtils::ParseXS:
+- '3.44'
+- '3.51'
+- '3.58'
+- '3.63'
+FDb.InfiniumMethylation.hg19:
+- 2.2.0
+FFTW:
+- 3.3.10-GCC-12.3.0
+- 3.3.10-GCC-13.3.0
+- 3.3.10-GCC-14.2.0
+- 3.3.10-GCC-14.3.0
+- 3.3.10-GCC-15.2.0
+FFTW.MPI:
+- 3.3.10-gompi-2023a
+- 3.3.10-gompi-2024a
+- 3.3.10-gompi-2025a
+- 3.3.10-gompi-2025b
+FFmpeg:
+- 6.0-GCCcore-12.3.0
+- 7.0.2-GCCcore-13.3.0
+- 7.1.2-GCCcore-14.3.0
+FKSUM:
+- 1.0.1
+FLAC:
+- 1.5.0-GCCcore-14.3.0
+FME:
+- 1.3.6.4
+FNN:
+- 1.1.4.1
+FRASER:
+- 2.6.0
+FactoMineR:
+- '2.12'
+FactorCopula:
+- 0.9.3
+Fennec::Lite:
+- '0.004'
+File::CheckTree:
+- '4.42'
+File::Copy::Recursive:
+- '0.45'
+File::Copy::Recursive::Reduced:
+- '0.006'
+- '0.008'
+File::Find::Rule:
+- '0.34'
+- '0.35'
+File::Find::Rule::Perl:
+- '1.16'
+File::Grep:
+- '0.02'
+File::HomeDir:
+- '1.006'
+File::Listing:
+- '6.15'
+- '6.16'
+File::Next:
+- '1.18'
+File::Path:
+- '2.18'
+File::Remove:
+- '1.61'
+File::ShareDir:
+- '1.118'
+File::ShareDir::Install:
+- '0.14'
+File::Slurp:
+- '9999.32'
+File::Slurp::Tiny:
+- '0.004'
+File::Slurper:
+- '0.014'
+File::Spec:
+- '3.75'
+File::Temp:
+- '0.2311'
+- '0.2312'
+File::Which:
+- '1.27'
+File::pushd:
+- '1.016'
+FlexiBLAS:
+- 3.3.1-GCC-12.3.0
+- 3.4.4-GCC-13.3.0
+- 3.4.5-GCC-14.2.0
+- 3.4.5-GCC-14.3.0
+- 3.5.0-GCC-15.2.0
+FlowSOM:
+- 2.18.0
+FlowSorted.Blood.EPIC:
+- 2.14.0
+FlowSorted.CordBloodCombined.450k:
+- 1.26.0
+Font::TTF:
+- '1.06'
+Formula:
+- 1.2-5
+FriBidi:
+- 1.0.12-GCCcore-12.3.0
+- 1.0.15-GCCcore-13.3.0
+- 1.0.16-GCCcore-14.3.0
+GCC:
+- 12.3.0
+- 13.3.0
+- 14.2.0
+- 14.3.0
+- 15.2.0
+GCCcore:
+- 12.3.0
+- 13.3.0
+- 14.2.0
+- 14.3.0
+- 15.2.0
+GDAL:
+- 3.11.3-foss-2025b
+GDRCopy:
+- 2.4.1-GCCcore-13.3.0
+- 2.4.4-GCCcore-14.2.0
+- 2.5-GCCcore-14.3.0
+GENESIS:
+- 2.40.0
+GENIE3:
+- 1.32.0
+GEOS:
+- 3.13.1-GCC-14.3.0
+GEOmap:
+- 2.5-11
+GEOquery:
+- 2.78.0
+GET:
+- 1.0-7
+GGally:
+- 2.4.0
+GJRM:
+- 0.2-6.8
+GLAD:
+- 2.74.0
+GLPK:
+- 5.0-GCCcore-13.3.0
+- 5.0-GCCcore-14.3.0
+GLib:
+- 2.77.1-GCCcore-12.3.0
+- 2.80.4-GCCcore-13.3.0
+- 2.85.3-GCCcore-14.3.0
+GMP:
+- 6.3.0-GCCcore-13.3.0
+- 6.3.0-GCCcore-14.3.0
+GO:
+- '0.04'
+GO.db:
+- 3.22.0
+GO::Utils:
+- '0.15'
+GOSemSim:
+- 2.36.0
+GObject-Introspection:
+- 1.76.1-GCCcore-12.3.0
+- 1.80.1-GCCcore-13.3.0
+- 1.84.0-GCCcore-14.3.0
+GOstats:
+- 2.76.0
+GPArotation:
+- 2025.3-1
+GROMACS:
+- 2026.2-foss-2025b-CUDA-12.9.1
+GSA:
+- 1.03.3
+GSEABase:
+- 1.72.0
+GSL:
+- 2.8-GCC-13.3.0
+- 2.8-GCC-14.3.0
+GSVA:
+- 2.4.0
+GUTS:
+- 1.2.6
+GWASExactHW:
+- '1.2'
+GWASTools:
+- 1.56.0
+Gdk-Pixbuf:
+- 2.42.10-GCCcore-12.3.0
+- 2.42.11-GCCcore-13.3.0
+- 2.42.12-GCCcore-14.3.0
+GenSA:
+- 1.1.14.1
+GeneNet:
+- 1.2.17
+GenomeInfoDb:
+- 1.46.0
+GenomeInfoDbData:
+- 1.2.15
+GenomicAlignments:
+- 1.46.0
+GenomicFeatures:
+- 1.62.0
+GenomicFiles:
+- 1.46.0
+GenomicInteractions:
+- 1.44.0
+GenomicRanges:
+- 1.62.0
+GenomicScores:
+- 2.22.0
+Getopt::Long:
+- '2.54'
+- '2.57'
+- '2.58'
+Getopt::Long::Descriptive:
+- '0.111'
+- '0.114'
+- '0.115'
+- '0.116'
+- '0.117'
+GetoptLong:
+- 1.0.5
+Ghostscript:
+- 10.05.1-GCCcore-14.3.0
+GillespieSSA:
+- 0.6.2
+Git:
+- '0.42'
+Glimma:
+- 2.20.0
+GlobalAncova:
+- 4.28.0
+GlobalOptions:
+- 0.1.2
+Go:
+- 1.22.1
+Graph:
+- '0.9726'
+- '0.9729'
+- '0.9732'
+- '0.9735'
+Graph::ReadWrite:
+- '2.10'
+Gviz:
+- 1.54.0
+GxEScanR:
+- 2.0.2
+HDF:
+- 4.3.1-GCCcore-14.3.0
+HDF5:
+- 1.14.0-gompi-2023a
+- 1.14.5-gompi-2024a
+- 1.14.6-gompi-2025a
+- 1.14.6-gompi-2025b
+HDF5Array:
+- 1.38.0
+HDO.db:
+- 1.0.0
+HGNChelper:
+- 0.8.15
+HMMcopy:
+- 1.52.0
+HTML::Entities::Interpolate:
+- '1.10'
+HTML::Form:
+- '6.11'
+- '6.12'
+- '6.13'
+HTML::Parser:
+- '3.81'
+- '3.82'
+- '3.83'
+HTML::Tagset:
+- '3.20'
+- '3.24'
+HTML::Template:
+- '2.97'
+HTML::Tree:
+- '5.07'
+HTSlib:
+- 1.22.1-GCC-14.3.0
+HTTP::CookieJar:
+- '0.014'
+HTTP::Cookies:
+- '6.10'
+- '6.11'
+HTTP::Daemon:
+- '6.16'
+HTTP::Date:
+- '6.05'
+- '6.06'
+HTTP::Message:
+- '6.44'
+- '6.46'
+- '7.00'
+- '7.01'
+HTTP::Negotiate:
+- '6.01'
+HTTP::Tiny:
+- '0.082'
+- '0.088'
+- '0.090'
+- '0.094'
+HTTPX:
+- 0.28.1-GCCcore-14.3.0
+HarfBuzz:
+- 5.3.1-GCCcore-12.3.0
+- 9.0.0-GCCcore-13.3.0
+- 11.4.1-GCCcore-14.3.0
+Hash::Merge:
+- '0.302'
+Hash::Objectify:
+- '0.008'
+Heap:
+- '0.80'
+HiCBricks:
+- 1.28.0
+HiCcompare:
+- 1.32.0
+HiddenMarkov:
+- 1.8-14
+Hmisc:
+- 5.2-4
+Hmsc:
+- 3.3-7
+Homo.sapiens:
+- 1.3.1
+Hook::LexWrap:
+- '0.26'
+ICU:
+- 73.2-GCCcore-12.3.0
+- 75.1-GCCcore-13.3.0
+- 76.1-GCCcore-14.2.0
+- 77.1-GCCcore-14.3.0
+- 78.3-GCCcore-15.2.0
+IDPmisc:
+- 1.1.21
+IHW:
+- 1.38.0
+IO::Compress::Zip:
+- '2.204'
+- '2.212'
+- '2.213'
+- '2.220'
+IO::File:
+- '1.51'
+- '1.55'
+IO::HTML:
+- '1.004'
+IO::Socket::SSL:
+- '2.083'
+- '2.087'
+- '2.089'
+- '2.095'
+- '2.098'
+IO::String:
+- '1.08'
+IO::Stringy:
+- '2.113'
+IO::TieCombine:
+- '1.005'
+IO::Tty:
+- '1.17'
+- '1.20'
+- '1.29'
+IPC::Cmd:
+- '1.04'
+IPC::Run:
+- '20220807.0'
+- '20231003.0'
+- '20260402.0'
+IPC::Run3:
+- '0.048'
+- '0.049'
+IPC::System::Simple:
+- '1.30'
+IPython:
+- 9.4.0-GCCcore-14.3.0
+IRanges:
+- 2.44.0
+ISOcodes:
+- 2025.05.18
+ISOweek:
+- 0.6-2
+IlluminaHumanMethylation450kanno.ilmn12.hg19:
+- 0.6.1
+IlluminaHumanMethylation450kmanifest:
+- 0.4.0
+IlluminaHumanMethylationEPICanno.ilm10b2.hg19:
+- 0.6.0
+IlluminaHumanMethylationEPICanno.ilm10b4.hg19:
+- 0.6.0
+IlluminaHumanMethylationEPICmanifest:
+- 0.3.0
+IlluminaHumanMethylationEPICv2anno.20a1.hg38:
+- 1.0.0
+IlluminaHumanMethylationEPICv2manifest:
+- 1.0.0
+Ima::DBI:
+- '0.35'
+ImageMagick:
+- 7.1.2-7-GCCcore-14.3.0
+Imath:
+- 3.1.12-GCCcore-14.3.0
+Import::Into:
+- '1.002005'
+Importer:
+- '0.026'
+Inline:
+- '0.86'
+- '0.87'
+InteractionSet:
+- 1.38.0
+Iso:
+- 0.0-21
+JADE:
+- 2.0-4
+JASPAR2020:
+- 0.99.10
+JBTools:
+- 0.7.2.9
+JSON:
+- '4.10'
+- '4.11'
+JSON::MaybeXS:
+- '1.004005'
+- '1.004008'
+JSON::XS:
+- '4.03'
+- '4.04'
+JasPer:
+- 4.0.0-GCCcore-12.3.0
+- 4.2.4-GCCcore-13.3.0
+- 4.2.8-GCCcore-14.3.0
+Java:
+- 21.0.8
+Jinja2:
+- 3.1.2
+- 3.1.4
+- 3.1.6
+JsonCpp:
+- 1.9.6-GCCcore-14.3.0
+JupyterLab:
+- 4.4.9-GCCcore-14.3.0
+JupyterNotebook:
+- 7.4.7-GCCcore-14.3.0
+KEGGREST:
+- 1.50.0
+KEGGgraph:
+- 1.70.0
+KODAMA:
+- '3.0'
+KernSmooth:
+- 2.23-26
+LAME:
+- 3.100-GCCcore-12.3.0
+- 3.100-GCCcore-13.3.0
+- 3.100-GCCcore-14.3.0
+LAMMPS:
+- 29Aug2024_update2-foss-2024a-kokkos-CUDA-12.6.0
+LCFdata:
+- '2.0'
+LEA:
+- 3.22.0
+LERC:
+- 4.0.0-GCCcore-14.3.0
+LLVM:
+- 16.0.6-GCCcore-12.3.0
+- 18.1.8-GCCcore-13.3.0
+- 20.1.8-GCCcore-14.3.0
+LMERConvenienceFunctions:
+- '3.0'
+LWP::MediaTypes:
+- '6.04'
+LWP::Protocol::https:
+- '6.10'
+- '6.14'
+- '6.15'
+LWP::Simple:
+- '6.70'
+- '6.77'
+- '6.79'
+- '6.83'
+LaplacesDemon:
+- 16.1.6
+LearnBayes:
+- 2.15.1
+LibTIFF:
+- 4.5.0-GCCcore-12.3.0
+- 4.6.0-GCCcore-13.3.0
+- 4.7.0-GCCcore-14.2.0
+- 4.7.0-GCCcore-14.3.0
+- 4.7.1-GCCcore-15.2.0
+Lingua::EN::PluralToSingular:
+- '0.21'
+List::AllUtils:
+- '0.19'
+List::MoreUtils:
+- '0.430'
+List::MoreUtils::XS:
+- '0.430'
+List::SomeUtils:
+- '0.59'
+List::UtilsBy:
+- '0.12'
+LittleCMS:
+- 2.16-GCCcore-13.3.0
+- 2.17-GCCcore-14.2.0
+- 2.17-GCCcore-14.3.0
+Lmoments:
+- 1.3-2
+Locale::Maketext::Simple:
+- '0.21'
+Log::Dispatch:
+- '2.71'
+Log::Dispatch::Array:
+- '1.005'
+Log::Dispatchouli:
+- '3.002'
+- '3.007'
+- '3.008'
+- '3.011'
+- '3.101'
+Log::Handler:
+- '0.90'
+Log::Log4perl:
+- '1.57'
+Log::Message:
+- '0.08'
+Log::Message::Simple:
+- '0.10'
+Log::Report:
+- '1.34'
+- '1.37'
+- '1.39'
+- '1.40'
+- '1.45'
+Log::Report::Optional:
+- '1.07'
+- '1.08'
+Logger::Simple:
+- '2.0'
+M3Drop:
+- 1.36.0
+M4:
+- 1.4.19-GCCcore-12.3.0
+- 1.4.19-GCCcore-13.3.0
+- 1.4.19-GCCcore-14.2.0
+- 1.4.19
+- 1.4.20-GCCcore-14.3.0
+- 1.4.20-GCCcore-15.2.0
+- 1.4.20
+MACS3:
+- 3.0.3-gfbf-2024a
+MALDIquant:
+- 1.22.3
+MASS:
+- 7.3-65
+MBA:
+- 0.1-2
+MCE::Mutex:
+- '1.884'
+- '1.897'
+- '1.900'
+- '1.901'
+- '1.902'
+MCMCpack:
+- 1.7-1
+MDI:
+- 1.4.26-gompi-2024a
+MEDIPS:
+- 1.62.0
+MESS:
+- 0.6.0
+METIS:
+- 5.1.0-GCCcore-13.3.0
+MIIVsem:
+- 0.5.8
+MIME::Base32:
+- '1.303'
+MIME::Base64:
+- '3.16'
+MIME::Charset:
+- v1.013.1
+MIME::Lite:
+- '3.033'
+- '3.038'
+MIME::Types:
+- '2.24'
+- '2.26'
+- '2.28'
+- '2.30'
+MLInterfaces:
+- 1.90.0
+MLmetrics:
+- 1.1.3
+MPC:
+- 1.3.1-GCCcore-13.3.0
+MPFR:
+- 4.2.1-GCCcore-13.3.0
+- 4.2.2-GCCcore-14.3.0
+MRO::Compat:
+- '0.15'
+MSnbase:
+- 2.36.0
+MSstats:
+- 4.18.0
+MSstatsConvert:
+- 1.20.0
+MSstatsLiP:
+- 1.16.0
+MSstatsPTM:
+- 2.12.0
+MSstatsTMT:
+- 2.18.0
+MUMPS:
+- 5.7.2-foss-2024a-metis
+Mail::Util:
+- '2.21'
+- '2.22'
+Mako:
+- 1.2.4-GCCcore-12.3.0
+- 1.3.5-GCCcore-13.3.0
+- 1.3.10-GCCcore-14.3.0
+- 1.2.4
+- 1.3.10
+- 1.3.5
+MarkUpSafe:
+- 3.0.2
+MarkupSafe:
+- 2.1.3
+- 2.1.5
+- 3.0.2
+MassSpecWavelet:
+- 1.76.0
+MatchIt:
+- 4.7.2
+Matching:
+- 4.10-15
+Math::Bezier:
+- '0.01'
+Math::CDF:
+- '0.1'
+Math::Round:
+- '0.07'
+- '0.08'
+Math::Utils:
+- '1.14'
+Math::VecStat:
+- '0.08'
+Matrix:
+- 1.7-4
+MatrixGenerics:
+- 1.22.0
+MatrixModels:
+- 0.5-4
+Mesa:
+- 23.1.4-GCCcore-12.3.0
+- 24.1.3-GCCcore-13.3.0
+Meson:
+- 1.1.1-GCCcore-12.3.0
+- 1.4.0-GCCcore-13.3.0
+- 1.6.1-GCCcore-14.2.0
+- 1.8.2-GCCcore-14.3.0
+- 1.10.2-GCCcore-15.2.0
+Meta::Builder:
+- '0.004'
+MetaUtility:
+- 2.1.2
+MetaboCoreUtils:
+- 1.18.0
+MethylSeekR:
+- 1.50.0
+Mfuzz:
+- 2.70.0
+MicrobiomeStat:
+- '1.2'
+Miniconda3:
+- 25.7.0-2
+Mixin::Linewise::Readers:
+- '0.111'
+Mock::Quick:
+- '1.111'
+ModelMetrics:
+- 1.2.2.2
+Module::Build:
+- '0.4234'
+Module::Build::Tiny:
+- '0.045'
+- '0.048'
+- '0.051'
+- '0.052'
+- '0.053'
+Module::Build::XSUtil:
+- '0.19'
+Module::CoreList:
+- '5.20230423'
+- '5.20240702'
+- '5.20241120'
+- '5.20250720'
+- '5.20260420'
+Module::Implementation:
+- '0.09'
+Module::Install:
+- '1.21'
+Module::Load:
+- '0.36'
+Module::Load::Conditional:
+- '0.74'
+Module::Metadata:
+- '1.000038'
+- '1.000039'
+Module::Path:
+- '0.19'
+Module::Pluggable:
+- '5.2'
+- '6.2'
+- '6.3'
+Module::Runtime:
+- '0.016'
+- '0.018'
+Module::Runtime::Conflicts:
+- '0.003'
+MonteCarlo:
+- 1.0.6
+Moo:
+- '2.005005'
+Moose:
+- '2.2203'
+- '2.2207'
+- '2.4000'
+MooseX::LazyRequire:
+- '0.11'
+MooseX::OneArgNew:
+- '0.007'
+MooseX::Role::Parameterized:
+- '1.11'
+MooseX::SetOnce:
+- '0.203'
+MooseX::Types:
+- '0.50'
+- '0.51'
+MooseX::Types::Perl:
+- '0.101344'
+MotifDb:
+- 1.52.0
+Mouse:
+- v2.5.10
+- v2.5.11
+- v2.6.2
+Mozilla::CA:
+- '20221114'
+- '20240313'
+- '20240924'
+- '20250602'
+MplusAutomation:
+- '1.2'
+MsCoreUtils:
+- 1.21.0
+MsExperiment:
+- 1.12.0
+MsFeatures:
+- 1.18.0
+MultiAssayExperiment:
+- 1.36.0
+MultiDataSet:
+- 1.38.0
+NADA:
+- 1.6-1.2
+NASM:
+- 2.16.01-GCCcore-12.3.0
+- 2.16.03-GCCcore-13.3.0
+- 2.16.03-GCCcore-14.2.0
+- 2.16.03-GCCcore-14.3.0
+- 3.01-GCCcore-15.2.0
+NCCL:
+- 2.22.3-GCCcore-13.3.0-CUDA-12.6.0
+- 2.26.6-GCCcore-14.2.0-CUDA-12.8.0
+- 2.27.5-GCCcore-13.3.0-CUDA-12.6.0
+NCmisc:
+- 1.2.0
+NISTunits:
+- 1.0.1
+NLP:
+- 0.3-2
+NLopt:
+- 2.10.0-GCCcore-14.3.0
+NMF:
+- '0.28'
+NOISeq:
+- 2.54.0
+NSPR:
+- 4.35-GCCcore-12.3.0
+- 4.35-GCCcore-13.3.0
+- 4.37-GCCcore-14.3.0
+NSS:
+- 3.89.1-GCCcore-12.3.0
+- 3.104-GCCcore-13.3.0
+- 3.114-GCCcore-14.3.0
+NTSS:
+- 0.1.3
+NVHPC:
+- 25.3-CUDA-12.8.0
+Net::Domain:
+- '3.15'
+Net::HTTP:
+- '6.22'
+- '6.23'
+- '6.24'
+Net::SMTP::SSL:
+- '1.04'
+Net::SNMP:
+- v6.0.1
+Net::SSLeay:
+- '1.92'
+- '1.94'
+- '1.96'
+Ninja:
+- 1.11.1-GCCcore-12.3.0
+- 1.12.1-GCCcore-13.3.0
+- 1.12.1-GCCcore-14.2.0
+- 1.13.0-GCCcore-14.3.0
+- 1.13.2-GCCcore-15.2.0
+Number::Compare:
+- '0.03'
+Number::Format:
+- '1.75'
+- '1.76'
+OSPRay:
+- 2.12.0
+OUTRIDER:
+- 1.28.0
+Object::Accessor:
+- '0.48'
+Object::InsideOut:
+- '4.05'
+OceanView:
+- 1.0.8
+OpenBLAS:
+- 0.3.23-GCC-12.3.0
+- 0.3.27-GCC-13.3.0
+- 0.3.29-GCC-14.2.0
+- 0.3.30-GCC-14.3.0
+- 0.3.32-GCC-15.2.0
+OpenEXR:
+- 3.3.4-GCCcore-14.3.0
+OpenGL:
+- 2025.09-GCCcore-14.3.0
+OpenJPEG:
+- 2.5.2-GCCcore-13.3.0
+- 2.5.3-GCCcore-14.2.0
+- 2.5.3-GCCcore-14.3.0
+- 2.5.4-GCCcore-15.2.0
+OpenMPI:
+- 4.1.5-GCC-12.3.0
+- 5.0.3-GCC-13.3.0
+- 5.0.7-GCC-14.2.0
+- 5.0.8-GCC-14.3.0
+OpenMx:
+- 2.22.9
+OpenPGM:
+- 5.2.122-GCCcore-14.3.0
+OpenSSL:
+- '1.1'
+- '3'
+OrganismDbi:
+- 1.52.0
+Osi:
+- 0.108.11-GCC-13.3.0
+PCAmatchR:
+- 0.3.3
+PCRE:
+- 8.45-GCCcore-13.3.0
+- 8.45-GCCcore-14.3.0
+PCRE2:
+- 10.42-GCCcore-12.3.0
+- 10.43-GCCcore-13.3.0
+- 10.45-GCCcore-14.3.0
+PDF::API2:
+- '2.044'
+- '2.047'
+- '2.048'
+PFAM.db:
+- 3.22.0
+PKI:
+- 0.1-15
+PLUMED:
+- 2.9.3-foss-2024a
+PMA:
+- 1.2-4
+PMIx:
+- 4.2.4-GCCcore-12.3.0
+- 5.0.2-GCCcore-13.3.0
+- 5.0.6-GCCcore-14.2.0
+- 5.0.8-GCCcore-14.3.0
+PPI:
+- '1.276'
+- '1.278'
+- '1.279'
+- '1.283'
+- '1.291'
+PROJ:
+- 9.6.2-GCCcore-14.3.0
+PRROC:
+- '1.4'
+PRRTE:
+- 3.0.5-GCCcore-13.3.0
+- 3.0.8-GCCcore-14.2.0
+- 3.0.11-GCCcore-14.3.0
+PSCBS:
+- 0.68.0
+PSMatch:
+- 1.14.0
+PWEALL:
+- 1.3.0.1
+Package::Constants:
+- '0.06'
+Package::DeprecationManager:
+- '0.18'
+Package::Stash:
+- '0.40'
+Package::Stash::XS:
+- '0.30'
+PadWalker:
+- '2.5'
+Pango:
+- 1.57.0-GCCcore-14.3.0
+ParaView:
+- 6.0.1-foss-2025b
+ParaView-Catalyst:
+- 2.0.0-foss-2025b
+Parallel::ForkManager:
+- '2.02'
+- '2.03'
+- '2.04'
+ParamHelpers:
+- 1.14.2
+Params::Check:
+- '0.38'
+Params::Util:
+- '1.102'
+Params::Validate:
+- '1.31'
+Params::ValidationCompiler:
+- '0.31'
+Parse::RecDescent:
+- '1.967015'
+Parse::Yapp:
+- '1.21'
+Path::Tiny:
+- '0.144'
+- '0.146'
+- '0.150'
+PearsonDS:
+- 1.3.2
+Perl:
+- 5.36.1-GCCcore-12.3.0
+- 5.38.0
+- 5.38.2-GCCcore-13.3.0
+- 5.40.0-GCCcore-14.2.0
+- 5.40.2-GCCcore-14.3.0
+- 5.42.0-GCCcore-15.2.0
+Perl-bundle-CPAN:
+- 5.36.1-GCCcore-12.3.0
+- 5.38.2-GCCcore-13.3.0
+- 5.40.0-GCCcore-14.2.0
+- 5.40.2-GCCcore-14.3.0
+- 5.42.0-GCCcore-15.2.0
+Perl::OSType:
+- '1.010'
+Perl::PrereqScanner:
+- '1.100'
+PerlIO::utf8_strict:
+- '0.010'
+PermAlgo:
+- '1.2'
+Pillow:
+- 10.4.0-GCCcore-13.3.0
+- 11.3.0-GCCcore-14.2.0
+- 11.3.0-GCCcore-14.3.0
+PnetCDF:
+- 1.14.0-gompi-2025a
+Pod::Elemental:
+- '0.103006'
+Pod::Escapes:
+- '1.07'
+Pod::Eventual:
+- '0.094003'
+Pod::LaTeX:
+- '0.61'
+Pod::Man:
+- '5.01'
+- v6.0.2
+Pod::POM:
+- '2.01'
+Pod::Parser:
+- '1.66'
+- '1.67'
+Pod::Plainer:
+- '1.04'
+Pod::Simple:
+- '3.45'
+- '3.47'
+- '3.48'
+Pod::Weaver:
+- '4.019'
+- '4.020'
+PoissonSeq:
+- 1.1.2
+Polychrome:
+- 1.5.4
+PostgreSQL:
+- 17.5-GCCcore-14.3.0
+PresenceAbsence:
+- 1.1.11
+ProtGenerics:
+- 1.42.0
+PuLP:
+- 2.8.0-foss-2024a
+Publish:
+- 2025.07.24
+PureCN:
+- 2.16.0
+PyNaCl:
+- 1.5.0
+PyYAML:
+- 6.0.2-GCCcore-13.3.0
+- 6.0.2-GCCcore-14.3.0
+- 6.0.3-GCCcore-15.2.0
+PyZMQ:
+- 27.1.0-GCCcore-14.3.0
+Pygments:
+- 2.20.0-GCCcore-15.2.0
+- 2.15.1
+- 2.18.0
+- 2.19.1
+- 2.19.2
+Python:
+- 3.11.3-GCCcore-12.3.0
+- 3.12.3-GCCcore-13.3.0
+- 3.13.1-GCCcore-14.2.0
+- 3.13.5-GCCcore-14.3.0
+- 3.14.2-GCCcore-15.2.0
+Python-bundle-PyPI:
+- 2023.06-GCCcore-12.3.0
+- 2024.06-GCCcore-13.3.0
+- 2025.04-GCCcore-14.2.0
+- 2025.07-GCCcore-14.3.0
+- 2026.04-GCCcore-15.2.0
+QDNAseq:
+- 1.46.0
+QFeatures:
+- 1.20.0
+Qhull:
+- 2020.2-GCCcore-13.3.0
+- 2020.2-GCCcore-14.2.0
+- 2020.2-GCCcore-14.3.0
+- 2020.2-GCCcore-15.2.0
+Qt5:
+- 5.15.10-GCCcore-12.3.0
+Qt6:
+- 6.7.2-GCCcore-13.3.0
+- 6.9.3-GCCcore-14.3.0
+QuickJSR:
+- 1.8.1
+Qwt:
+- 6.3.0-GCCcore-12.3.0
+R:
+- 4.5.2-gfbf-2025b
+R-bundle-Bioconductor:
+- 3.22-foss-2025b-R-4.5.2
+R-bundle-CRAN:
+- 2025.11-foss-2025b
+R.cache:
+- 0.17.0
+R.devices:
+- 2.17.2
+R.filesets:
+- 2.15.1
+R.huge:
+- 0.10.1
+R.matlab:
+- 3.7.0
+R.methodsS3:
+- 1.8.2
+R.oo:
+- 1.27.1
+R.rsp:
+- 0.46.0
+R.utils:
+- 2.13.0
+R2WinBUGS:
+- 2.1-23
+R6:
+- 2.6.1
+RANN:
+- 2.6.2
+RBGL:
+- 1.86.0
+RBesT:
+- 1.8-2
+RCAL:
+- '2.0'
+RCircos:
+- 1.2.2
+RColorBrewer:
+- 1.1-3
+RCurl:
+- 1.98-1.17
+RE2:
+- 2024-07-02-GCCcore-13.3.0
+- 2025-07-22-GCCcore-14.3.0
+RFOC:
+- 3.4-10
+RGCCA:
+- 3.0.3
+RInside:
+- 0.2.19
+RItools:
+- 0.3-5
+RJSONIO:
+- 2.0.0
+RMTstat:
+- 0.3.1
+RNASeqPower:
+- 1.50.0
+RNeXML:
+- 2.4.11
+RNifti:
+- 1.8.0
+ROC:
+- 1.86.0
+ROCR:
+- 1.0-11
+ROI:
+- 1.0-1
+ROI.plugin.glpk:
+- 1.0-0
+ROntoTools:
+- 2.38.0
+RPMG:
+- 2.2-7
+RPMM:
+- '1.25'
+RPostgreSQL:
+- 0.7-8
+RProtoBufLib:
+- 2.22.0
+RPushbullet:
+- 0.3.5
+RSEIS:
+- 4.2-4
+RSNNS:
+- 0.4-17
+RSQLite:
+- 2.4.3
+RSpectra:
+- 0.16-2
+RStudio-Server:
+- 2026.01.2+418-foss-2025b-R-4.5.2
+RUnit:
+- 0.4.33.1
+RWeka:
+- 0.4-46
+RWekajars:
+- 3.9.3-2
+RapidJSON:
+- 1.1.0-20240815-GCCcore-13.3.0
+- 1.1.0-20250205-GCCcore-14.3.0
+Rborist:
+- 0.3-11
+Rcgmin:
+- 2022-4.30
+RcisTarget:
+- 1.29.0
+Rcpp:
+- 1.1.0
+RcppAnnoy:
+- 0.0.22
+RcppArmadillo:
+- 15.0.2-2
+RcppEigen:
+- 0.3.4.0.2
+RcppGSL:
+- 0.3.13
+RcppHNSW:
+- 0.6.0
+RcppML:
+- 0.3.7
+RcppParallel:
+- 5.1.11-1
+RcppProgress:
+- 0.4.2
+RcppRoll:
+- 0.3.1
+RcppTOML:
+- 0.2.3
+RcppThread:
+- 2.2.0
+RcppZiggurat:
+- 0.1.8
+Rdpack:
+- 2.6.4
+ReactomePA:
+- 1.54.0
+Readonly:
+- '2.05'
+Ref::Util:
+- '0.204'
+RefFreeEWAS:
+- '2.2'
+Regexp::Common:
+- '2017060201'
+- '2024080801'
+ReportingTools:
+- 2.50.0
+ResidualMatrix:
+- 1.20.0
+Rfast:
+- 2.1.5.2
+Rglpk:
+- 0.6-5.1
+Rgraphviz:
+- 2.54.0
+Rhdf5lib:
+- 1.32.0
+RhpcBLASctl:
+- 0.23-42
+Rhtslib:
+- 3.6.0
+Rmpfr:
+- 1.1-2
+RnBeads:
+- 2.28.0
+RnBeads.hg19:
+- 1.42.0
+RnBeads.hg38:
+- 1.42.1
+RnBeads.mm10:
+- 2.18.0
+RnBeads.mm9:
+- 1.42.0
+RnBeads.rn5:
+- 1.42.0
+Rnanoflann:
+- 0.0.3
+Role::HasMessage:
+- '0.007'
+Role::Identifiable::HasIdent:
+- '0.009'
+Role::Tiny:
+- '2.002004'
+- '2.002005'
+Rook:
+- '1.2'
+Rsamtools:
+- 2.26.0
+Rserve:
+- 1.8-15
+Rsolnp:
+- 2.0.1
+Rssa:
+- '1.1'
+Rsubread:
+- 2.24.0
+Rtsne:
+- '0.17'
+Rttf2pt1:
+- 1.3.14
+Rust:
+- 1.70.0-GCCcore-12.3.0
+- 1.78.0-GCCcore-13.3.0
+- 1.85.1-GCCcore-14.2.0
+- 1.88.0-GCCcore-14.3.0
+- 1.91.1-GCCcore-14.3.0
+- 1.94.1-GCCcore-15.2.0
+Rvmmin:
+- 2018-4.17.1
+Rwave:
+- 2.6-5
+S4Arrays:
+- 1.10.0
+S4Vectors:
+- 0.48.0
+S7:
+- 0.2.0
+SAMtools:
+- 1.22.1-GCC-14.3.0
+SBdecomp:
+- '1.2'
+SC3:
+- 1.38.0
+SCANVIS:
+- 1.24.0
+SCOTCH:
+- 7.0.6-gompi-2024a
+SDL2:
+- 2.28.2-GCCcore-12.3.0
+- 2.30.6-GCCcore-13.3.0
+- 2.32.10-GCCcore-14.3.0
+SKAT:
+- 2.2.5
+SMVar:
+- 1.3.4
+SNFtool:
+- 2.3.1
+SNPRelate:
+- 1.44.0
+SOAR:
+- 0.99-11
+SOCI:
+- 4.1.2-GCC-14.3.0
+SPAtest:
+- 3.1.2
+SPIA:
+- 2.62.0
+SPOTlight:
+- 1.14.0
+SQL::Abstract:
+- '2.000001'
+SQL::Statement:
+- '1.414'
+SQLite:
+- 3.42.0-GCCcore-12.3.0
+- 3.45.3-GCCcore-13.3.0
+- 3.47.2-GCCcore-14.2.0
+- 3.50.1-GCCcore-14.3.0
+- 3.51.1-GCCcore-15.2.0
+SQUAREM:
+- '2021.1'
+STAR:
+- 2.7.11b-GCC-14.3.0
+SVG:
+- '2.87'
+- '2.89'
+SVT-AV1:
+- 3.1.2-GCCcore-13.3.0
+- 3.1.2-GCCcore-14.3.0
+SWIG:
+- 4.3.1-GCCcore-14.3.0
+Safe::Isa:
+- '1.000010'
+SamSPECTRAL:
+- 1.64.0
+ScaFaCoS:
+- 1.0.4-foss-2024a
+ScaLAPACK:
+- 2.2.0-gompi-2023a-fb
+- 2.2.0-gompi-2024a-fb
+- 2.2.2-gompi-2025a-fb
+- 2.2.2-gompi-2025b-fb
+Scalar::Util:
+- '1.63'
+- '1.68'
+- '1.70'
+Scalar::Util::Numeric:
+- '0.40'
+ScaledMatrix:
+- 1.18.0
+SciPy-bundle:
+- 2023.07-gfbf-2023a
+- 2024.05-gfbf-2024a
+- 2025.06-gfbf-2025a
+- 2025.07-gfbf-2025b
+- 2026.05-gfbf-2026.1
+Scope::Guard:
+- '0.21'
+SecretStorage:
+- 3.3.3
+Send2Trash:
+- 1.8.3
+SeqArray:
+- 1.50.0
+SeqVarTools:
+- 1.48.0
+Seqinfo:
+- 1.0.0
+Set::Array:
+- '0.30'
+Set::IntSpan:
+- '1.19'
+Set::IntSpan::Fast:
+- '1.15'
+Set::IntervalTree:
+- '0.12'
+Set::Object:
+- '1.42'
+- '1.43'
+Set::Scalar:
+- '1.29'
+Seurat:
+- 5.3.1
+SeuratObject:
+- 5.2.0
+Shell:
+- '0.73'
+ShortRead:
+- 1.68.0
+Signac:
+- 1.16.0
+SignifReg:
+- '4.3'
+SimBu:
+- 1.12.0
+SimDesign:
+- '2.21'
+SimSeq:
+- 1.4.0
+SingleCellExperiment:
+- 1.32.0
+SingleR:
+- 2.12.0
+SnowballC:
+- 0.7.1
+Socket:
+- '2.036'
+- '2.038'
+- '2.040'
+- '2.041'
+Software::License:
+- '0.104003'
+- '0.104006'
+- '0.104007'
+Spark:
+- 4.0.1-foss-2024a-Java-21
+SparseArray:
+- 1.10.1
+SparseM:
+- 1.84-2
+SpatialExperiment:
+- 1.20.0
+SpatialPack:
+- 0.4-1
+Specio:
+- '0.48'
+- '0.51'
+- '0.53'
+Spectra:
+- 1.20.0
+Sphinx:
+- 7.0.1
+- 7.3.7
+- 8.2.3
+Spiffy:
+- '0.46'
+StanHeaders:
+- 2.32.10
+StatMatch:
+- 1.4.3
+Statistics::Basic:
+- '1.6611'
+Statistics::Descriptive:
+- '3.0800'
+- '3.0801'
+Storable:
+- '3.25'
+String::Errf:
+- '0.009'
+String::Flogger:
+- '1.101246'
+String::Formatter:
+- '1.235'
+String::Print:
+- '0.94'
+- '1.02'
+String::RewritePrefix:
+- '0.009'
+String::Truncate:
+- '1.100603'
+String::TtyLength:
+- '0.03'
+Sub::Exporter:
+- '0.989'
+- '0.991'
+Sub::Exporter::ForMethods:
+- '0.100055'
+Sub::Exporter::GlobExporter:
+- '0.006'
+Sub::Exporter::Progressive:
+- '0.001013'
+Sub::Identify:
+- '0.14'
+Sub::Info:
+- '0.002'
+Sub::Install:
+- '0.929'
+Sub::Name:
+- '0.27'
+- '0.28'
+Sub::Quote:
+- '2.006008'
+- '2.006009'
+Sub::Uplevel:
+- '0.2800'
+SummarizedExperiment:
+- 1.40.0
+SuperLearner:
+- 2.0-29
+SuppDists:
+- 1.1-9.9
+Switch:
+- '2.17'
+Sys::HostIP:
+- '2.120'
+Sys::Info:
+- '0.7811'
+Sys::Info::Base:
+- '0.7807'
+- '0.7810'
+Sys::Info::Driver::Linux:
+- '0.7905'
+- '0.7911'
+Sys::Info::Driver::Unknown:
+- '0.79'
+Szip:
+- 2.1.1-GCCcore-12.3.0
+- 2.1.1-GCCcore-13.3.0
+- 2.1.1-GCCcore-14.2.0
+- 2.1.1-GCCcore-14.3.0
+- 2.1.1-GCCcore-15.2.0
+TFBSTools:
+- 1.48.0
+TFMPvalue:
+- 0.0.9
+TFisher:
+- 0.2.0
+TH.data:
+- 1.1-4
+TMB:
+- 1.9.18
+TSP:
+- 1.2-5
+TTR:
+- 0.24.4
+TailRank:
+- 3.2.4
+Task::Weaken:
+- '1.06'
+Tcl:
+- 8.6.13-GCCcore-12.3.0
+- 8.6.14-GCCcore-13.3.0
+- 8.6.16-GCCcore-14.2.0
+- 9.0.1-GCCcore-14.3.0
+- 9.0.3-GCCcore-15.2.0
+TeachingDemos:
+- '2.13'
+Template:
+- '3.101'
+- '3.102'
+Template::Plugin::Number::Format:
+- '1.06'
+Term::Encoding:
+- '0.03'
+Term::ReadKey:
+- '2.38'
+Term::ReadLine::Gnu:
+- '1.45'
+- '1.46'
+- '1.47'
+Term::Table:
+- '0.016'
+- '0.018'
+- '0.023'
+- '0.024'
+- '0.028'
+Term::UI:
+- '0.50'
+Test:
+- '1.26'
+Test2::Plugin::NoWarnings:
+- '0.09'
+- '0.10'
+Test2::Require::Module:
+- '0.000155'
+- '0.000163'
+- '1.302204'
+- '1.302214'
+- '1.302219'
+Test::Base:
+- '0.89'
+Test::CheckDeps:
+- '0.010'
+Test::ClassAPI:
+- '1.07'
+Test::CleanNamespaces:
+- '0.24'
+Test::Deep:
+- '1.204'
+- '1.205'
+Test::Differences:
+- '0.69'
+- '0.71'
+- '0.72'
+Test::Exception:
+- '0.43'
+Test::FailWarnings:
+- '0.008'
+Test::Fatal:
+- '0.017'
+- '0.018'
+Test::File:
+- '1.993'
+- '1.995'
+Test::File::ShareDir::Dist:
+- '1.001002'
+Test::Harness:
+- '3.44'
+- '3.48'
+- '3.50'
+- '3.52'
+Test::LeakTrace:
+- '0.17'
+Test::Memory::Cycle:
+- '1.06'
+Test::More::UTF8:
+- '0.05'
+Test::Most:
+- '0.38'
+- '0.42'
+Test::Needs:
+- '0.002010'
+Test::NoWarnings:
+- '1.06'
+Test::Object:
+- '0.08'
+Test::Output:
+- '1.033'
+- '1.034'
+- '1.036'
+Test::Pod:
+- '1.52'
+Test::Requires:
+- '0.11'
+Test::RequiresInternet:
+- '0.05'
+Test::Simple:
+- '1.302195'
+- '1.302199'
+- '1.302204'
+- '1.302214'
+- '1.302219'
+Test::SubCalls:
+- '1.10'
+Test::Sys::Info:
+- '0.23'
+Test::Version:
+- '2.09'
+Test::Warn:
+- '0.37'
+Test::Warnings:
+- '0.031'
+- '0.033'
+- '0.038'
+Test::Without::Module:
+- '0.21'
+- '0.22'
+- '0.23'
+Test::YAML:
+- '1.07'
+Text::Aligner:
+- '0.16'
+Text::Balanced:
+- '2.06'
+- '2.07'
+Text::CSV:
+- '2.02'
+- '2.04'
+- '2.06'
+Text::CSV_XS:
+- '1.50'
+- '1.55'
+- '1.57'
+- '1.61'
+- '1.62'
+Text::Diff:
+- '1.45'
+Text::Format:
+- '0.62'
+- '0.63'
+Text::Glob:
+- '0.11'
+Text::Iconv:
+- '1.7'
+Text::ParseWords:
+- '3.31'
+Text::Soundex:
+- '3.05'
+Text::Table:
+- '1.135'
+Text::Table::Manifold:
+- '1.03'
+Text::Template:
+- '1.61'
+Thread::Queue:
+- '3.13'
+Throwable:
+- '1.001'
+Tie::Function:
+- '0.02'
+Tie::IxHash:
+- '1.23'
+Time::Local:
+- '1.35'
+Time::Piece:
+- '1.3401'
+- '1.36'
+- '1.41'
+Time::Piece::MySQL:
+- '0.06'
+Tk:
+- 8.6.14-GCCcore-13.3.0
+- 8.6.16-GCCcore-14.2.0
+- 9.0.1-GCCcore-14.3.0
+Tkinter:
+- 3.12.3-GCCcore-13.3.0
+- 3.13.1-GCCcore-14.2.0
+- 3.13.5-GCCcore-14.3.0
+TraMineR:
+- 2.2-12
+TrajectoryUtils:
+- 1.18.0
+Tree::DAG_Node:
+- '1.32'
+- '1.35'
+TreeSummarizedExperiment:
+- 2.18.0
+Triton:
+- 3.5.0-gfbf-2024a-CUDA-12.6.0
+- 3.5.0
+TruncatedNormal:
+- '2.3'
+Try::Tiny:
+- '0.31'
+- '0.32'
+TxDb.Hsapiens.UCSC.hg19.knownGene:
+- 3.22.1
+TxDb.Mmusculus.UCSC.mm10.knownGene:
+- 3.10.0
+Type::Tiny:
+- '2.004000'
+- '2.006000'
+- '2.008002'
+- '2.010001'
+Types::Serialiser:
+- '1.01'
+UCC:
+- 1.2.0-GCCcore-12.3.0
+- 1.3.0-GCCcore-13.3.0
+- 1.3.0-GCCcore-14.2.0
+- 1.4.4-GCCcore-14.3.0
+UCSC.utils:
+- 1.6.0
+UCX:
+- 1.14.1-GCCcore-12.3.0
+- 1.16.0-GCCcore-13.3.0
+- 1.18.0-GCCcore-14.2.0
+- 1.19.0-GCCcore-14.3.0
+- 1.20.0-GCCcore-15.2.0
+UCX-CUDA:
+- 1.16.0-GCCcore-13.3.0-CUDA-12.6.0
+- 1.18.0-GCCcore-14.2.0-CUDA-12.8.0
+- 1.19.0-GCCcore-14.3.0-CUDA-12.9.1
+UCell:
+- 2.14.0
+UDUNITS:
+- 2.2.28-GCCcore-14.3.0
+UNIVERSAL::moniker:
+- '0.08'
+URI:
+- '5.19'
+- '5.28'
+- '5.31'
+- '5.32'
+- '5.34'
+UnZip:
+- 6.0-GCCcore-12.3.0
+- 6.0-GCCcore-13.3.0
+- 6.0-GCCcore-14.2.0
+- 6.0-GCCcore-14.3.0
+- 6.0-GCCcore-15.2.0
+Unicode::EastAsianWidth:
+- '12.0'
+Unicode::LineBreak:
+- '2019.001'
+Unix::Processors:
+- '2.046'
+UpSetR:
+- 1.4.0
+V8:
+- 8.0.1
+VGAM:
+- 1.1-13
+VIM:
+- 6.2.6
+VSURF:
+- 1.2.1
+VTK:
+- 9.2.6-foss-2023a
+- 9.3.1-foss-2024a
+Variable::Magic:
+- '0.63'
+- '0.64'
+VariantAnnotation:
+- 1.56.0
+VennDiagram:
+- 1.7.3
+VineCopula:
+- 2.6.1
+Visit:
+- 3.4.1-foss-2023a
+Voro++:
+- 0.4.6-GCCcore-13.3.0
+WGCNA:
+- '1.73'
+WWW::RobotRules:
+- '6.02'
+Want:
+- '0.29'
+Wayland:
+- 1.23.0-GCCcore-13.3.0
+- 1.24.0-GCCcore-14.3.0
+WeightSVM:
+- 1.7-16
+WikidataQueryServiceR:
+- 1.0.0
+WikidataR:
+- 2.3.3
+WikipediR:
+- 1.7.1
+Wrench:
+- 1.28.0
+WriteXLS:
+- 6.8.0
+X11:
+- 20230603-GCCcore-12.3.0
+- 20240607-GCCcore-13.3.0
+- 20250521-GCCcore-14.2.0
+- 20250608-GCCcore-14.3.0
+XBRL:
+- 0.99.19.1
+XML:
+- 3.99-0.19
+XML::Bare:
+- '0.53'
+XML::DOM:
+- '1.46'
+XML::Filter::BufferText:
+- '1.01'
+XML::NamespaceSupport:
+- '1.12'
+XML::Parser:
+- '2.46'
+- '2.47'
+- '2.58'
+XML::RegExp:
+- '0.04'
+XML::SAX:
+- '1.02'
+XML::SAX::Base:
+- '1.09'
+XML::SAX::Expat:
+- '0.51'
+XML::SAX::Writer:
+- '0.57'
+XML::Simple:
+- '2.25'
+XML::Tiny:
+- '2.07'
+XML::Twig:
+- '3.52'
+- '3.54'
+XML::Writer:
+- '0.900'
+XML::XPath:
+- '1.48'
+- '1.49'
+XSLoader:
+- '0.24'
+XVector:
+- 0.50.0
+XZ:
+- 5.4.2-GCCcore-12.3.0
+- 5.4.5-GCCcore-13.3.0
+- 5.6.3-GCCcore-14.2.0
+- 5.8.1-GCCcore-14.3.0
+- 5.8.2-GCCcore-15.2.0
+Xerces-C++:
+- 3.3.0-GCCcore-14.3.0
+Xvfb:
+- 21.1.18-GCCcore-14.3.0
+YAML:
+- '1.30'
+- '1.31'
+YAML::PP:
+- v0.39.0
+- v0.40.0
+YAML::Tiny:
+- '1.74'
+- '1.76'
+Yasm:
+- 1.3.0-GCCcore-12.3.0
+- 1.3.0-GCCcore-13.3.0
+- 1.3.0-GCCcore-14.3.0
+Z3:
+- 4.13.0-GCCcore-13.3.0
+- 4.15.1-GCCcore-14.3.0
+ZeroMQ:
+- 4.3.5-GCCcore-14.3.0
+Zip:
+- 3.0-GCCcore-14.3.0
+- 3.0-GCCcore-15.2.0
+abc:
+- 2.2.2
+abc.data:
+- '1.1'
+abe:
+- 5.1.2
+abind:
+- 1.4-8
+accessible-pygments:
+- 0.0.5
+acepack:
+- 1.6.3
+adabag:
+- '5.1'
+ade4:
+- 1.7-23
+admisc:
+- '0.39'
+affxparser:
+- 1.82.0
+affy:
+- 1.88.0
+affycoretools:
+- 1.82.0
+affyio:
+- 1.80.0
+aggregation:
+- 1.0.1
+agricolae:
+- 1.3-7
+akima:
+- 0.6-3.6
+alabama:
+- 2023.1.0
+alabaster:
+- 0.7.13
+- 0.7.16
+- 1.0.0
+aliased:
+- '0.34'
+alluvial:
+- 0.1-2
+animation:
+- '2.8'
+annaffy:
+- 1.82.0
+annotate:
+- 1.88.0
+ant:
+- 1.10.15-Java-21
+anyio:
+- 4.10.0
+- 4.11.0
+- 4.13.0
+anytime:
+- 0.3.12
+aod:
+- 1.3.3
+apcluster:
+- 1.4.14
+ape:
+- 5.8-1
+aplot:
+- 0.2.9
+appdirs:
+- 1.4.4
+archspec:
+- 0.2.5-GCCcore-13.3.0
+argon2_cffi:
+- 25.1.0
+argon2_cffi_bindings:
+- 25.1.0
+argparse:
+- 2.3.1
+aricode:
+- 1.0.3
+arm:
+- 1.14-4
+aroma.affymetrix:
+- 3.2.3
+aroma.apd:
+- 0.7.1
+aroma.core:
+- 3.3.2
+aroma.light:
+- 3.40.0
+arpack-ng:
+- 3.9.1-foss-2025b
+arrayhelpers:
+- 1.1-0
+arrow:
+- 1.4.0
+arrow-R:
+- 22.0.0-foss-2025b-R-4.5.2
+ash:
+- 1.0-15
+askpass:
+- 1.2.1
+asn1crypto:
+- 1.5.1
+asnipe:
+- 1.1.17
+assertive:
+- 0.3-6
+assertive.base:
+- 0.0-9
+assertive.code:
+- 0.0-4
+assertive.data:
+- 0.0-3
+assertive.data.uk:
+- 0.0-2
+assertive.data.us:
+- 0.0-2
+assertive.datetimes:
+- 0.0-3
+assertive.files:
+- 0.0-2
+assertive.matrices:
+- 0.0-2
+assertive.models:
+- 0.0-2
+assertive.numbers:
+- 0.0-2
+assertive.properties:
+- 0.0-5
+assertive.reflection:
+- 0.0-5
+assertive.sets:
+- 0.0-3
+assertive.strings:
+- 0.0-3
+assertive.types:
+- 0.0-3
+assertthat:
+- 0.2.1
+assimp:
+- 5.4.3-GCCcore-13.3.0
+- 6.0.2-GCCcore-14.3.0
+assorthead:
+- 1.4.0
+asttokens:
+- 3.0.0
+async_lru:
+- 2.0.5
+atomicwrites:
+- 1.4.1
+attrs:
+- 23.1.0
+- 23.2.0
+- 25.3.0
+- 26.1.0
+audio:
+- 0.1-11
+aws:
+- 2.5-6
+aws.s3:
+- 0.3.22
+aws.signature:
+- 0.6.0
+awsMethods:
+- 1.1-1
+babel:
+- 2.18.0
+babelgene:
+- '22.9'
+backcall:
+- 0.2.0
+backports:
+- 1.5.0
+backports.entry-points-selectable:
+- 1.2.0
+- 1.3.0
+backports.functools-lru-cache:
+- 2.0.0
+backports.functools_lru_cache:
+- 1.6.5
+bacr:
+- 1.0.1
+ballgown:
+- 2.42.0
+bartMachine:
+- 1.3.4.1
+bartMachineJARs:
+- 1.2.1
+base64:
+- 2.0.2
+base64enc:
+- 0.1-3
+basilisk:
+- 1.22.0
+basilisk.utils:
+- 1.22.0
+batchelor:
+- 1.26.0
+batchmeans:
+- 1.0-4
+baySeq:
+- 2.44.0
+bayesm:
+- 3.1-6
+bayesplot:
+- 1.14.0
+bayestestR:
+- 0.17.0
+bbmle:
+- 1.0.25.1
+bdsmatrix:
+- 1.3-7
+beachmat:
+- 2.26.0
+beanplot:
+- 1.3.1
+beautifulsoup4:
+- 4.14.3
+beepr:
+- '2.0'
+beeswarm:
+- 0.4.0
+beniget:
+- 0.4.1
+- 0.4.2.post1
+berryFunctions:
+- 1.22.13
+betareg:
+- 3.2-4
+bibtex:
+- 0.5.1
+bigD:
+- 0.3.1
+biglm:
+- 0.9-3
+bigmemory:
+- 4.6.4
+bigmemory.sri:
+- 0.1.8
+binaryornot:
+- 0.6.0
+bindr:
+- 0.1.2
+bindrcpp:
+- 0.2.3
+binutils:
+- 2.40-GCCcore-12.3.0
+- '2.40'
+- 2.42-GCCcore-13.3.0
+- 2.42-GCCcore-14.2.0
+- '2.42'
+- 2.44-GCCcore-14.3.0
+- '2.44'
+- 2.45-GCCcore-15.2.0
+- '2.45'
+bio3d:
+- 2.4-5
+biom:
+- 0.3.12
+biomaRt:
+- 2.66.0
+biomformat:
+- 1.38.0
+biomod2:
+- 4.2-6-2
+biovizBase:
+- 1.58.0
+bispdep:
+- 1.0-2
+bit:
+- 4.6.0
+bit64:
+- 4.6.0-1
+bitarray:
+- 2.9.2
+- 3.3.1
+- 3.6.0
+- 3.8.1
+bitops:
+- 1.0-9
+bitstring:
+- 4.0.2
+- 4.2.3
+- 4.3.1
+- 4.4.0
+blavaan:
+- 0.5-9
+bleach:
+- 6.2.0
+blist:
+- 1.3.6
+blme:
+- 1.0-6
+blob:
+- 1.2.4
+bluster:
+- 1.20.0
+bmp:
+- 0.3.1
+bnlearn:
+- '5.1'
+bold:
+- 1.3.0
+bookdown:
+- '0.45'
+boolean:
+- '0.46'
+boot:
+- 1.3-32
+bootstrap:
+- '2019.6'
+bottleneck:
+- 1.5.0
+- 1.6.0
+brew:
+- 1.0-10
+brglm:
+- 0.7.3
+bridgedist:
+- 0.1.3
+bridgesampling:
+- 1.1-2
+brio:
+- 1.1.5
+brms:
+- 2.23.0
+broom:
+- 1.0.10
+broom.helpers:
+- 1.22.0
+broom.mixed:
+- 0.2.9.6
+bslib:
+- 0.9.0
+bsseq:
+- 1.46.0
+bst:
+- 0.3-24
+build:
+- 0.10.0
+- 1.2.2.post1-GCCcore-13.3.0
+- 1.3.0-GCCcore-14.2.0
+- 1.3.0-GCCcore-14.3.0
+- 1.4.4-GCCcore-15.2.0
+- 1.2.2.post1
+- 1.3.0
+- 1.4.4
+bumphunter:
+- 1.52.0
+bzip2:
+- 1.0.8-GCCcore-12.3.0
+- 1.0.8-GCCcore-13.3.0
+- 1.0.8-GCCcore-14.2.0
+- 1.0.8-GCCcore-14.3.0
+- 1.0.8-GCCcore-15.2.0
+cNORM:
+- 3.5.1
+cSEM:
+- 0.6.1
+cURL:
+- 8.0.1-GCCcore-12.3.0
+- 8.7.1-GCCcore-13.3.0
+- 8.11.1-GCCcore-14.2.0
+- 8.14.1-GCCcore-14.3.0
+- 8.17.0-GCCcore-15.2.0
+ca:
+- 0.71.1
+caTools:
+- 1.18.3
+cachecontrol:
+- 0.14.4
+cachem:
+- 1.1.0
+cachy:
+- 0.3.0
+cairo:
+- 1.17.8-GCCcore-12.3.0
+- 1.18.0-GCCcore-13.3.0
+- 1.18.4-GCCcore-14.3.0
+calibrate:
+- 1.7.7
+callr:
+- 3.7.6
+calver:
+- 2025.10.20
+car:
+- 3.1-3
+carData:
+- 3.0-5
+cards:
+- 0.7.0
+cardx:
+- 0.3.0
+caret:
+- 7.0-1
+catlearn:
+- '1.1'
+cattrs:
+- 26.1.0
+ccdata:
+- 1.36.0
+celestial:
+- 1.5.8
+cellranger:
+- 1.1.0
+certifi:
+- 2023.5.7
+- 2024.6.2
+- 2025.1.31
+- 2025.4.26
+- 2025.7.14
+- 2026.2.25
+cffi:
+- 1.15.1-GCCcore-12.3.0
+- 1.16.0-GCCcore-13.3.0
+- 1.17.1-GCCcore-14.2.0
+- 1.17.1-GCCcore-14.3.0
+- 2.0.0-GCCcore-15.2.0
+- 1.15.1
+- 1.16.0
+- 1.17.1
+- 2.0.0
+cgdsr:
+- 1.3.0
+cghFLasso:
+- 0.2-1
+changepoint:
+- '2.3'
+chardet:
+- 5.1.0
+- 5.2.0
+- 7.4.3
+charset-normalizer:
+- 3.1.0
+- 3.3.2
+- 3.4.1
+- 3.4.2
+- 3.4.7
+charset_normalizer:
+- 3.4.1
+- 3.4.2
+checkmate:
+- 2.3.3
+chemometrics:
+- 1.4.4
+chk:
+- 0.10.0
+chkptstanr:
+- 0.1.1
+chromVAR:
+- 1.32.0
+chron:
+- 2.3-62
+cigarillo:
+- 1.0.0
+circlize:
+- 0.4.16
+circular:
+- 0.5-2
+clValid:
+- '0.7'
+class:
+- 7.3-23
+classInt:
+- 0.4-11
+cld2:
+- 1.2.6
+cleo:
+- 2.0.1
+- 2.1.0
+cli:
+- 3.6.5
+click:
+- 8.1.3
+- 8.1.7
+- 8.1.8
+- 8.2.1
+- 8.3.3
+clipr:
+- 0.8.0
+clisymbols:
+- 1.2.0
+clock:
+- 0.7.3
+cloudpickle:
+- 2.2.1
+- 3.0.0
+- 3.1.1
+- 3.1.2
+clue:
+- 0.3-66
+cluster:
+- 2.1.8.1
+clusterGeneration:
+- 1.3.8
+clusterProfiler:
+- 4.18.1
+clusterRepro:
+- '0.9'
+clustree:
+- 0.5.1
+cmna:
+- 1.0.5
+cmprsk:
+- 2.2-12
+cobalt:
+- 4.6.1
+cobs:
+- 1.3-9-1
+coda:
+- 0.19-4.1
+codetools:
+- 0.2-20
+coin:
+- 1.4-3
+collapse:
+- 2.1.4
+coloc:
+- 5.2.3
+colorRamps:
+- 2.3.4
+colorama:
+- 0.4.6
+colorspace:
+- 2.1-2
+colourpicker:
+- 1.3.0
+cols4all:
+- '0.10'
+combinat:
+- 0.0-8
+comm:
+- 0.2.3
+common::sense:
+- '3.75'
+commonmark:
+- 0.9.1
+- 2.0.0
+compositions:
+- 2.0-9
+concaveman:
+- 1.2.0
+conditionz:
+- 0.1.0
+configr:
+- 0.3.5
+conflicted:
+- 1.2.0
+conquer:
+- 1.3.3
+constant:
+- '1.33'
+contfrac:
+- 1.1-12
+contourpy:
+- 1.3.0
+- 1.3.2
+- 1.3.3
+conumee:
+- 1.44.0
+cookiecutter:
+- 2.7.1
+copCAR:
+- 2.0-4
+copula:
+- 1.1-6
+corpcor:
+- 1.6.10
+corrplot:
+- '0.95'
+coverage:
+- 7.13.5-GCCcore-15.2.0
+covr:
+- 3.6.4
+covsim:
+- 1.1.0
+cowplot:
+- 1.2.0
+coxed:
+- 0.3.3
+coxme:
+- 2.2-22
+cplm:
+- 0.7-12.1
+cpp11:
+- 0.5.2
+cppy:
+- 1.2.1-GCCcore-13.3.0
+- 1.3.1-GCCcore-14.2.0
+- 1.3.1-GCCcore-14.3.0
+- 1.3.1-GCCcore-15.2.0
+crashtest:
+- 0.4.1
+crayon:
+- 1.5.3
+credentials:
+- 2.0.3
+crfsuite:
+- 0.4.2
+crosstalk:
+- 1.2.2
+crul:
+- 1.6.0
+cryptography:
+- 41.0.1-GCCcore-12.3.0
+- 42.0.8-GCCcore-13.3.0
+- 44.0.2-GCCcore-14.2.0
+- 45.0.5-GCCcore-14.3.0
+- 47.0.0-GCCcore-15.2.0
+csSAM:
+- 1.2.4
+ctmle:
+- 0.1.2
+cuDNN:
+- 9.10.2.21-CUDA-12.6.0
+cuSPARSELt:
+- 0.6.3.2-CUDA-12.6.0
+cubature:
+- 2.1.4
+cubelyr:
+- 1.0.2
+curl:
+- 7.0.0
+cvAUC:
+- 1.1.4
+cycler:
+- 0.12.1
+cykhash:
+- 2.0.1
+cytolib:
+- 2.22.0
+d3Network:
+- 0.5.2.1
+dHSIC:
+- '2.1'
+dRiftDM:
+- 0.3.1
+dada2:
+- 1.38.0
+dagitty:
+- 0.3-4
+data.table:
+- 1.17.8
+data.tree:
+- 1.2.0
+datawizard:
+- 1.3.0
+date:
+- 1.2-42
+dav1d:
+- 1.5.2-GCCcore-13.3.0
+- 1.5.2-GCCcore-14.3.0
+dbarts:
+- 0.9-32
+dbplyr:
+- 2.5.1
+dbscan:
+- 1.2.3
+dcurver:
+- 0.9.3
+ddPCRclust:
+- 1.30.0
+ddalpha:
+- 1.3.16
+deSolve:
+- '1.40'
+deal:
+- 1.2-42
+deap:
+- 1.4.0
+- 1.4.1
+- 1.4.3
+- 1.4.4
+debugme:
+- 1.2.0
+debugpy:
+- 1.8.17
+decontam:
+- 1.30.0
+decorator:
+- 5.1.1
+- 5.2.1
+decoupleR:
+- 2.16.0
+defusedxml:
+- 0.7.1
+deldir:
+- 2.0-4
+dendextend:
+- 1.19.1
+densEstBayes:
+- 1.0-2.2
+deprecation:
+- 2.1.0
+derfinder:
+- 1.44.0
+derfinderHelper:
+- 1.44.0
+desc:
+- 1.4.3
+devtools:
+- 2.4.6
+dfidx:
+- 0.2-0
+dfoptim:
+- 2023.1.0
+diagram:
+- 1.6.5
+dichromat:
+- 2.0-0.1
+diffcyt:
+- 1.30.0
+diffobj:
+- 0.3.6
+digest:
+- 0.6.37
+dimRed:
+- 0.2.7
+diptest:
+- 0.77-2
+dir.expiry:
+- 1.18.0
+directlabels:
+- 2025.6.24
+dismo:
+- 1.3-16
+distillery:
+- 1.2-2
+distlib:
+- 0.3.6
+- 0.3.8
+- 0.3.9
+- 0.4.0
+distr:
+- 2.9.7
+distrEx:
+- 2.9.6
+distributional:
+- 0.5.0
+distro:
+- 1.8.0
+- 1.9.0
+diveRsity:
+- 1.9.90
+dlm:
+- 1.1-6.1
+doBy:
+- 4.7.0
+doMC:
+- 1.3.8
+doParallel:
+- 1.0.17
+doRNG:
+- 1.8.6.2
+doSNOW:
+- 1.0.20
+doc2vec:
+- 0.2.0
+docopt:
+- 0.6.2
+- 0.7.2
+docstring:
+- 1.0.0
+docutils:
+- 0.20.1
+- 0.21.2
+- 0.22.4
+doit:
+- 0.36.0
+- 0.37.0
+dotCall64:
+- '1.2'
+double-conversion:
+- 3.3.0-GCCcore-12.3.0
+- 3.3.0-GCCcore-13.3.0
+- 3.3.1-GCCcore-14.3.0
+downlit:
+- 0.4.4
+downloader:
+- 0.4.1
+dplyr:
+- 1.1.4
+dqrng:
+- 0.4.1
+dr:
+- 3.0.11
+dreamerr:
+- 1.5.0
+drgee:
+- 1.1.10-3
+drugCombo:
+- 1.2.1
+dtangle:
+- 2.0.9
+dtplyr:
+- 1.3.2
+dtw:
+- 1.23-1
+dulwich:
+- 0.21.5
+- 0.21.7
+- 0.22.1
+- 0.22.8
+- 1.2.0-GCCcore-15.2.0
+- 1.2.0
+dummies:
+- 1.5.6
+dupRadar:
+- 1.40.0
+dygraphs:
+- 1.1.1.6
+dynamicTreeCut:
+- 1.63-1
+e1071:
+- 1.7-16
+earth:
+- 5.3.4
+ecdsa:
+- 0.18.0
+- 0.19.0
+- 0.19.1
+- 0.19.2
+edgeR:
+- 4.8.0
+editables:
+- '0.3'
+- '0.5'
+- '0.6'
+egg:
+- 0.4.5
+elfutils:
+- 0.193-GCCcore-14.3.0
+ellipse:
+- 0.5.0
+ellipsis:
+- 0.3.2
+elliptic:
+- 1.5-0
+emdbook:
+- 1.3.14
+emmeans:
+- 2.0.0
+emoa:
+- 0.5-3
+emulator:
+- 1.2-24
+energy:
+- 1.7-12
+enrichplot:
+- 1.30.0
+ensembldb:
+- 2.34.0
+entropy:
+- 1.3.2
+epitools:
+- 0.5-10.1
+ergm:
+- 4.10.1
+ergm.count:
+- 4.1.3
+ergm.multi:
+- 0.3.0
+escape:
+- 2.6.1
+estimability:
+- 1.5.1
+evaluate:
+- 1.0.5
+evd:
+- 2.3-7.1
+exceptiongroup:
+- 1.1.1
+- 1.2.1
+- 1.2.2
+- 1.3.0
+execnet:
+- 1.9.0
+- 2.1.1
+- 2.1.2
+executing:
+- 2.2.0
+expat:
+- 2.5.0-GCCcore-12.3.0
+- 2.6.2-GCCcore-13.3.0
+- 2.6.4-GCCcore-14.2.0
+- 2.7.1-GCCcore-14.3.0
+- 2.7.3-GCCcore-15.2.0
+expecttest:
+- 0.2.1-GCCcore-13.3.0
+expm:
+- 1.0-0
+expsmooth:
+- '2.3'
+extRemes:
+- 2.2-1
+extraDistr:
+- 1.10.0
+extrafont:
+- '0.20'
+extrafontdb:
+- '1.1'
+fANCOVA:
+- 0.6-1
+fBasics:
+- '4041.97'
+factoextra:
+- 1.0.7
+fail:
+- '1.3'
+fansi:
+- 1.0.6
+farver:
+- 2.1.2
+fastDummies:
+- 1.7.5
+fastGHQuad:
+- 1.0.1
+fastICA:
+- 1.2-7
+fastcluster:
+- 1.3.0
+fasterize:
+- 1.1.0
+fastjsonschema:
+- 2.19.1
+- 2.21.1
+- 2.21.2
+fastlogranktest:
+- 0.2.1
+fastmap:
+- 1.2.0
+fastmatch:
+- 1.1-6
+fastmatrix:
+- 0.6-6
+fastseg:
+- 1.56.0
+fda:
+- 6.3.0
+fdrtool:
+- 1.2.18
+fds:
+- '1.8'
+feather:
+- 0.3.5
+feature:
+- 1.2.15
+ff:
+- 4.5.2
+ffnvcodec:
+- 12.0.16.0
+- 12.2.72.0
+- 13.0.19.0
+fftw:
+- 1.0-9
+fftwtools:
+- 0.9-11
+fgsea:
+- 1.36.0
+fields:
+- '17.1'
+filehash:
+- 2.4-6
+filelock:
+- 1.0.3
+- 3.12.2
+- 3.15.1
+- 3.17.0
+- 3.18.0
+- 3.28.0
+fillpattern:
+- 1.0.2
+finalfit:
+- 1.1.0
+findpython:
+- 0.6.3
+- 0.7.1
+- 1.0.9
+fishMod:
+- 0.29.2
+fitdistrplus:
+- 1.2-4
+fixest:
+- 0.13.2
+flashClust:
+- 1.01-2
+flex:
+- 2.6.4-GCCcore-12.3.0
+- 2.6.4-GCCcore-13.3.0
+- 2.6.4-GCCcore-14.2.0
+- 2.6.4-GCCcore-14.3.0
+- 2.6.4-GCCcore-15.2.0
+- 2.6.4
+flexclust:
+- 1.5.0
+flexmix:
+- 2.3-20
+flextable:
+- 0.9.10
+flit:
+- 3.9.0-GCCcore-12.3.0
+- 3.9.0-GCCcore-13.3.0
+- 3.10.1-GCCcore-14.2.0
+- 3.12.0-GCCcore-14.3.0
+- 3.10.1
+- 3.12.0
+- 3.9.0
+flit-core:
+- 3.12.0
+flit-scm:
+- 1.7.0
+flit_core:
+- 3.10.1
+- 3.12.0
+- 3.9.0
+flit_scm:
+- 1.7.0
+flowAI:
+- 1.40.0
+flowClean:
+- 1.48.0
+flowClust:
+- 3.48.0
+flowCore:
+- 2.22.0
+flowDensity:
+- 1.44.0
+flowFP:
+- 1.68.0
+flowMerge:
+- 2.58.0
+flowPeaks:
+- 1.56.0
+flowStats:
+- 4.22.0
+flowViz:
+- 1.74.0
+flowWorkspace:
+- 4.22.0
+fma:
+- '2.5'
+fmri:
+- 1.9.12.1
+fontBitstreamVera:
+- 0.1.1
+fontLiberation:
+- 0.1.0
+fontawesome:
+- 0.5.3
+fontconfig:
+- 2.14.2-GCCcore-12.3.0
+- 2.15.0-GCCcore-13.3.0
+- 2.16.2-GCCcore-14.2.0
+- 2.17.0-GCCcore-14.3.0
+- 2.17.1-GCCcore-15.2.0
+fontquiver:
+- 0.2.1
+fonttools:
+- 4.53.1-GCCcore-13.3.0
+- 4.58.4-GCCcore-14.2.0
+- 4.58.5-GCCcore-14.3.0
+- 4.63.0-GCCcore-15.2.0
+- 4.53.1
+forcats:
+- 1.0.1
+foreach:
+- 1.5.2
+forecast:
+- 8.24.0
+foreign:
+- 0.8-90
+formatR:
+- '1.14'
+formula.tools:
+- 1.7.1
+foss:
+- 2023a
+- 2024a
+- 2025a
+- 2025b
+fossil:
+- 0.4.0
+fpc:
+- 2.2-13
+fpp:
+- '0.5'
+fracdiff:
+- 1.5-3
+frbs:
+- 3.2-0
+freeglut:
+- 3.6.0-GCCcore-14.3.0
+freetype:
+- 2.13.0-GCCcore-12.3.0
+- 2.13.2-GCCcore-13.3.0
+- 2.13.3-GCCcore-14.2.0
+- 2.13.3-GCCcore-14.3.0
+- 2.14.3-GCCcore-15.2.0
+fresh:
+- 0.2.2
+fs:
+- 1.6.6
+fsspec:
+- 2023.6.0
+- 2024.6.0
+- 2025.3.2
+- 2025.7.0
+- 2026.4.0
+furo:
+- 2025.12.19
+furrr:
+- 0.3.1
+futile.logger:
+- 1.4.3
+futile.options:
+- 1.0.1
+future:
+- 0.18.3
+- 1.0.0
+- 1.67.0
+future.apply:
+- 1.20.0
+gWidgets2:
+- 1.0-10
+gWidgets2tcltk:
+- 1.0-9
+gam:
+- 1.22-6
+gamlss:
+- 5.5-0
+gamlss.data:
+- 6.0-7
+gamlss.dist:
+- 6.1-1
+gamlss.tr:
+- 5.1-9
+gamm4:
+- 0.2-7
+gap:
+- '1.6'
+gap.datasets:
+- 0.0.6
+gapfill:
+- 0.9.6-1
+gargle:
+- 1.6.0
+gast:
+- 0.5.4
+- 0.6.0
+gaussquad:
+- 1.0-3
+gbRd:
+- 0.4.12
+gbm:
+- 2.2.2
+gclus:
+- 1.3.3
+gcmr:
+- 1.0.4
+gcrma:
+- 2.82.0
+gdata:
+- 3.0.1
+gdistance:
+- 1.6.5
+gdsfmt:
+- 1.46.0
+gdtools:
+- 0.4.4
+gee:
+- 4.13-29
+geeM:
+- 0.10.1
+geepack:
+- 1.3.13
+geex:
+- 1.1.1
+geiger:
+- 2.0.11
+geneLenDataBase:
+- 1.46.0
+genefilter:
+- 1.92.0
+geneplotter:
+- 1.88.0
+generics:
+- 0.1.4
+genoPlotR:
+- 0.8.11
+genomation:
+- 1.42.0
+geoR:
+- 1.9-6
+geojsonsf:
+- 2.0.3
+geometries:
+- 0.2.4
+geometry:
+- 0.5.2
+gert:
+- 2.1.5
+getopt:
+- 1.20.4
+gettext:
+- 0.21.1-GCCcore-12.3.0
+- 0.21.1
+- 0.22.5-GCCcore-13.3.0
+- 0.22.5
+- 0.24-GCCcore-14.2.0
+- 0.25-GCCcore-14.3.0
+- '0.25'
+- 0.26-GCCcore-15.2.0
+gfbf:
+- 2023a
+- 2024a
+- 2025a
+- 2025b
+- '2026.1'
+gfonts:
+- 0.2.0
+ggExtra:
+- 0.11.0
+ggbeeswarm:
+- 0.7.2
+ggbio:
+- 1.58.0
+ggcyto:
+- 1.38.0
+ggdag:
+- 0.2.13
+ggdendro:
+- 0.2.0
+ggdist:
+- 3.3.3
+ggfan:
+- 0.1.3
+ggforce:
+- 0.5.0
+ggformula:
+- 1.0.0
+ggfun:
+- 0.2.0
+ggh4x:
+- 0.3.1
+ggiraph:
+- 0.9.2
+ggnetwork:
+- 0.5.14
+ggnewscale:
+- 0.5.2
+ggpicrust2:
+- 2.5.2
+ggplot2:
+- 4.0.0
+ggplotify:
+- 0.1.3
+ggpointdensity:
+- 0.2.0
+ggprism:
+- 1.0.7
+ggpubr:
+- 0.6.2
+ggraph:
+- 2.2.2
+ggrastr:
+- 1.0.2
+ggrepel:
+- 0.9.6
+ggridges:
+- 0.5.7
+ggsci:
+- 4.1.0
+ggseqlogo:
+- '0.2'
+ggsignif:
+- 0.6.4
+ggstance:
+- 0.3.7
+ggstats:
+- 0.11.0
+ggtangle:
+- 0.0.7
+ggtext:
+- 0.1.2
+ggthemes:
+- 5.1.0
+ggtree:
+- 4.0.1
+ggvenn:
+- 0.1.19
+ggvis:
+- 0.4.9
+gh:
+- 1.5.0
+giflib:
+- 5.2.1-GCCcore-13.3.0
+- 5.2.2-GCCcore-14.2.0
+- 5.2.2-GCCcore-14.3.0
+- 6.1.3-GCCcore-15.2.0
+git:
+- 2.41.0-GCCcore-12.3.0-nodocs
+- 2.45.1-GCCcore-13.3.0
+- 2.49.0-GCCcore-14.2.0
+- 2.50.1-GCCcore-14.3.0
+git2r:
+- 0.36.2
+gitcreds:
+- 0.1.2
+glasso:
+- '1.11'
+gld:
+- 2.6.8
+gllvm:
+- 2.0.5
+glmmML:
+- 1.1.7
+glmmTMB:
+- 1.1.13
+glmnet:
+- 4.1-10
+glob2:
+- '0.7'
+globals:
+- 0.18.0
+globaltest:
+- 5.64.0
+glslang-SPIRV:
+- 15.4.0-GCCcore-14.3.0
+glue:
+- 1.8.0
+gmm:
+- 1.9-1
+gmodels:
+- 2.19.1
+gmp:
+- 0.7-5
+gmpy2:
+- 2.2.0-GCCcore-13.3.0
+gmxapi:
+- 0.5.0a1
+gnumeric:
+- 0.7-10
+goftest:
+- 1.2-3
+goldilocks:
+- 0.4.0
+gomms:
+- '1.0'
+gompi:
+- 2023a
+- 2024a
+- 2025a
+- 2025b
+googleapis-common-protos:
+- 1.72.0
+googlebenchmark:
+- 1.9.4-GCCcore-14.3.0
+googledrive:
+- 2.1.2
+googlesheets4:
+- 1.1.2
+googletest:
+- 1.17.0-GCCcore-14.3.0
+goseq:
+- 1.62.0
+gower:
+- 1.0.2
+gperf:
+- 3.1-GCCcore-12.3.0
+- 3.1-GCCcore-13.3.0
+- 3.3-GCCcore-14.2.0
+- 3.3-GCCcore-14.3.0
+- 3.3-GCCcore-15.2.0
+gplots:
+- 3.2.0
+grImport2:
+- 0.3-3
+graph:
+- 1.88.0
+graphite:
+- 1.56.0
+graphite2:
+- 1.3.14-GCCcore-12.3.0
+- 1.3.14-GCCcore-13.3.0
+- 1.3.14-GCCcore-14.3.0
+graphlayouts:
+- 1.2.2
+grf:
+- 2.5.0
+gridBase:
+- 0.4-7
+gridExtra:
+- '2.3'
+gridGraphics:
+- 0.5-1
+gridtext:
+- 0.1.5
+groff:
+- 1.22.4-GCCcore-12.3.0
+- 1.23.0-GCCcore-13.3.0
+- 1.23.0-GCCcore-14.2.0
+- 1.23.0-GCCcore-14.3.0
+- 1.24.1-GCCcore-15.2.0
+grpcio:
+- 1.70.0-GCCcore-13.3.0
+- 1.70.0
+grpcio-status:
+- 1.70.0
+grpreg:
+- 3.5.0
+gsDesign:
+- 3.7.0
+gsalib:
+- 2.2.1
+gsignal:
+- 0.3-7
+gsl:
+- 2.1-8
+gsmoothr:
+- 0.1.7
+gson:
+- 0.1.0
+gss:
+- 2.2-9
+gstat:
+- 2.1-4
+gsubfn:
+- '0.7'
+gsw:
+- 1.2-0
+gt:
+- 1.1.0
+gtable:
+- 0.3.6
+gtools:
+- 3.9.5
+gtsummary:
+- 2.4.0
+gzip:
+- 1.12-GCCcore-12.3.0
+- 1.13-GCCcore-13.3.0
+- 1.13-GCCcore-14.2.0
+- 1.14-GCCcore-14.3.0
+- 1.14-GCCcore-15.2.0
+h11:
+- 0.16.0
+h2o:
+- 3.44.0.3
+h5mread:
+- 1.2.0
+hahmmr:
+- 1.0.0
+hal9001:
+- 0.4.6
+haldensify:
+- 0.2.8
+hardhat:
+- 1.4.2
+harmony:
+- 1.2.4
+hash:
+- 2.2.6.3
+hatch-docstring-description:
+- 1.1.1
+hatch-fancy-pypi-readme:
+- 24.1.0
+- 25.1.0
+hatch-jupyter-builder:
+- 0.9.1-GCCcore-14.3.0
+hatch-requirements-txt:
+- 0.4.1
+hatch-vcs:
+- 0.4.0
+- 0.5.0
+hatch_fancy_pypi_readme:
+- 23.1.0
+hatch_jupyter_builder:
+- 0.9.1
+hatch_nodejs_version:
+- 0.4.0
+hatch_vcs:
+- 0.3.0
+hatchling:
+- 1.18.0-GCCcore-12.3.0
+- 1.24.2-GCCcore-13.3.0
+- 1.27.0-GCCcore-14.2.0
+- 1.27.0-GCCcore-14.3.0
+- 1.29.0-GCCcore-15.2.0
+- 1.18.0
+- 1.24.2
+- 1.27.0
+- 1.29.0
+haven:
+- 2.5.5
+hdf5r:
+- 1.3.12
+hdm:
+- 0.3.2
+hdrcde:
+- '3.4'
+heatmap3:
+- 1.1.9
+heatmaply:
+- 1.6.0
+help2man:
+- 1.49.3-GCCcore-12.3.0
+- 1.49.3-GCCcore-13.3.0
+- 1.49.3-GCCcore-14.2.0
+- 1.49.3-GCCcore-14.3.0
+- 1.49.3-GCCcore-15.2.0
+here:
+- 1.0.2
+hexbin:
+- 1.28.5
+hgu133plus2.db:
+- 3.13.0
+highr:
+- '0.11'
+hmmlearn:
+- 0.3.3-gfbf-2024a
+hms:
+- 1.1.4
+html5lib:
+- '1.1'
+htmlTable:
+- 2.4.3
+htmltools:
+- 0.5.8.1
+htmlwidgets:
+- 1.6.4
+httpcode:
+- 0.3.0
+httpcore:
+- 1.0.9
+httpuv:
+- 1.6.16
+httpx:
+- 0.28.1
+httr:
+- 1.4.7
+httr2:
+- 1.2.1
+huge:
+- 1.3.5
+hunspell:
+- 3.0.6
+hwloc:
+- 2.9.1-GCCcore-12.3.0
+- 2.10.0-GCCcore-13.3.0
+- 2.11.2-GCCcore-14.2.0
+- 2.12.1-GCCcore-14.3.0
+- 2.13.0-GCCcore-15.2.0
+hwloc-CUDA:
+- 2.12.1-GCCcore-14.3.0-CUDA-12.9.1
+hwriter:
+- 1.3.2.1
+hypergeo:
+- 1.2-14
+hypothesis:
+- 6.82.0-GCCcore-12.3.0
+- 6.103.1-GCCcore-13.3.0
+- 6.133.2-GCCcore-14.2.0
+- 6.136.6-GCCcore-14.3.0
+- 6.153.2-GCCcore-15.2.0
+ica:
+- 1.0-3
+idna:
+- '3.10'
+- '3.11'
+- '3.4'
+- '3.7'
+idr:
+- '1.3'
+ids:
+- 1.0.1
+ie2misc:
+- 0.9.2
+if:
+- '0.0608'
+igraph:
+- 2.2.1
+iimpi:
+- 2025b
+illuminaio:
+- 0.52.0
+image.binarization:
+- 0.1.3
+imager:
+- 1.0.5
+imagerExtra:
+- 1.3.2
+imagesize:
+- 1.4.1
+- 2.0.0
+imkl:
+- 2025.2.0
+imkl-FFTW:
+- 2025.2.0-iimpi-2025b
+impi:
+- 2021.16.1-intel-compilers-2025.2.0
+importlib-metadata:
+- 7.1.0
+- 8.7.0
+- 9.0.0
+importlib-resources:
+- 6.4.0
+- 6.5.2
+- 7.1.0
+importlib_metadata:
+- 6.7.0
+importlib_resources:
+- 5.12.0
+impute:
+- 1.84.0
+ineq:
+- 0.2-13
+inflection:
+- 1.3.7
+influenceR:
+- 0.1.5
+infotheo:
+- 1.2.0.1
+ini:
+- 0.3.1
+iniconfig:
+- 2.0.0
+- 2.1.0
+- 2.3.0
+inline:
+- 0.3.21
+insight:
+- 1.4.2
+installer:
+- 0.7.0
+intel:
+- 2025b
+intel-compilers:
+- 2025.2.0
+- 2025.3.3
+interactiveDisplayBase:
+- 1.48.0
+intergraph:
+- 2.0-4
+interp:
+- 1.1-6
+interpretR:
+- 0.2.5
+intersphinx-registry:
+- 0.2603.16
+intervals:
+- 0.15.5
+intervaltree:
+- 3.1.0
+- 3.2.1
+intltool:
+- 0.51.0-GCCcore-12.3.0
+- 0.51.0-GCCcore-13.3.0
+- 0.51.0-GCCcore-14.2.0
+- 0.51.0-GCCcore-14.3.0
+- 0.51.0-GCCcore-15.2.0
+intreehooks:
+- '1.0'
+intrinsicDimension:
+- 1.2.0
+inum:
+- 1.0-5
+ipaddress:
+- 1.0.23
+ipred:
+- 0.9-15
+ipykernel:
+- 6.30.1
+ipython:
+- 9.4.0
+ipython_genutils:
+- 0.2.0
+ipython_pygments_lexers:
+- 1.1.1
+ipywidgets:
+- 8.1.7
+irace:
+- '4.3'
+irlba:
+- 2.3.5.1
+ismev:
+- '1.43'
+isoband:
+- 0.2.7
+isva:
+- '1.9'
+iterators:
+- 1.0.14
+itertools:
+- 0.1-3
+janeaustenr:
+- 1.0.0
+jaraco.classes:
+- 3.2.3
+- 3.4.0
+jaraco.context:
+- 5.3.0
+- 6.0.1
+- 6.1.2
+jaraco.functools:
+- 4.1.0
+- 4.2.1
+- 4.4.0
+jbigkit:
+- 2.1-GCCcore-12.3.0
+- 2.1-GCCcore-13.3.0
+- 2.1-GCCcore-14.2.0
+- 2.1-GCCcore-14.3.0
+- 2.1-GCCcore-15.2.0
+jedi:
+- 0.19.2
+- 0.19.2-GCCcore-14.3.0
+jeepney:
+- 0.8.0
+- 0.9.0
+jiebaR:
+- 0.11.1
+jiebaRD:
+- '0.1'
+jinja2:
+- 3.1.6
+joblib:
+- 1.2.0
+- 1.4.2
+- 1.5.1
+- 1.5.3
+jomo:
+- 2.7-6
+jose:
+- 1.2.1
+jpeg:
+- 0.1-11
+jquerylib:
+- 0.1.4
+json-c:
+- 0.18-GCCcore-14.3.0
+json5:
+- 0.12.1
+jsonify:
+- 1.2.2
+jsonlite:
+- 2.0.0
+jsonschema:
+- 4.17.3
+- 4.22.0
+- 4.23.0
+- 4.25.0
+- 4.25.1
+- 4.26.0
+jsonschema-specifications:
+- 2023.12.1
+- 2025.4.1
+- 2025.9.1
+jsonschema_specifications:
+- 2025.9.1
+jstable:
+- 1.3.19
+juicyjuice:
+- 0.1.0
+jupyter-server:
+- 2.17.0-GCCcore-14.3.0
+jupyter_client:
+- 8.6.3
+jupyter_core:
+- 5.8.1
+jupyter_events:
+- 0.12.0
+jupyter_lsp:
+- 2.3.0
+jupyter_packaging:
+- 0.12.3
+jupyter_server:
+- 2.17.0
+jupyter_server_terminals:
+- 0.5.3
+jupyterlab:
+- 4.4.9
+jupyterlab_pygments:
+- 0.3.0
+jupyterlab_server:
+- 2.27.3
+jupyterlab_widgets:
+- 3.0.15
+kableExtra:
+- 1.4.0
+kde1d:
+- 1.1.1
+kedd:
+- 1.0.4
+kernlab:
+- 0.9-33
+keyring:
+- 23.13.1
+- 24.3.1
+- 25.6.0
+- 25.7.0
+keyrings.alt:
+- 4.2.0
+- 5.0.1
+- 5.0.2
+kim-api:
+- 2.4.1-GCC-13.3.0
+kinship2:
+- 1.9.6.2
+kiwisolver:
+- 1.4.5
+- 1.4.8
+klaR:
+- 1.7-3
+knitr:
+- '1.50'
+kohonen:
+- 3.0.12
+ks:
+- 1.15.1
+labdsv:
+- 2.1-2
+labeling:
+- 0.4.3
+labelled:
+- 2.16.0
+laeken:
+- 0.5.3
+lambda.r:
+- 1.2.4
+lars:
+- '1.3'
+lassosum:
+- 0.4.5
+later:
+- 1.4.4
+latex2exp:
+- 0.9.8
+latexcodec:
+- 3.0.1
+lattice:
+- 0.22-7
+latticeExtra:
+- 0.6-31
+lava:
+- 1.8.2
+lavaan:
+- 0.6-20
+lazy:
+- 1.2-18
+lazyeval:
+- 0.2.2
+lda:
+- 1.5.2
+ldbounds:
+- 2.0.2
+leafem:
+- 0.2.5
+leafgl:
+- 0.2.2
+leaflegend:
+- 1.2.1
+leaflet:
+- 2.2.3
+leaflet.providers:
+- 2.0.0
+leafsync:
+- 0.1.0
+leaps:
+- '3.2'
+lefser:
+- 1.20.0
+leiden:
+- 0.4.3.1
+leidenbase:
+- 0.1.35
+lhs:
+- 1.2.0
+liac-arff:
+- 2.5.0
+libGLU:
+- 9.0.3-GCCcore-12.3.0
+- 9.0.3-GCCcore-13.3.0
+libaec:
+- 1.1.4-GCCcore-14.3.0
+- 1.1.7-GCCcore-15.2.0
+libaom:
+- 3.10.0-GCCcore-13.3.0
+- 3.10.0-GCCcore-14.3.0
+libarchive:
+- 3.6.2-GCCcore-12.3.0
+- 3.7.4-GCCcore-13.3.0
+- 3.7.7-GCCcore-14.2.0
+- 3.8.1-GCCcore-14.3.0
+- 3.8.5-GCCcore-15.2.0
+libclc:
+- 20.1.8-GCCcore-14.3.0
+libcoin:
+- 1.0-10
+libde265:
+- 1.0.15-GCCcore-12.3.0
+- 1.0.15-GCCcore-13.3.0
+- 1.0.16-GCCcore-14.3.0
+libdeflate:
+- 1.18-GCCcore-12.3.0
+- 1.20-GCCcore-13.3.0
+- 1.24-GCCcore-14.2.0
+- 1.24-GCCcore-14.3.0
+- 1.25-GCCcore-15.2.0
+libdrm:
+- 2.4.115-GCCcore-12.3.0
+- 2.4.122-GCCcore-13.3.0
+- 2.4.125-GCCcore-14.3.0
+libevent:
+- 2.1.12-GCCcore-12.3.0
+- 2.1.12-GCCcore-13.3.0
+- 2.1.12-GCCcore-14.2.0
+- 2.1.12-GCCcore-14.3.0
+- 2.1.12-GCCcore-15.2.0
+libfabric:
+- 1.18.0-GCCcore-12.3.0
+- 1.21.0-GCCcore-13.3.0
+- 2.0.0-GCCcore-14.2.0
+- 2.1.0-GCCcore-14.3.0
+libffi:
+- 3.4.4-GCCcore-12.3.0
+- 3.4.5-GCCcore-13.3.0
+- 3.4.5-GCCcore-14.2.0
+- 3.5.1-GCCcore-14.3.0
+- 3.5.2-GCCcore-15.2.0
+libgeotiff:
+- 1.7.4-GCCcore-14.3.0
+libgit2:
+- 1.9.1-GCCcore-14.3.0
+libglvnd:
+- 1.6.0-GCCcore-12.3.0
+- 1.7.0-GCCcore-13.3.0
+libheif:
+- 1.17.6-GCCcore-12.3.0
+- 1.19.5-GCCcore-13.3.0
+- 1.20.2-GCCcore-14.3.0
+libiconv:
+- 1.17-GCCcore-12.3.0
+- 1.17-GCCcore-13.3.0
+- 1.18-GCCcore-14.2.0
+- 1.18-GCCcore-14.3.0
+- 1.18-GCCcore-15.2.0
+libidn2:
+- 2.3.7-GCCcore-14.2.0
+- 2.3.8-GCCcore-14.3.0
+- 2.3.8-GCCcore-15.2.0
+libjpeg-turbo:
+- 2.1.5.1-GCCcore-12.3.0
+- 3.0.1-GCCcore-13.3.0
+- 3.1.0-GCCcore-14.2.0
+- 3.1.1-GCCcore-14.3.0
+- 3.1.4.1-GCCcore-15.2.0
+libogg:
+- 1.3.5-GCCcore-13.3.0
+- 1.3.6-GCCcore-14.3.0
+libopus:
+- 1.5.2-GCCcore-13.3.0
+- 1.5.2-GCCcore-14.3.0
+libpciaccess:
+- 0.17-GCCcore-12.3.0
+- 0.18.1-GCCcore-13.3.0
+- 0.18.1-GCCcore-14.2.0
+- 0.18.1-GCCcore-14.3.0
+- 0.19-GCCcore-15.2.0
+libpng:
+- 1.6.39-GCCcore-12.3.0
+- 1.6.43-GCCcore-13.3.0
+- 1.6.48-GCCcore-14.2.0
+- 1.6.50-GCCcore-14.3.0
+- 1.6.56-GCCcore-15.2.0
+libpsl:
+- 0.21.5-GCCcore-14.2.0
+- 0.21.5-GCCcore-14.3.0
+- 0.21.5-GCCcore-15.2.0
+libreadline:
+- 8.2-GCCcore-12.3.0
+- 8.2-GCCcore-13.3.0
+- 8.2-GCCcore-14.2.0
+- 8.2-GCCcore-14.3.0
+- 8.3-GCCcore-15.2.0
+libsndfile:
+- 1.2.2-GCCcore-14.3.0
+libsodium:
+- 1.0.20-GCCcore-14.3.0
+libtirpc:
+- 1.3.6-GCCcore-14.3.0
+libtommath:
+- 1.3.0-GCCcore-14.3.0
+- 1.3.0-GCCcore-15.2.0
+libtool:
+- 2.4.7-GCCcore-12.3.0
+- 2.4.7-GCCcore-13.3.0
+- 2.5.4-GCCcore-14.2.0
+- 2.5.4-GCCcore-14.3.0
+- 2.5.4-GCCcore-15.2.0
+libunistring:
+- 1.3-GCCcore-14.2.0
+- 1.3-GCCcore-14.3.0
+- 1.4.1-GCCcore-15.2.0
+libunwind:
+- 1.6.2-GCCcore-12.3.0
+- 1.8.1-GCCcore-13.3.0
+- 1.8.2-GCCcore-14.3.0
+libvorbis:
+- 1.3.7-GCCcore-13.3.0
+- 1.3.7-GCCcore-14.3.0
+libvpx:
+- 1.15.2-GCCcore-13.3.0
+- 1.15.2-GCCcore-14.3.0
+libwebp:
+- 1.4.0-GCCcore-13.3.0
+- 1.5.0-GCCcore-14.2.0
+- 1.5.0-GCCcore-14.3.0
+- 1.6.0-GCCcore-15.2.0
+libxml2:
+- 2.11.4-GCCcore-12.3.0
+- 2.12.7-GCCcore-13.3.0
+- 2.13.4-GCCcore-14.2.0
+- 2.14.3-GCCcore-14.3.0
+- 2.15.1-GCCcore-15.2.0
+libxslt:
+- 1.1.42-GCCcore-13.3.0
+- 1.1.43-GCCcore-14.3.0
+libyaml:
+- 0.2.5-GCCcore-13.3.0
+- 0.2.5-GCCcore-14.3.0
+- 0.2.5-GCCcore-15.2.0
+lifecycle:
+- 1.0.4
+limSolve:
+- 2.0.1
+limma:
+- 3.66.0
+linkcomm:
+- 1.0-14
+linprog:
+- 0.9-4
+liquidSVM:
+- 1.2.4
+listenv:
+- 0.10.0
+lit:
+- 18.1.2-GCCcore-12.3.0
+- 18.1.7-GCCcore-13.3.0
+- 18.1.8-GCCcore-13.3.0
+- 18.1.8-GCCcore-14.3.0
+- 18.1.2
+- 18.1.7
+- 18.1.8
+litedown:
+- '0.8'
+lme4:
+- 1.1-37
+lmerTest:
+- 3.1-3
+lmom:
+- '3.2'
+lmtest:
+- 0.9-40
+lobstr:
+- 1.1.2
+local::lib:
+- '2.000029'
+locfdr:
+- 1.1-8
+locfit:
+- 1.5-9.12
+lockfile:
+- 0.12.2
+log4r:
+- 0.4.4
+logcondens:
+- 2.1.8
+logger:
+- 0.4.1
+logging:
+- 0.10-108
+logistf:
+- 1.26.1
+logspline:
+- 2.1.22
+longitudinal:
+- 1.1.13
+longmemo:
+- 1.1-4
+loo:
+- 2.8.0
+lpSolve:
+- 5.6.23
+lpSolveAPI:
+- 5.5.2.0-17.14
+lpsymphony:
+- 1.38.0
+lqa:
+- 1.0-3
+lsa:
+- 0.73.3
+lsei:
+- 1.3-0
+lslx:
+- 0.6.11
+lubridate:
+- 1.9.4
+lumi:
+- 2.62.0
+lwgeom:
+- 0.2-14
+lxml:
+- 5.3.0-GCCcore-13.3.0
+- 6.0.0-GCCcore-14.3.0
+lz4:
+- 1.9.4-GCCcore-12.3.0
+- 1.9.4-GCCcore-13.3.0
+- 1.10.0-GCCcore-14.2.0
+- 1.10.0-GCCcore-14.3.0
+- 1.10.0-GCCcore-15.2.0
+mRMRe:
+- 2.1.2.2
+maSigPro:
+- 1.82.0
+macs3:
+- 3.0.3
+magic:
+- 1.6-1
+magick:
+- 2.9.0
+magma:
+- 2.9.0-foss-2024a-CUDA-12.6.0
+magrittr:
+- 2.0.4
+make:
+- 4.4.1-GCCcore-12.3.0
+- 4.4.1-GCCcore-13.3.0
+- 4.4.1-GCCcore-14.2.0
+- 4.4.1-GCCcore-14.3.0
+- 4.4.1-GCCcore-15.2.0
+manipulateWidget:
+- 0.11.1
+mapproj:
+- 1.2.12
+maps:
+- 3.4.3
+maptiles:
+- 0.10.0
+markdown:
+- '2.0'
+markdown-it-py:
+- 3.0.0
+- 4.2.0
+markupsafe:
+- 3.0.3
+marray:
+- 1.88.0
+mathematica:
+- 15.0.1
+mathjaxr:
+- 1.8-0
+matlab:
+- R2023b
+- 1.0.4.1
+matplotlib:
+- 3.9.2-gfbf-2024a
+- 3.10.3-gfbf-2025a
+- 3.10.5-gfbf-2025b
+- 3.10.3
+- 3.10.5
+- 3.9.2
+matplotlib_inline:
+- 0.1.7
+matrixStats:
+- 1.5.0
+matrixcalc:
+- 1.0-6
+maturin:
+- 1.6.0-GCCcore-13.3.0
+- 1.8.3-GCCcore-14.2.0
+- 1.9.1-GCCcore-14.3.0
+- 1.13.1-GCCcore-15.2.0
+maxLik:
+- 1.5-2.1
+maxlike:
+- 0.1-12
+maxnet:
+- 0.1.4
+mboost:
+- 2.9-11
+mclogit:
+- 0.9.6
+mclust:
+- 6.1.2
+mcmc:
+- 0.9-8
+mcmcse:
+- 1.5-1
+mda:
+- 0.5-5
+mdit-py-plugins:
+- 0.6.1
+mdurl:
+- 0.1.2
+medflex:
+- 0.6-11
+mediation:
+- 4.5.1
+memisc:
+- 0.99.31.8.3
+memoise:
+- 2.0.1
+memuse:
+- 4.2-3
+meson-python:
+- 0.16.0
+- 0.18.0
+- 0.19.0
+- 0.16.0-GCCcore-13.3.0
+- 0.18.0-GCCcore-14.2.0
+- 0.18.0-GCCcore-14.3.0
+- 0.19.0-GCCcore-15.2.0
+metaMA:
+- 3.1.3
+metadat:
+- 1.4-0
+metafor:
+- 4.8-0
+metagenomeSeq:
+- 1.52.0
+metap:
+- '1.12'
+metapod:
+- 1.18.0
+methylKit:
+- 1.36.0
+methylumi:
+- 2.56.0
+mets:
+- 1.3.8
+mgcv:
+- 1.9-3
+mgsub:
+- 1.7.3
+mhsmm:
+- 0.4.21
+mi:
+- '1.2'
+mia:
+- 1.18.0
+mice:
+- 3.18.0
+miceadds:
+- 3.18-36
+microbenchmark:
+- 1.5.0
+mime:
+- '0.13'
+minerva:
+- 1.5.10
+minfi:
+- 1.56.0
+miniUI:
+- 0.1.2
+minpack.lm:
+- 1.2-4
+minqa:
+- 1.2.8
+minty:
+- 0.0.5
+mirai:
+- 2.5.3
+mirt:
+- 1.45.1
+misc3d:
+- 0.9-1
+miscTools:
+- 0.6-28
+missForest:
+- 1.6.1
+missMDA:
+- '1.20'
+missMethyl:
+- 1.44.0
+mistune:
+- 3.1.4
+mitml:
+- 0.4-5
+mitools:
+- '2.4'
+mixOmics:
+- 6.34.0
+mixsqp:
+- 0.3-54
+mixtools:
+- 2.0.0.1
+mlbench:
+- 2.1-6
+mlegp:
+- 3.1.9
+mlogit:
+- 1.1-3
+mlr:
+- 2.19.3
+mlrMBO:
+- 1.1.5.1
+mltools:
+- 0.3.5
+mnormt:
+- 2.1.1
+mock:
+- 5.0.2
+- 5.1.0
+- 5.2.0
+modeest:
+- 2.4.0
+modelr:
+- 0.1.11
+modeltools:
+- 0.2-24
+modsem:
+- 1.0.13
+momentfit:
+- '1.0'
+moments:
+- 0.14.1
+moocore:
+- 0.3.1
+more-itertools:
+- 10.3.0
+- 10.6.0
+- 10.7.0
+- 11.0.2
+- 9.1.0
+more_itertools:
+- 10.7.0
+mosaicCore:
+- 0.9.5
+motifStack:
+- 1.54.0
+motifmatchr:
+- 1.32.0
+mpath:
+- 0.4-2.26
+mpi4py:
+- 4.0.1-gompi-2024a
+- 4.1.0-gompi-2025b
+- 4.0.1
+- 4.1.0
+mpmath:
+- 1.3.0
+- 1.4.1
+msgpack:
+- 1.0.5
+- 1.0.8
+- 1.1.0
+- 1.1.1
+- 1.1.2
+msigdb:
+- 1.18.0
+msigdbr:
+- 25.1.1
+msm:
+- 1.8.2
+mstate:
+- 0.3.3
+multcomp:
+- 1.4-29
+multcompView:
+- 0.1-10
+multicool:
+- 1.0.1
+multipol:
+- 1.0-9
+multitaper:
+- 1.0-17
+multtest:
+- 2.66.0
+munsell:
+- 0.5.1
+muscat:
+- 1.24.0
+mutoss:
+- 0.1-13
+mvabund:
+- 4.2.1
+mvnfast:
+- 0.2.8
+mvtnorm:
+- 1.3-3
+myst-parser:
+- 5.1.0
+mzID:
+- 1.48.0
+mzR:
+- 2.44.0
+nabor:
+- 0.5.0
+namespace::autoclean:
+- '0.29'
+- '0.31'
+namespace::clean:
+- '0.27'
+naniar:
+- 1.1.0
+nanonext:
+- 1.7.2
+natserv:
+- 1.0.0
+naturalsort:
+- 0.1.3
+nbclient:
+- 0.10.2
+nbconvert:
+- 7.16.6
+nbformat:
+- 5.10.4
+ncbit:
+- 2013.03.29.1
+ncdf4:
+- '1.24'
+ncdfFlow:
+- 2.56.0
+ncurses:
+- '6.3'
+- 6.4-GCCcore-12.3.0
+- 6.5-GCCcore-13.3.0
+- 6.5-GCCcore-14.2.0
+- 6.5-GCCcore-14.3.0
+- '6.5'
+- 6.6-GCCcore-15.2.0
+nest_asyncio:
+- 1.6.0
+netCDF:
+- 4.9.2-gompi-2024a
+- 4.9.3-gompi-2025a
+- 4.9.3-gompi-2025b
+netCDF-Fortran:
+- 4.6.2-gompi-2025a
+netaddr:
+- 0.8.0
+- 1.3.0
+netifaces:
+- 0.11.0
+nettle:
+- 3.10.2-GCCcore-14.3.0
+network:
+- 1.19.0
+networkDynamic:
+- 0.11.5
+networkLite:
+- 1.1.0
+networkx:
+- 3.4.2-gfbf-2024a
+- 3.5-gfbf-2025b
+neuRosim:
+- 0.2-14
+neuralnet:
+- 1.44.2
+ngspatial:
+- 1.2-2
+nleqslv:
+- 3.3.5
+nlme:
+- 3.1-168
+nlohmann_json:
+- 3.11.3-GCCcore-13.3.0
+- 3.12.0-GCCcore-14.3.0
+nloptr:
+- 2.2.1
+nlsem:
+- 0.8-1
+nnet:
+- 7.3-20
+nnls:
+- '1.6'
+nodejs:
+- 18.17.1-GCCcore-12.3.0
+- 20.13.1-GCCcore-13.3.0
+- 22.17.1-GCCcore-14.3.0
+nonnest2:
+- 0.5-8
+nor1mix:
+- 1.3-3
+norm:
+- 1.0-11.1
+nortest:
+- 1.0-4
+notebook:
+- 7.4.7
+notebook_shim:
+- 0.2.4
+np:
+- 0.60-18
+npsurv:
+- 0.5-0
+numDeriv:
+- 2016.8-1.1
+numactl:
+- 2.0.16-GCCcore-12.3.0
+- 2.0.18-GCCcore-13.3.0
+- 2.0.19-GCCcore-14.2.0
+- 2.0.19-GCCcore-14.3.0
+- 2.0.19-GCCcore-15.2.0
+numbat:
+- 1.5.1
+numexpr:
+- 2.10.0
+- 2.11.0
+- 2.14.1
+- 2.8.4
+numpy:
+- 1.25.1
+- 1.26.4
+- 2.3.1
+- 2.3.2
+- 2.4.6
+numpydoc:
+- 1.10.0
+nvidia-compilers:
+- 25.3-CUDA-12.8.0
+oai:
+- 0.4.0
+oce:
+- 1.8-3
+oddsratio:
+- 2.0.2
+officer:
+- 0.7.0
+oligo:
+- 1.74.0
+oligoClasses:
+- 1.72.0
+ontologyIndex:
+- '2.12'
+oompaBase:
+- 3.2.10
+oompaData:
+- 3.1.5
+openCyto:
+- 2.22.0
+openair:
+- 2.19.0
+openssl:
+- 2.3.4
+openxlsx:
+- 4.2.8.1
+operator.tools:
+- 1.6.3
+optextras:
+- 2019-12.4
+optimParallel:
+- 1.0-2
+optimr:
+- 2019-12.16
+optimx:
+- 2025-4.9
+optmatch:
+- 0.10.8
+optparse:
+- 1.7.5
+optree:
+- 0.14.1-GCCcore-13.3.0
+ordinal:
+- 2023.12-4.1
+org.Hs.eg.db:
+- 3.22.0
+org.Mm.eg.db:
+- 3.22.0
+org.Rn.eg.db:
+- 3.22.0
+origami:
+- 1.0.7
+oro.nifti:
+- 0.11.4
+orthopolynom:
+- 1.0-6.1
+osqp:
+- 0.6.3.3
+otel:
+- 0.2.0
+outliers:
+- '0.15'
+overrides:
+- 7.7.0
+pROC:
+- 1.19.0.1
+pRoloc:
+- 1.50.0
+pRolocGUI:
+- 2.20.0
+pRolocdata:
+- 1.48.0
+packaging:
+- '23.1'
+- '24.0'
+- '24.1'
+- '24.2'
+- '25.0'
+packrat:
+- 0.9.3
+pacman:
+- 0.5.1
+pammtools:
+- 0.7.3
+pamr:
+- '1.57'
+pan:
+- '1.9'
+pandas:
+- 2.0.3
+- 2.2.2
+- 2.3.0
+- 2.3.1
+- 3.0.3
+pander:
+- 0.6.6
+pandocfilters:
+- 1.5.1
+parallelDist:
+- 0.2.7
+parallelMap:
+- 1.5.1
+parallelly:
+- 1.45.1
+parameterized:
+- 0.9.0-GCCcore-13.3.0
+parent:
+- '0.241'
+- '0.243'
+- '0.244'
+parsedate:
+- 1.3.2
+parso:
+- 0.8.4
+party:
+- 1.3-18
+partykit:
+- 1.2-24
+pastecs:
+- 1.4.2
+pastel:
+- 0.2.1
+patchelf:
+- 0.18.0-GCCcore-12.3.0
+- 0.18.0-GCCcore-13.3.0
+- 0.18.0-GCCcore-14.2.0
+- 0.18.0-GCCcore-14.3.0
+- 0.18.0-GCCcore-15.2.0
+patchwork:
+- 1.3.2
+pathlib2:
+- 2.3.7.post1
+pathspec:
+- 0.11.1
+- 0.12.1
+- 1.1.1
+pathview:
+- 1.50.0
+pbapply:
+- 1.7-4
+pbivnorm:
+- 0.6.0
+pbkrtest:
+- 0.5.5
+pbmcapply:
+- 1.5.1
+pbr:
+- 5.11.1
+- 6.0.0
+- 6.1.1
+- 7.0.3
+pbs-installer:
+- 2026.4.7
+pbs_installer:
+- 2025.4.9
+- 2025.7.23
+pcaMethods:
+- 2.2.0
+pcaPP:
+- 2.0-5
+pdp:
+- 0.8.2
+pec:
+- 2025.06.24
+penalized:
+- 0.9-53
+penfa:
+- 0.1.1
+peperr:
+- '1.6'
+performance:
+- 0.15.2
+perm:
+- 1.0-0.4
+permute:
+- 0.9-8
+pexpect:
+- 4.8.0
+- 4.9.0
+phangorn:
+- 2.12.1
+pheatmap:
+- 1.0.13
+phylobase:
+- 0.8.12
+phyloseq:
+- 1.54.0
+phytools:
+- 2.5-2
+pickleshare:
+- 0.7.5
+pillar:
+- 1.11.1
+pim:
+- 2.0.4
+pinfsc50:
+- 1.3.0
+pip:
+- 23.1.2
+- '24.0'
+- 24.3.1
+- 25.1.1
+- '25.3'
+pixman:
+- 0.42.2-GCCcore-12.3.0
+- 0.43.4-GCCcore-13.3.0
+- 0.46.4-GCCcore-14.3.0
+pixmap:
+- 0.4-14
+pkgbuild:
+- 1.4.8
+pkgconf:
+- 1.8.0
+- 1.9.5-GCCcore-12.3.0
+- 2.2.0-GCCcore-13.3.0
+- 2.3.0-GCCcore-14.2.0
+- 2.4.3-GCCcore-14.3.0
+- 2.5.1-GCCcore-15.2.0
+pkgconfig:
+- 2.0.3
+pkgdown:
+- 2.1.3
+pkginfo:
+- 1.11.1
+- 1.12.1.2
+- 1.9.6
+pkgload:
+- 1.4.1
+pkgmaker:
+- 0.32.10
+platformdirs:
+- 3.8.0
+- 4.2.2
+- 4.3.6
+- 4.3.7
+- 4.3.8
+- 4.9.6
+plogr:
+- 0.2.0
+plot3D:
+- 1.4.2
+plot3Drgl:
+- 1.0.5
+plotly:
+- 4.11.0
+plotmo:
+- 3.6.4
+plotrix:
+- 3.8-4
+pls:
+- 2.8-5
+pluggy:
+- 1.2.0
+- 1.5.0
+- 1.6.0
+ply:
+- '3.11'
+plyr:
+- 1.8.9
+plyranges:
+- 1.30.0
+pmp:
+- 1.21.0
+png:
+- 0.1-8
+poLCA:
+- 1.6.0.1
+poetry:
+- 1.5.1-GCCcore-12.3.0
+- 1.8.3-GCCcore-13.3.0
+- 2.1.2-GCCcore-14.2.0
+- 2.1.3-GCCcore-14.3.0
+- 2.3.4-GCCcore-15.2.0
+- 1.5.1
+- 1.8.3
+- 2.1.2
+- 2.1.3
+- 2.3.4
+poetry-core:
+- 1.9.0
+- 2.1.2
+- 2.1.3
+- 2.3.2
+poetry-plugin-export:
+- 1.10.0
+- 1.8.0
+- 1.9.0
+poetry_core:
+- 1.6.1
+poetry_plugin_export:
+- 1.4.0
+polspline:
+- 1.1.25
+polyclip:
+- 1.10-7
+polycor:
+- 0.8-1
+polynom:
+- 1.4-1
+pooch:
+- 1.7.0
+- 1.8.2
+- 1.9.0
+poppler:
+- 25.12.0-GCC-14.3.0
+posterior:
+- 1.6.1
+poweRlaw:
+- 1.0.0
+ppcor:
+- '1.1'
+prabclus:
+- 2.3-4
+pracma:
+- 2.4.6
+praise:
+- 1.0.0
+predicts:
+- 0.1-19
+preprocessCore:
+- 1.72.0
+preseqR:
+- 4.0.0
+prettyGraphs:
+- 2.2.0
+prettyunits:
+- 1.2.0
+princurve:
+- 2.1.6
+processx:
+- 3.8.6
+prodlim:
+- 2025.04.28
+profileModel:
+- 0.6.1
+proftools:
+- 0.99-3
+profvis:
+- 0.4.0
+progress:
+- 1.2.3
+progressr:
+- 0.17.0
+projpred:
+- 2.9.1
+prometheus_client:
+- 0.23.1
+promises:
+- 1.5.0
+prompt_toolkit:
+- 3.0.51
+proto:
+- 1.0.0
+protobuf:
+- 28.0-GCCcore-13.3.0
+protobuf-python:
+- 5.28.0-GCCcore-13.3.0
+proxy:
+- 0.4-27
+proxyC:
+- 0.5.2
+pryr:
+- 0.1.6
+ps:
+- 1.9.1
+pscl:
+- 1.5.9
+pspline:
+- 1.0-21
+psutil:
+- 6.0.0-GCCcore-13.3.0
+- 7.0.0-GCCcore-14.3.0
+- 7.2.1-GCCcore-15.2.0
+- 5.9.5
+- 5.9.8
+- 6.0.0
+- 7.0.0
+- 7.2.1
+psych:
+- 2.5.6
+ptyprocess:
+- 0.7.0
+pulsar:
+- 0.3.11
+pure_eval:
+- 0.2.3
+purrr:
+- 1.2.0
+pvclust:
+- 2.2-0
+pwalign:
+- 1.6.0
+py:
+- 1.11.0
+py-expression-eval:
+- 0.3.14
+py4j:
+- 0.10.9.9
+py_expression_eval:
+- 0.3.14
+pyarrow:
+- 17.0.0
+- 22.0.0
+pyasn1:
+- 0.5.0
+- 0.6.0
+- 0.6.1
+- 0.6.3
+pybind11:
+- 2.11.1-GCCcore-12.3.0
+- 2.12.0-GCC-13.3.0
+- 2.13.6-GCC-14.2.0
+- 3.0.0-GCC-14.3.0
+- 3.0.4-GCCcore-15.2.0
+pybtex:
+- 0.26.1
+pybtex-docutils:
+- 1.0.3
+pycparser:
+- '2.21'
+- '2.22'
+- '3.0'
+pycryptodome:
+- 3.18.0
+- 3.20.0
+- 3.22.0
+- 3.23.0
+pydevtool:
+- 0.3.0
+pylev:
+- 1.4.0
+pynacl:
+- 1.6.2
+pyparsing:
+- 3.1.0
+- 3.1.2
+- 3.2.3
+- 3.3.2
+pyproject-hooks:
+- 1.2.0
+pyproject-metadata:
+- 0.11.0
+- 0.8.0
+- 0.9.1
+pyproject_hooks:
+- 1.0.0
+- 1.2.0
+pyrsistent:
+- 0.19.3
+- 0.20.0
+pytest:
+- 7.4.0
+- 8.2.2
+- 8.3.5
+- 8.4.1
+- 9.0.3
+pytest-cov:
+- 7.1.0
+pytest-flakefinder:
+- 1.1.0-GCCcore-13.3.0
+pytest-mock:
+- 3.15.1
+pytest-rerunfailures:
+- 15.0-GCCcore-13.3.0
+pytest-subtests:
+- 0.13.1-GCCcore-13.3.0
+pytest-xdist:
+- 3.3.1
+- 3.6.1
+- 3.8.0
+python-dateutil:
+- 2.8.2
+- 2.9.0.post0
+python-discovery:
+- 1.2.2
+python-slugify:
+- 8.0.4
+python_json_logger:
+- 3.3.0
+pythran:
+- 0.13.1
+- 0.16.1
+- 0.18.0
+- 0.18.1
+pytoml:
+- 0.1.21
+pytz:
+- '2023.3'
+- '2024.1'
+- '2025.2'
+- 2026.1.post1
+pyzstd:
+- 0.16.2-GCCcore-13.3.0
+qap:
+- 0.1-2
+qgam:
+- 2.0.0
+qgraph:
+- 1.9.8
+qlcMatrix:
+- 0.9.9
+qqconf:
+- 1.3.2
+qqman:
+- 0.1.9
+qrng:
+- 0.0-10
+qrnn:
+- 2.1.1
+quadprog:
+- 1.5-8
+quanteda:
+- 4.3.1
+quantmod:
+- 0.4.28
+quantreg:
+- '6.1'
+quantsmooth:
+- 1.76.0
+questionr:
+- 0.8.1
+qvalue:
+- 2.42.0
+r2rtf:
+- 1.2.0
+rARPACK:
+- 0.11-0
+rJava:
+- 1.0-11
+ragg:
+- 1.5.0
+rainbow:
+- '3.8'
+random:
+- 0.2.6
+randomForest:
+- 4.7-1.2
+randomForestSRC:
+- 3.4.3
+randomcoloR:
+- 1.1.0.1
+randtoolbox:
+- 2.0.5
+rangeModelMetadata:
+- 0.1.5
+ranger:
+- 0.17.0
+rapidfuzz:
+- 2.15.1
+- 3.13.0
+- 3.14.5
+- 3.9.3
+rapidjsonr:
+- 1.2.0
+rappdirs:
+- 0.3.3
+raster:
+- 3.6-32
+rasterVis:
+- 0.51.7
+ratelimitr:
+- 0.4.2
+rbibutils:
+- '2.3'
+rbiom:
+- 2.2.1
+rbison:
+- 1.0.0
+rclone:
+- 1.68.1
+rcmdcheck:
+- 1.4.0
+rda:
+- 1.2-1
+rdrop2:
+- 0.8.2.1
+re2c:
+- 3.1-GCCcore-12.3.0
+- 3.1-GCCcore-13.3.0
+- 4.3-GCCcore-14.3.0
+reactR:
+- 0.6.1
+reactable:
+- 0.4.4
+reactome.db:
+- 1.95.0
+readODS:
+- 2.3.2
+readbitmap:
+- 0.1.5
+reader:
+- 1.0.6
+readr:
+- 2.1.5
+readxl:
+- 1.4.5
+rebird:
+- 1.3.0
+recipes:
+- 1.3.1
+referencing:
+- 0.35.1
+- 0.36.2
+- 0.37.0
+reformulas:
+- 0.4.2
+regex:
+- 2023.6.3
+- 2024.11.6
+- 2024.5.15
+- 2025.7.31
+- 2026.4.4
+regioneR:
+- 1.42.0
+registry:
+- 0.5-1
+regsem:
+- 1.9.5
+reldist:
+- 1.7-2
+relsurv:
+- 2.3-3
+remaCor:
+- 0.0.20
+rematch:
+- 2.0.0
+rematch2:
+- 2.1.2
+remotes:
+- 2.5.0
+rentrez:
+- 1.2.4
+renv:
+- 1.1.5
+reprex:
+- 2.1.1
+requests:
+- 2.31.0
+- 2.32.3
+- 2.32.4
+- 2.33.1
+requests-toolbelt:
+- 1.0.0
+resample:
+- '0.6'
+reshape:
+- 0.8.10
+reshape2:
+- 1.4.4
+restfulr:
+- 0.0.16
+reticulate:
+- 1.44.0
+rex:
+- 1.2.1
+rfc3339_validator:
+- 0.1.4
+rfc3986_validator:
+- 0.1.1
+rgbif:
+- 3.8.3
+rgexf:
+- 0.16.3
+rgl:
+- 1.3.24
+rhandsontable:
+- 0.3.8
+rhdf5:
+- 2.54.0
+rhdf5filters:
+- 1.22.0
+rich:
+- 13.4.2
+- 13.7.1
+- 14.0.0
+- 14.1.0
+- 15.0.0
+rich-click:
+- 1.6.1
+- 1.8.3
+- 1.8.8
+- 1.8.9
+- 1.9.7
+ridge:
+- '3.3'
+ridigbio:
+- 0.4.1
+rio:
+- 1.2.4
+riskRegression:
+- 2025.09.17
+ritis:
+- 1.0.0
+rjson:
+- 0.2.23
+rlang:
+- 1.1.6
+rle:
+- 0.10.0
+rlecuyer:
+- 0.3-8
+rlemon:
+- 0.2.1
+rlist:
+- 0.4.6.2
+rmarkdown:
+- '2.30'
+rmeta:
+- '3.0'
+rms:
+- 8.1-0
+rmutil:
+- 1.1.10
+rncl:
+- 0.8.7
+rnetcarto:
+- 0.2.6
+rngWELL:
+- 0.10-10
+rngtools:
+- 1.5.2
+robustbase:
+- 0.99-6
+roman-numerals:
+- 4.1.0
+roman-numerals-py:
+- 3.1.0
+rootSolve:
+- 1.8.2.4
+ropls:
+- 1.42.0
+roptim:
+- 0.1.7
+rotl:
+- 3.1.0
+roxygen2:
+- 7.3.3
+rpact:
+- 4.2.1
+rpart:
+- 4.1.24
+rpds-py:
+- 0.18.1
+- 0.24.0
+- 0.26.0
+- 0.30.0-GCCcore-15.2.0
+rpds_py:
+- 0.27.1
+rpf:
+- 1.0.15
+rprojroot:
+- 2.1.1
+rrcov:
+- 1.7-7
+rredlist:
+- 1.1.1
+rsample:
+- 1.3.1
+rsconnect:
+- 1.6.1
+rstan:
+- 2.32.7
+rstantools:
+- 2.5.0
+rstatix:
+- 0.7.3
+rstudioapi:
+- 0.17.1
+rsvd:
+- 1.0.5
+rtdists:
+- 0.11-5
+rtracklayer:
+- 1.70.0
+ruv:
+- 0.9.7.1
+rversions:
+- 3.0.0
+rvertnet:
+- 0.8.4
+rvest:
+- 1.0.5
+rvinecopulib:
+- 0.7.3.1.0
+s2:
+- 1.1.9
+sampling:
+- '2.11'
+samr:
+- '3.0'
+sandwich:
+- 3.1-1
+sass:
+- 0.4.10
+scDblFinder:
+- 1.24.0
+scales:
+- 1.4.0
+scam:
+- 1.2-20
+scandir:
+- 1.10.0
+scater:
+- 1.38.0
+scattermore:
+- '1.2'
+scatterpie:
+- 0.2.6
+scatterplot3d:
+- 0.3-44
+scikit-build:
+- 0.17.6
+- 0.18.1
+- 0.17.6-GCCcore-12.3.0
+- 0.17.6-GCCcore-13.3.0
+- 0.18.1-GCCcore-14.2.0
+- 0.18.1-GCCcore-14.3.0
+scikit-build-core:
+- 0.12.2
+- 0.11.1-GCCcore-14.2.0
+- 0.11.5-GCCcore-14.3.0
+- 0.12.2-GCCcore-15.2.0
+scikit-learn:
+- 1.5.2-gfbf-2024a
+- 1.5.2
+scikit_build:
+- 0.17.6
+scikit_build_core:
+- 0.11.1
+- 0.11.5
+scipy:
+- 1.11.1
+- 1.13.1
+- 1.16.0
+- 1.16.1
+- 1.17.1
+scistreer:
+- 1.2.0
+scran:
+- 1.38.0
+scrime:
+- 1.3.5
+scs:
+- 3.2.7
+sctransform:
+- 0.4.2
+scuttle:
+- 1.20.0
+secretstorage:
+- 3.5.0
+seewave:
+- 2.2.4
+segmented:
+- 2.1-4
+selectr:
+- 0.4-2
+sem:
+- 3.1-16
+semPLS:
+- 1.0-10
+semTools:
+- 0.5-7
+semantic-version:
+- 2.10.0
+semantic_version:
+- 2.10.0
+sendmailR:
+- 1.4-0
+sensemakr:
+- 0.1.6
+sentometrics:
+- 1.0.1
+seqLogo:
+- 1.76.0
+seqPattern:
+- 1.42.0
+seqinr:
+- 4.2-36
+seriation:
+- 1.5.8
+servr:
+- '0.32'
+sessioninfo:
+- 1.2.3
+setRNG:
+- 2024.2-1
+setuptools:
+- 80.9.0-GCCcore-13.3.0
+- 67.7.2
+- 70.0.0
+- 75.6.0
+- 80.9.0
+setuptools-rust:
+- 1.6.0-GCCcore-12.3.0
+- 1.9.0-GCCcore-13.3.0
+- 1.11.0-GCCcore-14.2.0
+- 1.11.0-GCCcore-14.3.0
+- 1.12.1-GCCcore-15.2.0
+- 1.11.0
+- 1.12.1
+- 1.6.0
+- 1.9.0
+setuptools-scm:
+- 8.1.0
+- 9.2.2
+setuptools_scm:
+- 7.1.0
+- 8.1.0
+- 8.3.1
+sf:
+- 1.0-21
+sfheaders:
+- 0.4.4
+sfsmisc:
+- 1.1-22
+sftime:
+- 0.3.1
+sgdGMF:
+- 1.0.1
+shadowtext:
+- 0.1.6
+shape:
+- 1.4.6.1
+shapefiles:
+- 0.7.2
+shellingham:
+- 1.5.0
+- 1.5.0.post1
+- 1.5.4
+shiny:
+- 1.11.1
+shinyBS:
+- 0.61.1
+shinyFiles:
+- 0.9.3
+shinyWidgets:
+- 0.9.0
+shinycssloaders:
+- 1.1.0
+shinydashboard:
+- 0.7.3
+shinydashboardPlus:
+- 2.0.6
+shinyhelper:
+- 0.3.2
+shinyjs:
+- 2.1.0
+shinypanel:
+- 0.1.5
+shinystan:
+- 2.6.0
+shinythemes:
+- 1.2.0
+siggenes:
+- 1.84.0
+signal:
+- 1.8-1
+simex:
+- '1.8'
+simona:
+- 1.8.0
+simplegeneric:
+- 0.8.1
+simplejson:
+- 3.19.1
+- 3.19.2
+- 3.20.1
+- 4.1.1
+simplifyEnrichment:
+- 2.4.0
+singularity:
+- 4.3.1
+sitmo:
+- 2.0.2
+six:
+- 1.16.0
+- 1.17.0
+sklearn:
+- '0.0'
+slam:
+- 0.1-55
+slider:
+- 0.3.2
+slingshot:
+- 2.18.0
+slippymath:
+- 0.3.1
+sm:
+- 2.2-6.0
+smoof:
+- 1.6.0.3
+smoother:
+- '1.3'
+smoppix:
+- 1.2.1
+sn:
+- 2.1.1
+sna:
+- '2.8'
+snappy:
+- 1.1.10-GCCcore-12.3.0
+- 1.2.1-GCCcore-13.3.0
+- 1.2.2-GCCcore-14.3.0
+sniffio:
+- 1.3.1
+snow:
+- 0.4-4
+snowballstemmer:
+- 2.2.0
+- 3.0.1
+snowfall:
+- 1.84-6.3
+snowflakeauth:
+- 0.2.0
+snpStats:
+- 1.60.0
+solrium:
+- 1.2.0
+som:
+- 0.3-5.2
+sortedcontainers:
+- 2.4.0
+soundecology:
+- 1.3.3
+soupsieve:
+- '2.8'
+- 2.8.3
+sourcetools:
+- 0.1.7-1
+sp:
+- 2.2-0
+spData:
+- 2.3.4
+spThin:
+- 0.2.0
+spaMM:
+- 4.6.1
+spaa:
+- 0.2.5
+spacefillr:
+- 0.4.0
+spacesXYZ:
+- 1.6-0
+spacetime:
+- 1.3-3
+spam:
+- 2.11-1
+sparseMatrixStats:
+- 1.22.0
+sparsesvd:
+- 0.2-3
+sparsevctrs:
+- 0.3.4
+spatial:
+- 7.3-18
+spatialreg:
+- 1.4-2
+spatstat:
+- 3.4-1
+spatstat.data:
+- 3.1-9
+spatstat.explore:
+- 3.5-3
+spatstat.geom:
+- 3.6-0
+spatstat.linnet:
+- 3.3-2
+spatstat.model:
+- 3.4-2
+spatstat.random:
+- 3.4-2
+spatstat.sparse:
+- 3.1-0
+spatstat.univar:
+- 3.1-4
+spatstat.utils:
+- 3.2-0
+spdep:
+- 1.4-1
+sphinx:
+- 9.1.0
+sphinx-autobuild:
+- 2025.8.25
+sphinx-basic-ng:
+- 1.0.0b2
+sphinx-bootstrap-theme:
+- 0.8.1
+sphinx-codeautolink:
+- 0.18.0
+sphinx-copybutton:
+- 0.5.2
+sphinxcontrib-applehelp:
+- 1.0.4
+- 1.0.8
+- 2.0.0
+sphinxcontrib-bibtex:
+- 2.6.5
+sphinxcontrib-devhelp:
+- 1.0.2
+- 1.0.6
+- 2.0.0
+sphinxcontrib-htmlhelp:
+- 2.0.1
+- 2.0.5
+- 2.1.0
+sphinxcontrib-jsmath:
+- 1.0.1
+sphinxcontrib-qthelp:
+- 1.0.3
+- 1.0.7
+- 2.0.0
+sphinxcontrib-serializinghtml:
+- 1.1.10
+- 1.1.5
+- 2.0.0
+sphinxcontrib-websupport:
+- 1.2.4
+- 1.2.7
+- 2.0.0
+spin:
+- 0.14-GCCcore-14.2.0
+- 0.14-GCCcore-14.3.0
+- 0.18-GCCcore-15.2.0
+splancs:
+- 2.01-45
+splitstackshape:
+- 1.4.8
+spls:
+- 2.3-2
+spocc:
+- 1.2.3
+stable:
+- 1.1.6
+stabledist:
+- 0.7-2
+stabs:
+- 0.6-4
+stack_data:
+- 0.6.3
+stageR:
+- 1.32.0
+stargazer:
+- 5.2.3
+starlette:
+- 1.0.0
+stars:
+- 0.6-8
+startupmsg:
+- 1.0.0
+statip:
+- 0.2.3
+statmod:
+- 1.5.1
+statnet:
+- '2019.6'
+statnet.common:
+- 4.12.0
+stdReg:
+- 3.4.2
+stopwords:
+- '2.3'
+strictures:
+- '2.000006'
+stringdist:
+- 0.9.15
+stringi:
+- 1.8.7
+stringmagic:
+- 1.2.0
+stringr:
+- 1.6.0
+strucchange:
+- 1.5-4
+styler:
+- 1.11.0
+subplex:
+- '1.9'
+survey:
+- 4.4-8
+survival:
+- 3.8-3
+survivalROC:
+- 1.0.3.1
+susieR:
+- 0.14.2
+svMisc:
+- 1.4.3
+svUnit:
+- 1.0.8
+sva:
+- 3.58.0
+svd:
+- 0.5.8
+svglite:
+- 2.2.2
+swagger:
+- 5.17.14.1
+symmoments:
+- 1.2.1
+sympy:
+- 1.13.3-gfbf-2024a
+sys:
+- 3.4.3
+systemfonts:
+- 1.3.1
+tableone:
+- 0.13.2
+tabletools:
+- 0.1.0
+tabulate:
+- 0.10.0
+- 0.9.0
+tau:
+- 0.0-26
+taxize:
+- 0.10.0
+tbb:
+- 2021.13.0-GCCcore-13.3.0
+tcltk2:
+- 1.6.1
+tclust:
+- 2.1-2
+tensor:
+- 1.5.1
+tensorA:
+- 0.36.2.1
+tergm:
+- 4.2.2
+terminado:
+- 0.18.1
+terra:
+- 1.8-80
+testit:
+- '0.13'
+testthat:
+- 3.2.3
+texlive:
+- 20250308-GCC-14.3.0
+texreg:
+- 1.39.4
+text-unidecode:
+- '1.3'
+textcat:
+- 1.0-9
+textplot:
+- 0.2.2
+textshaping:
+- 1.0.4
+threadpoolctl:
+- 3.1.0
+- 3.5.0
+- 3.6.0
+threads:
+- '2.21'
+threejs:
+- 0.3.4
+tibble:
+- 3.3.0
+tibs:
+- 0.5.7-GCCcore-15.2.0
+tictoc:
+- 1.2.1
+tidybayes:
+- 3.0.7
+tidygraph:
+- 1.3.1
+tidyr:
+- 1.3.1
+tidyselect:
+- 1.2.1
+tidytext:
+- 0.4.3
+tidytree:
+- 0.4.6
+tidyverse:
+- 2.0.0
+tiff:
+- 0.1-12
+timeDate:
+- '4051.111'
+timeSeries:
+- '4041.111'
+timechange:
+- 0.3.0
+timereg:
+- 2.0.7
+tinycss2:
+- 1.4.0
+tinytex:
+- '0.57'
+tkWidgets:
+- 1.88.0
+tkrplot:
+- 0.0-30
+tlparse:
+- 0.4.0-GCCcore-13.3.0
+tm:
+- 0.7-16
+tmap:
+- '4.2'
+tmaptools:
+- '3.3'
+tmle:
+- 2.1.1
+tmvnsim:
+- 1.0-2
+tmvtnorm:
+- '1.7'
+tokenizers:
+- 0.3.0
+toml:
+- 0.10.2
+tomli:
+- 2.0.1
+- 2.2.1
+- 2.3.0
+tomli-w:
+- 1.0.0
+- 1.2.0
+tomli_w:
+- 1.0.0
+tomlkit:
+- 0.11.8
+- 0.12.5
+- 0.13.2
+- 0.13.3
+- 0.14.0
+topicmodels:
+- 0.2-17
+tornado:
+- 6.5.1-GCCcore-14.3.0
+traitlets:
+- 5.14.3
+tree:
+- 1.0-45
+treeio:
+- 1.34.0
+triebeard:
+- 0.4.1
+trimcluster:
+- 0.2-0
+tripack:
+- 1.3-9.3
+trove-classifiers:
+- 2024.5.22
+- 2025.2.18.16
+- 2025.5.9.12
+- 2026.1.14.14
+trove_classifiers:
+- 2023.5.24
+truncnorm:
+- 1.0-9
+trust:
+- 0.1-8
+tseries:
+- 0.10-58
+tseriesChaos:
+- 0.1-13.1
+tsna:
+- 0.3.6
+tsne:
+- 0.1-3.1
+tuneR:
+- 1.4.7
+twang:
+- 2.6.1
+tweedie:
+- 2.3.5
+tweenr:
+- 2.0.3
+txdbmaker:
+- 1.6.0
+tximport:
+- 1.38.0
+typing-extensions:
+- 4.12.2
+- 4.14.1
+- 4.15.0
+typing_extensions:
+- 4.11.0
+- 4.12.2
+- 4.14.0
+- 4.6.3
+tzdata:
+- '2023.3'
+- '2024.1'
+- '2025.2'
+- '2026.2'
+tzdb:
+- 0.5.0
+ucminf:
+- 1.2.2
+udpipe:
+- 0.8.12
+ujson:
+- 5.10.0
+- 5.12.0
+- 5.8.0
+umap:
+- 0.2.10.0
+unbalanced:
+- '2.0'
+unikn:
+- 1.0.0
+uniqueAtomMat:
+- 0.1-3-2
+units:
+- 1.0-0
+unittest-xml-reporting:
+- 3.1.0-GCCcore-13.3.0
+universalmotif:
+- 1.28.0
+unmarked:
+- 1.5.1
+urca:
+- 1.3-4
+urlchecker:
+- 1.0.1
+urllib3:
+- 1.26.16
+- 2.2.1
+- 2.4.0
+- 2.5.0
+- 2.6.3
+urltools:
+- 1.7.3.1
+uroot:
+- 2.1-3
+usethis:
+- 3.2.1
+utf8:
+- 1.2.6
+utf8proc:
+- 2.9.0-GCCcore-13.3.0
+- 2.10.0-GCCcore-14.3.0
+util-linux:
+- 2.39-GCCcore-12.3.0
+- 2.40-GCCcore-13.3.0
+- 2.41-GCCcore-14.2.0
+- 2.41-GCCcore-14.3.0
+- 2.42-GCCcore-15.2.0
+uuid:
+- 1.2-1
+uvicorn:
+- 0.46.0
+uwot:
+- 0.2.3
+varhandle:
+- 2.0.6
+variancePartition:
+- 1.40.0
+vcd:
+- 1.4-13
+vcfR:
+- 1.15.0
+vctrs:
+- 0.6.5
+vegan:
+- 2.7-2
+venn:
+- '1.12'
+version:
+- '0.9929'
+- '0.9932'
+- '0.9933'
+- '0.9934'
+versioneer:
+- '0.29'
+vioplot:
+- 0.5.1
+vipor:
+- 0.4.7
+viridis:
+- 0.6.5
+viridisLite:
+- 0.4.2
+virtualenv:
+- 20.23.1-GCCcore-12.3.0
+- 20.26.2-GCCcore-13.3.0
+- 20.29.2-GCCcore-14.2.0
+- 20.32.0-GCCcore-14.3.0
+- 21.3.0-GCCcore-15.2.0
+- 20.23.1
+- 20.26.2
+- 20.29.2
+- 20.32.0
+- 21.3.0
+visNetwork:
+- 2.1.4
+visdat:
+- 0.6.0
+vroom:
+- 1.6.6
+vsn:
+- 3.78.0
+waiter:
+- 0.2.5.1
+waldo:
+- 0.6.2
+warp:
+- 0.2.1
+watchfiles:
+- 1.1.1-GCCcore-15.2.0
+- 1.1.1
+wateRmelon:
+- 2.16.0
+waveslim:
+- 1.8.5
+wcwidth:
+- 0.2.13
+- 0.2.6
+- 0.6.0
+wdm:
+- 0.2.6
+webencodings:
+- 0.5.1
+webshot:
+- 0.5.5
+websocket_client:
+- 1.8.0
+websockets:
+- '16.0'
+webutils:
+- 1.2.2
+weights:
+- 1.1.2
+wellknown:
+- 0.7.4
+wheel:
+- 0.40.0
+- 0.43.0
+- 0.45.1
+whisker:
+- 0.4.1
+widgetTools:
+- 1.88.0
+widgetframe:
+- 0.3.1
+widgetsnbextension:
+- 4.0.14
+wikitaxa:
+- 0.4.0
+withr:
+- 3.0.2
+wk:
+- 0.9.4
+word2vec:
+- 0.4.0
+wordcloud:
+- '2.6'
+worrms:
+- 0.4.3
+writexl:
+- 1.5.4
+x264:
+- 20230226-GCCcore-12.3.0
+- 20240513-GCCcore-13.3.0
+- 20250831-GCCcore-14.3.0
+x265:
+- 3.5-GCCcore-12.3.0
+- 3.6-GCCcore-13.3.0
+- 4.1-GCCcore-14.3.0
+xcms:
+- 4.8.0
+xfun:
+- '0.54'
+xgboost:
+- 1.7.11.1
+xlrd:
+- 2.0.1
+- 2.0.2
+xlsx:
+- 0.6.5
+xlsxjars:
+- 0.9.0
+xml2:
+- 1.4.1
+xopen:
+- 1.0.1
+xorg-macros:
+- 1.20.0-GCCcore-12.3.0
+- 1.20.1-GCCcore-13.3.0
+- 1.20.2-GCCcore-14.2.0
+- 1.20.2-GCCcore-14.3.0
+- 1.20.2-GCCcore-15.2.0
+xtable:
+- 1.8-4
+xts:
+- 0.14.1
+xxd:
+- 9.1.1275-GCCcore-13.3.0
+- 9.1.1775-GCCcore-14.3.0
+yaImpute:
+- 1.0-34.1
+yaml:
+- 2.3.10
+yaml-cpp:
+- 0.8.0-GCCcore-14.3.0
+yulab.utils:
+- 0.2.1
+z3-solver:
+- 4.13.0.0
+z3_solver:
+- 4.15.1.0
+zCompositions:
+- 1.5.0-5
+zeallot:
+- 0.2.0
+zellkonverter:
+- 1.20.0
+zigg:
+- 0.0.2
+zip:
+- 2.3.3
+zipfile36:
+- 0.1.3
+zipp:
+- 3.15.0
+- 3.19.2
+- 3.21.0
+- 3.23.0
+- 3.23.1
+zlib:
+- 1.2.13-GCCcore-12.3.0
+- 1.2.13
+- 1.3.1-GCCcore-13.3.0
+- 1.3.1-GCCcore-14.2.0
+- 1.3.1-GCCcore-14.3.0
+- 1.3.1
+- 2.3.2-GCCcore-15.2.0
+zoo:
+- 1.8-14
+zstd:
+- 1.5.5-GCCcore-12.3.0
+- 1.5.6-GCCcore-13.3.0
+- 1.5.6-GCCcore-14.2.0
+- 1.5.7-GCCcore-14.3.0
+- 1.5.7-GCCcore-15.2.0

@@ -1,0 +1,7 @@
+---
+name: "mxa1026 rstudio_4 [2026.01.2] [2026]"
+category: Interactive Apps
+subcategory: Servers
+role: batch_connect
+description: |
+ Start RStudio Server 4.0.2 on the Markov3 cluster

@@ -1,0 +1,144 @@
+#!/usr/bin/env bash
+
+# --- VSCodium serve-web + local Ollama (all inside rhel9-ollama.sif) ---
+# /usr/local is NOT bound here, so the image's ollama + llama-server and
+# webui-venv python are visible directly.
+export PATH="/usr/local/bin:/opt/webui-venv/bin:$PATH"
+
+# The serve-web server comes from the vscodium-reh-web asset (the reh-web
+# build ships the browser workbench; plain vscodium-reh does NOT, and the
+# desktop tarball has no server at all).
+CODIUM_HOME="/scratch/markov3/users/vscodium-runtime/vscodium-web"
+CODIUM_EXT="/scratch/markov3/users/vscodium-web-ext"
+VSC_DATA="$HOME/.local/share/ondemand/vscodium-web"
+
+# Self-heal: fetch the reh-web tarball if the shared scratch copy is missing.
+if [ ! -x "$CODIUM_HOME/bin/codium-server" ]; then
+    mkdir -p "$CODIUM_HOME"
+    curl -fsSL \
+        "https://github.com/VSCodium/vscodium/releases/download/1.135.06055/vscodium-reh-web-linux-x64-1.135.06055.tar.gz" \
+        | tar xz -C "$CODIUM_HOME"
+fi
+
+# --- Ollama backend (models on scratch, dynamic port) ---
+export OLLAMA_MODELS="/scratch/markov3/users/${USER}/ollama/models"
+mkdir -p "$OLLAMA_MODELS"
+
+# Seed image-baked models once via symlinks (instant; pulls still work).
+if [ ! -f "$OLLAMA_MODELS/.preseeded" ] && [ -d /opt/ollama/models ]; then
+    cp -asn /opt/ollama/models/. "$OLLAMA_MODELS/" 2>/dev/null
+    touch "$OLLAMA_MODELS/.preseeded"
+fi
+
+export OLLAMA_HOST="127.0.0.1:${OLLAMA_LOCAL_PORT:-11434}"
+ollama serve &
+
+# Wait for Ollama, then guarantee a small chat model exists.
+(
+    for i in $(seq 1 60); do
+        curl -sf "http://${OLLAMA_HOST}/api/version" >/dev/null 2>&1 && break
+        sleep 2
+    done
+    if ! ollama list 2>/dev/null | awk 'NR>1 {print $1}' | grep -qx "llama3.2:1b"; then
+        echo "$(date): pulling small model llama3.2:1b ..."
+        ollama pull llama3.2:1b
+    fi
+) &
+
+# --- Continue extension: pre-staged VSIX on scratch -> user's ext dir ---
+EXT_DIR="$HOME/.vscode-oss/extensions"
+mkdir -p "$EXT_DIR"
+if [ ! -e "$EXT_DIR/continue.continue-2.1.0" ] && [ -d "$CODIUM_EXT/Continue.continue-2.1.0/extension" ]; then
+    ln -sfn "$CODIUM_EXT/Continue.continue-2.1.0/extension" \
+        "$EXT_DIR/continue.continue-2.1.0"
+fi
+
+# --- Continue provider config: point at THIS session's Ollama port ---
+mkdir -p "$HOME/.continue"
+cat > "$HOME/.continue/config.yaml" <<CONFEOF
+name: Markov3 Assistant
+version: 1.0.0
+schema: v1
+models:
+  - name: llama3.2:1b
+    provider: ollama
+    model: llama3.2:1b
+    apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
+    roles: [chat, edit, apply]
+  - name: llama3.1:8b
+    provider: ollama
+    model: llama3.1:8b
+    apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
+    roles: [chat]
+  - name: mistral:7b
+    provider: ollama
+    model: mistral:7b
+    apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
+    roles: [chat]
+  - name: qwen2.5:14b
+    provider: ollama
+    model: qwen2.5:14b
+    apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
+    roles: [chat]
+  - name: phi4:14b
+    provider: ollama
+    model: phi4:14b
+    apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
+    roles: [chat]
+  - name: nomic-embed-text
+    provider: ollama
+    model: nomic-embed-text
+    apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
+    roles: [embed]
+  - name: autocomplete
+    provider: ollama
+    model: llama3.2:1b
+    apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
+    roles: [autocomplete]
+context:
+  - provider: code
+  - provider: docs
+  - provider: terminal
+  - provider: file
+  - provider: folder
+CONFEOF
+
+# --- User settings: telemetry off, no welcome tab, quiet startup ---
+mkdir -p "$VSC_DATA/user-data/User"
+cat > "$VSC_DATA/user-data/User/settings.json" <<SETEOF
+{
+    "workbench.startupEditor": "none",
+    "telemetry.telemetryLevel": "off",
+    "continue.telemetryEnabled": false,
+    "update.mode": "none",
+    "extensions.autoUpdate": false
+}
+SETEOF
+
+echo "$(date): Compute node $(hostname)"
+echo "$(date): Ollama backend: http://${OLLAMA_HOST}"
+echo "$(date): codium-server on 127.0.0.1:${UPSTREAM_PORT} (base ${BASE_PATH}/)"
+echo "$(date): prefix proxy on 0.0.0.0:${PORT}"
+
+set -x
+
+# codium-server mounts under the /rnode base path so every absolute URL it
+# emits already carries the proxy prefix. It only listens on localhost;
+# proxy.py is the public endpoint OOD forwards to, and it re-adds the
+# prefix that /rnode/ strips (this portal has no /node/ handler).
+"$CODIUM_HOME/bin/codium-server" \
+    --host 127.0.0.1 \
+    --port "$UPSTREAM_PORT" \
+    --server-base-path "${BASE_PATH}/" \
+    --connection-token "$token" \
+    --accept-server-license-terms \
+    --telemetry-level off \
+    --server-data-dir "$VSC_DATA/server" \
+    --user-data-dir "$VSC_DATA/user-data" &
+
+for i in $(seq 1 60); do
+    curl -sf "http://127.0.0.1:${UPSTREAM_PORT}${BASE_PATH}/version" >/dev/null 2>&1 && break
+    sleep 2
+done
+
+exec python3 "$PWD/proxy.py"

@@ -1,0 +1,7 @@
+---
+name: "mxa1026 Example Shiny [4.5.2] [2026]"
+category: Interactive Apps
+subcategory: Servers
+role: batch_connect
+description: |
+ Start Example Shiny on the Markov3 cluster.

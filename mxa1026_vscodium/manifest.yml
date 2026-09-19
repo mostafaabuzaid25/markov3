@@ -1,0 +1,9 @@
+---
+name: VSCodium Web IDE + Ollama [1.135.06055] [2026]
+category: Interactive Apps
+subcategory: Servers
+role: batch_connect
+description: |
+  Browser-based VSCodium IDE (serve-web) with a local Ollama backend and
+  the Continue AI extension preinstalled.
+icon: fas://code

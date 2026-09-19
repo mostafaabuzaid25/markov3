@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+
+# Set the Markov module path
+export MODULEPATH=/usr/local/easybuild_5_2080all/2026_2/modules/all
+
+# Load R and the CRAN bundle with shiny
+module load R/4.5.2-gfbf-2025b
+module load R-bundle-CRAN/2025.11-foss-2025b
+
+module list
+
+# Launch the Shiny example app
+set -x
+Rscript "$PWD/launcher.R"

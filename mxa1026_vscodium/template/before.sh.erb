@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+
+# Export the module function if it exists
+[[ $(type -t module) == "function" ]] && export -f module
+
+# Prefer the node's first non-loopback IP for the /node/ URL (short
+# hostnames and FQDNs have been unreliable on this cluster).
+host_ip=$(hostname -I 2>/dev/null | awk '{print $1}')
+host_fqdn=$(hostname -f 2>/dev/null)
+if [[ -n "$host_fqdn" && "$host_fqdn" != *.* ]]; then
+    domain=$(dnsdomainname 2>/dev/null || hostname -d 2>/dev/null)
+    [ -n "$domain" ] && host_fqdn="${host_fqdn}.${domain}"
+fi
+[[ -n "$host_fqdn" && "$host_fqdn" == *.* ]] || host_fqdn=""
+host_short=$(hostname)
+export host="${host_ip:-${host_fqdn:-$host_short}}"
+
+# Ports: public proxy port (in connection.yml), internal codium-server
+# port, and local Ollama backend.
+export port=$(find_port "${host}")
+export PORT="${port}"
+export UPSTREAM_PORT=$(find_port "${host}")
+while [ "$UPSTREAM_PORT" = "$PORT" ]; do
+    export UPSTREAM_PORT=$(find_port "${host}")
+done
+export OLLAMA_LOCAL_PORT=$(find_port "${host}")
+while [ "$OLLAMA_LOCAL_PORT" = "$PORT" ] || [ "$OLLAMA_LOCAL_PORT" = "$UPSTREAM_PORT" ]; do
+    export OLLAMA_LOCAL_PORT=$(find_port "${host}")
+done
+
+# This OOD portal only has /rnode/ enabled (/node/ 404s). codium-server
+# is mounted at this base path and proxy.py re-adds the prefix that
+# /rnode/ strips before forwarding.
+export BASE_PATH="/rnode/${host}/${port}"
+
+# Connection token required by codium-server (passed as ?tkn= in the URL).
+export token="$(create_passwd 32 2>/dev/null || openssl rand -hex 16)"
+
+# Make sure the generated app script is executable for the wrapper.
+chmod +x "${PWD}/script.sh" 2>/dev/null || true

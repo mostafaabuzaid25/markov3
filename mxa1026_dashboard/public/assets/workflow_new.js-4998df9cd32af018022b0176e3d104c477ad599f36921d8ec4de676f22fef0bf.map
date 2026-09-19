@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../../javascript/workflow_new.js"],
+  "sourcesContent": ["document.addEventListener(\"DOMContentLoaded\", function() {\n  const selectAll = document.getElementById(\"select_all_launchers\");\n  const checkboxes = document.querySelectorAll(\".launcher-checkbox\");\n\n  selectAll.addEventListener(\"change\", function() {\n    checkboxes.forEach(cb => cb.checked = selectAll.checked);\n  });\n\n  checkboxes.forEach(cb => {\n    cb.addEventListener(\"change\", function() {\n      const allChecked = Array.from(checkboxes).every(x => x.checked);\n      selectAll.checked = allChecked;\n    });\n  });\n});"],
+  "mappings": "AAAA,SAAS,iBAAiB,mBAAoB,UAAW,CACvD,IAAMA,EAAY,SAAS,eAAe,sBAAsB,EAC1DC,EAAa,SAAS,iBAAiB,oBAAoB,EAEjED,EAAU,iBAAiB,SAAU,UAAW,CAC9CC,EAAW,QAAQC,GAAMA,EAAG,QAAUF,EAAU,OAAO,CACzD,CAAC,EAEDC,EAAW,QAAQC,GAAM,CACvBA,EAAG,iBAAiB,SAAU,UAAW,CACvC,IAAMC,EAAa,MAAM,KAAKF,CAAU,EAAE,MAAMG,GAAKA,EAAE,OAAO,EAC9DJ,EAAU,QAAUG,CACtB,CAAC,CACH,CAAC,CACH,CAAC",
+  "names": ["selectAll", "checkboxes", "cb", "allChecked", "x"]
+}

@@ -1,0 +1,40 @@
+<%
+  image = "/usr/local/ha/containers/rhel9-xfce.sif"
+%>
+---
+script:
+  queue_name: markov_cpu
+  job_environment:
+    SBATCH_EXPORT: "ALL"
+  native:
+    - "-c"
+    - "7"
+    - "--mem"
+    - "8gb"
+    - "--time=0-10"
+
+batch_connect:
+  template: "basic"
+  script_wrapper: |
+    cat << "CTRSCRIPT" > container.sh
+    # # # # # # # # # # # # #
+    #
+    # START: RUNS IN CONTAINER
+    #
+    cd "$PWD"
+    export PORT="${PORT}"
+    export REMOTE_HOST="${REMOTE_HOST}"
+    export REMOTE_PORT="${REMOTE_PORT}"
+
+    %s
+    #
+    # END: RUNS IN CONTAINER
+    #
+    # # # # # # # # # # # # #
+    CTRSCRIPT
+
+    # Bind the staged app directory so proxy.py and container.sh are available
+    SINGULARITY_BIND="$PWD"
+    export SINGULARITY_BIND
+
+    /usr/local/software/singularity/4.3.1/bin/singularity run <%= image %> /bin/bash container.sh

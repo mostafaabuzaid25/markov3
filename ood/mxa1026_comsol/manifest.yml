@@ -1,0 +1,7 @@
+---
+name: "mxa1026 Comsol [6.2] [2026]"
+category: Interactive Apps
+subcategory: GUIs
+role: batch_connect
+description: |
+ Start Comsol on a Markov3 VNC desktop.
