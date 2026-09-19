@@ -25,9 +25,10 @@ attributes:
   num_mem:
     label: "Memory (GB)"
     widget: "number_field"
-    value: 4
+    value: 16
     min: 4
     max: 256
+    help: "code-server + extension host + Ollama need ~4GB idle; raise when loading models on CPU or multiple GPUs."
   num_gpu:
     label: "Number of GPU Devices"
     widget: "number_field"
