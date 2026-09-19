@@ -6,7 +6,7 @@
 # too, reverse-proxying the codium-server on 127.0.0.1 (shared netns).
 export PATH="/usr/local/bin:/opt/webui-venv/bin:$PATH"
 
-# Session dir holds proxy.py — capture it BEFORE cd'ing to working_dir.
+# Session dir holds proxy.py -- capture it BEFORE cd'ing to working_dir.
 SESSION_DIR="<%= session.staged_root %>"
 
 # Working directory was already resolved in before.sh (also in
@@ -25,7 +25,7 @@ mkdir -p "$OLLAMA_MODELS"
 
 # Seed the user's model store from an image-baked or shared store.
 # cp -as creates real dirs + symlinked blobs: instant, and new pulls
-# still work (new files land in the real dirs). Runs every launch —
+# still work (new files land in the real dirs). Runs every launch --
 # it is idempotent (-n) and self-heals stores whose symlinks point at
 # a seed path that no longer exists.
 find "$OLLAMA_MODELS" -type l ! -exec test -e {} \; -delete 2>/dev/null
@@ -73,7 +73,7 @@ fi
 # renders blank forever. The workbench prefers options.webviewEndpoint
 # (from the page's vscode-workbench-web-configuration JSON) over the
 # product.json template, so inject a tiny script into workbench.html that
-# sets webviewEndpoint to our OWN static route — resolved from the page's
+# sets webviewEndpoint to our OWN static route -- resolved from the page's
 # WORKBENCH_WEB_BASE_URL so scheme/host/port/commit are always correct.
 # Webview *content* is then delivered via postMessage through the service
 # worker shim, so no external network is involved at all.
@@ -130,21 +130,29 @@ models:
     model: llama3.1:8b
     apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
     roles: [chat]
+    defaultCompletionOptions:
+      contextLength: 16384
   - name: mistral:7b
     provider: ollama
     model: mistral:7b
     apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
     roles: [chat]
+    defaultCompletionOptions:
+      contextLength: 16384
   - name: qwen2.5:14b
     provider: ollama
     model: qwen2.5:14b
     apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
     roles: [chat]
+    defaultCompletionOptions:
+      contextLength: 16384
   - name: phi4:14b
     provider: ollama
     model: phi4:14b
     apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
     roles: [chat]
+    defaultCompletionOptions:
+      contextLength: 16384
   - name: nomic-embed-text
     provider: ollama
     model: nomic-embed-text
@@ -155,19 +163,26 @@ models:
     model: deepseek-r1:8b
     apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
     roles: [chat]
+    defaultCompletionOptions:
+      contextLength: 32768
   - name: qwen2.5-coder:32b
     provider: ollama
     model: qwen2.5-coder:32b
     apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
     roles: [chat]
-  # AUTODETECT lists every model the session's Ollama serves — anything
-  # the user pulls mid-session appears in the picker automatically.
+    defaultCompletionOptions:
+      contextLength: 32768
+  # AUTODETECT lists every model the session's Ollama serves; anything
+  # pulled mid-session appears in the picker automatically.
   # apiBase is required: without it Continue probes the default 11434.
+  # defaultCompletionOptions is inherited by all detected models.
   - name: Autodetect (all local models)
     provider: ollama
     model: AUTODETECT
     apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
     roles: [chat]
+    defaultCompletionOptions:
+      contextLength: 16384
 context:
   - provider: code
   - provider: docs

@@ -64,10 +64,10 @@ batch_connect:
     # Basic paths we need to bind into the container for functionality.
     # Same list as mxa1026_ollama: the /usr/local bind brings the host's
     # /usr/local/software/code-server (and extbin tools) but masks the
-    # image's ollama — script.sh stages ollama from scratch instead.
+    # image's ollama -- script.sh stages ollama from scratch instead.
     SINGULARITY_BIND="$HOME,/run,/usr/local,/scratch,/mnt/vstor,/var/lib/sss/pipes/,/etc/pam.d/system-auth,$TMPDIR,$TMPDIR/log:/var/log"
 
-    # The image has no git — bind the host binary + helpers so Source
+    # The image has no git -- bind the host binary + helpers so Source
     # Control works (libpcre2/libz/libcrypto/ssh/curl all exist inside).
     SINGULARITY_BIND="$SINGULARITY_BIND,/usr/bin/git,/usr/libexec/git-core"
 

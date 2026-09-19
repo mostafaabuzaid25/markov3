@@ -65,12 +65,12 @@ batch_connect:
     # # # # # # # # # # # # # #
     CTRSCRIPT
 
-    # Session dir + HOME + scratch. NOTE: do NOT bind /usr/local — the
+    # Session dir + HOME + scratch. NOTE: do NOT bind /usr/local -- the
     # image's /usr/local/bin/ollama and /usr/local/lib/ollama must stay
     # visible (the desktop apps bind it for Firefox; we don't need it).
     SINGULARITY_BIND="$PWD,$HOME,/scratch,/mnt/vstor,/run"
 
-    # The image has no git — bind the host binary + helpers so Source
+    # The image has no git -- bind the host binary + helpers so Source
     # Control works inside the IDE (libs/ssh/curl exist in the image).
     SINGULARITY_BIND="$SINGULARITY_BIND,/usr/bin/git,/usr/libexec/git-core"
 

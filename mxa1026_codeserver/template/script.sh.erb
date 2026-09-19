@@ -2,7 +2,7 @@
 
 # --- code-server + local Ollama + Continue (inside rhel9-ollama.sif) ---
 # Same environment as mxa1026_ollama: the /usr/local host bind brings the
-# host's tools and /usr/local/software/code-server — but masks the
+# host's tools and /usr/local/software/code-server -- but masks the
 # image's /usr/local/bin/ollama, so the shared scratch runtime is linked
 # into a home bin dir put first on PATH (same trick as mxa1026_ollama).
 export PATH="$HOME/.local/share/ondemand/ollama-webui/bin:/usr/local/software/code-server/bin:/opt/webui-venv/bin:/usr/local/bin:$PATH"
@@ -35,7 +35,7 @@ mkdir -p "$OLLAMA_MODELS"
 
 # Seed the user's model store from an image-baked or shared store.
 # cp -as creates real dirs + symlinked blobs: instant, and new pulls
-# still work (new files land in the real dirs). Runs every launch —
+# still work (new files land in the real dirs). Runs every launch --
 # it is idempotent (-n) and self-heals stores whose symlinks point at
 # a seed path that no longer exists.
 find "$OLLAMA_MODELS" -type l ! -exec test -e {} \; -delete 2>/dev/null
@@ -72,7 +72,7 @@ EXT_DIR="$CODE_SERVER_DATAROOT/extensions"
 mkdir -p "$EXT_DIR"
 
 # Pre-staged Continue VSIX on scratch -> user's code-server ext dir.
-# Only when no real Continue is installed — a gallery install (e.g.
+# Only when no real Continue is installed -- a gallery install (e.g.
 # continue-2.0.0) wins, and our staged symlink is removed so Continue
 # never sees two copies (it reports duplicate rules.md otherwise).
 CODIUM_EXT="/scratch/markov3/users/vscodium-web-ext"
@@ -100,26 +100,36 @@ models:
     model: qwen2.5-coder:32b
     apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
     roles: [chat]
+    defaultCompletionOptions:
+      contextLength: 32768
   - name: llama3.1:8b
     provider: ollama
     model: llama3.1:8b
     apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
     roles: [chat]
+    defaultCompletionOptions:
+      contextLength: 16384
   - name: mistral:7b
     provider: ollama
     model: mistral:7b
     apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
     roles: [chat]
+    defaultCompletionOptions:
+      contextLength: 16384
   - name: qwen2.5:14b
     provider: ollama
     model: qwen2.5:14b
     apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
     roles: [chat]
+    defaultCompletionOptions:
+      contextLength: 16384
   - name: phi4:14b
     provider: ollama
     model: phi4:14b
     apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
     roles: [chat]
+    defaultCompletionOptions:
+      contextLength: 16384
   - name: nomic-embed-text
     provider: ollama
     model: nomic-embed-text
@@ -130,14 +140,19 @@ models:
     model: deepseek-r1:8b
     apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
     roles: [chat]
-  # AUTODETECT lists every model the session's Ollama serves — anything
-  # the user pulls mid-session appears in the picker automatically.
+    defaultCompletionOptions:
+      contextLength: 32768
+  # AUTODETECT lists every model the session's Ollama serves; anything
+  # pulled mid-session appears in the picker automatically.
   # apiBase is required: without it Continue probes the default 11434.
+  # defaultCompletionOptions is inherited by all detected models.
   - name: Autodetect (all local models)
     provider: ollama
     model: AUTODETECT
     apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
     roles: [chat]
+    defaultCompletionOptions:
+      contextLength: 16384
 context:
   - provider: code
   - provider: docs
@@ -170,7 +185,7 @@ echo ""
 set -x
 
 # code-server serves relative URLs so it survives /rnode/ prefix stripping
-# natively — no local proxy needed (unlike codium-server).
+# natively -- no local proxy needed (unlike codium-server).
 exec code-server \
     --auth="password" \
     --bind-addr="0.0.0.0:${port}" \

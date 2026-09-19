@@ -2,7 +2,7 @@
 [[ $(type -t module) == "function" ]] && export -f module
 
 # Compute node the script is running on (short hostname works with this
-# portal's host_regex — same as the code-server app)
+# portal's host_regex -- same as the code-server app)
 export host="${host:-$(hostname)}"
 
 # Ports: the public endpoint written to connection.yml, the internal
