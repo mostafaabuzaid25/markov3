@@ -1,4 +1,4 @@
-# AI OOD Apps on Markov3 — Architecture
+% AI OOD Apps on Markov3 — Architecture
 
 How the AI/LLM interactive apps (`mxa1026_codeserver`, `mxa1026_ollama`,
 `mxa1026_chatoss` WIP) are built: the request path, the session anatomy,
@@ -9,7 +9,7 @@ the Singularity container, always.
 
 ---
 
-## 1. Request path — browser to compute node
+##  Request path — browser to compute node
 
 ```mermaid
 flowchart LR
@@ -44,7 +44,7 @@ flowchart LR
 - Auth: `code-server --auth=password`; `view.html.erb` sets the `key`
   cookie and POSTs the password to `/login`.
 
-## 2. Session lifecycle — what runs where
+##  Session lifecycle — what runs where
 
 ```mermaid
 sequenceDiagram
@@ -70,7 +70,7 @@ sequenceDiagram
 `script_wrapper` — the same shape as `mxa1026_ollama`. The wrapper is
 the only host-side logic besides Slurm submission.
 
-## 3. Inside the container — one session
+##  Inside the container — one session
 
 ```mermaid
 flowchart TB
@@ -107,7 +107,7 @@ Bind rules that matter (learned the hard way):
 - `unset VSCODE_IPC_HOOK_CLI` — a leaked value makes code-server try to
   act as a CLI client to a dead socket and exit.
 
-## 4. Continue ↔ Ollama wiring
+##  Continue ↔ Ollama wiring
 
 ```mermaid
 flowchart LR
@@ -125,10 +125,12 @@ Two settings were non-obvious and are load-bearing:
   `11434` and finds nothing; the session port is dynamic.
 - **`defaultCompletionOptions.contextLength`** — Ollama's model default
   is `num_ctx 8192`; deepseek chats were 400ing on 9k-token prompts.
-  16k on small models, 32k on deepseek-r1/qwen2.5-coder. AUTODETECT
-  entries inherit it.
+  Set to `131072` (128k, each model's architectural max) on every chat
+  model + AUTODETECT. KV cache scales with ctx — a 32B model at 128k
+  wants ~40+GB, so large models spread across GPUs; the GPU-only
+  partition rule makes this safe.
 
-## 5. Choosing the pattern — decision arc
+##  Choosing the pattern — decision arc
 
 ```mermaid
 flowchart TD
@@ -145,7 +147,7 @@ flowchart TD
 resource path made it heavy; code-server's relative URLs avoid the
 whole class of problems. **Deleted**; codeserver is the IDE path.
 
-## 6. Failure map (what broke and why)
+##  Failure map (what broke and why)
 
 | Symptom | Root cause | Fix landed |
 |---|---|---|
@@ -161,7 +163,7 @@ whole class of problems. **Deleted**; codeserver is the IDE path.
 | vscodium webview blank | product.json pointed at stale CDN commit | `webviewEndpoint` patch → own static route |
 | vscodium Continue lagged | webview files via postMessage→EH | `/__wvres` HTTP route in proxy.py (moot now — app deleted) |
 
-## 7. Files that make an app
+##  Files that make an app
 
 ```
 mxa1026_<app>/

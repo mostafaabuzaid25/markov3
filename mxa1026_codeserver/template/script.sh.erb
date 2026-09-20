@@ -104,35 +104,35 @@ models:
     apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
     roles: [chat]
     defaultCompletionOptions:
-      contextLength: 32768
+      contextLength: 131072
   - name: llama3.1:8b
     provider: ollama
     model: llama3.1:8b
     apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
     roles: [chat]
     defaultCompletionOptions:
-      contextLength: 16384
+      contextLength: 131072
   - name: mistral:7b
     provider: ollama
     model: mistral:7b
     apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
     roles: [chat]
     defaultCompletionOptions:
-      contextLength: 16384
+      contextLength: 131072
   - name: qwen2.5:14b
     provider: ollama
     model: qwen2.5:14b
     apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
     roles: [chat]
     defaultCompletionOptions:
-      contextLength: 16384
+      contextLength: 131072
   - name: phi4:14b
     provider: ollama
     model: phi4:14b
     apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
     roles: [chat]
     defaultCompletionOptions:
-      contextLength: 16384
+      contextLength: 131072
   - name: nomic-embed-text
     provider: ollama
     model: nomic-embed-text
@@ -144,7 +144,10 @@ models:
     apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
     roles: [chat]
     defaultCompletionOptions:
-      contextLength: 32768
+      contextLength: 131072
+  # contextLength 131072 = each model's full context window (128k).
+  # KV cache grows with ctx: a 32B model at 131072 needs ~40+GB, so
+  # big models spill across the 4x4090s; small models fit one card.
   # AUTODETECT lists every model the session's Ollama serves; anything
   # pulled mid-session appears in the picker automatically.
   # apiBase is required: without it Continue probes the default 11434.
@@ -155,7 +158,7 @@ models:
     apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
     roles: [chat]
     defaultCompletionOptions:
-      contextLength: 16384
+      contextLength: 131072
 context:
   - provider: code
   - provider: docs
