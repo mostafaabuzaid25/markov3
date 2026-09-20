@@ -1,5 +1,5 @@
 ---
-title: "RStudio [2026.01.2] [2026]"
+title: "RStudio Server (R 4.5.2)"
 cluster: "markov3"
 description: "Start an RStudio server"
 attributes:

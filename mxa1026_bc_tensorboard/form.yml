@@ -1,5 +1,5 @@
 ---
-title: "TensorBoard [1.1] [2026]"
+title: "TensorBoard"
 cluster: "markov3"
 description: "Start TensorBoard"
 attributes:

@@ -1,5 +1,5 @@
 ---
-title: "Ollama Open WebUI (Desktop) [2026]"
+title: "Ollama + Open WebUI"
 cluster: "markov3"
 description: |
   Run Ollama and Open WebUI inside the rhel9-ollama Singularity container on an

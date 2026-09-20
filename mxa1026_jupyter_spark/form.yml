@@ -1,5 +1,5 @@
 ---
-title: "Jupyter with Spark [4.0.1] [2026]"
+title: "Jupyter + Spark 4.0.1"
 cluster: "markov3"
 description: "Start Jupyter with Spark"
 attributes:

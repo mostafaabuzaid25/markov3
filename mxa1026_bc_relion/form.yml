@@ -1,5 +1,5 @@
 ---
-title: "RELION (SJTU) [1.1] [2026]"
+title: "RELION"
 cluster: "markov3"
 description: "Start RELION on a Markov3 VNC desktop"
 attributes:

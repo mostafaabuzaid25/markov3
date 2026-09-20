@@ -1,5 +1,5 @@
 ---
-title: "Code Server + Ollama [4.96.2] [2026]"
+title: "Code Server + Ollama AI"
 cluster: "markov3"
 description: "Start a VS Code: server on the Markov3 cluster"
 attributes:

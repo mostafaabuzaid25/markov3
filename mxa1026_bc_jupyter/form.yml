@@ -1,5 +1,5 @@
 ---
-title: "Jupyter [4.6.3] [2026]"
+title: "Jupyter"
 cluster: "markov3"
 description: "Start a Jupyter server"
 attributes:

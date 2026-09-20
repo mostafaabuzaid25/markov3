@@ -1,5 +1,5 @@
 ---
-title: "Mathematica [15.0.1] [2026]"
+title: "Mathematica 15"
 cluster: "markov3"
 description: "Start Mathematica 15.0.1 on a Markov3 VNC desktop"
 attributes:
