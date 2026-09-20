@@ -1,0 +1,58 @@
+---
+title: "Calculator"
+cluster: "markov3"
+description: "Terminal UI calculator with basic arithmetic operations"
+submit: "submit.yml.erb"
+
+form:
+  - bc_account:
+      label: "Slurm Group (Lab Group)"
+      value: "arc_staff"
+      widget: "hidden_field"
+  - desktop:
+      label: "Desktop Environment"
+      value: "rhel9-xfce"
+      widget: "hidden_field"
+  - type_partition:
+      label: "Partition"
+      widget: "select"
+      value: "markov_gpu"
+      help: "Calculator runs on the GPU partition only."
+      options:
+        - [ "markov_gpu", "markov_gpu" ]
+  - bc_num_hours:
+      label: "Session Duration (hours)"
+      widget: "number_field"
+      value: 2
+      min: 1
+      max: 60
+  - num_cores:
+      label: "Number of CPU Cores"
+      widget: "number_field"
+      value: 7
+      min: 1
+      max: 128
+  - num_mem:
+      label: "Memory (GB)"
+      widget: "number_field"
+      value: 8
+      min: 1
+      max: 256
+  - bc_vnc_idle:
+      label: "VNC Idle Timeout (min)"
+      widget: "number_field"
+      value: 30
+      min: 1
+      max: 480
+  - bc_vnc_resolution:
+      label: "VNC Resolution"
+      widget: "select"
+      value: "1920x1080"
+      options:
+        - [ "1920x1080", "1920x1080" ]
+      help: "VNC display resolution for the calculator UI"
+  - bc_email_on_started:
+      label: "Email on Start"
+      widget: "check_box"
+      value: true
+submit: "submit.yml.erb"
