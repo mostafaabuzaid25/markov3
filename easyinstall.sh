@@ -14,7 +14,37 @@ ALL2080_SCRIPT="/mnt/vstor/admin/EasyBuild/scripts/2080all_2026_2_install.slurm"
 
 LOG_BASE="/mnt/vstor/admin/EasyBuild/logs"
 
-PACKAGE="${1:-}"
+PACKAGE=""
+FORCE=0
+AUTO_YES=0
+
+
+# ============================================================
+# Arguments
+#
+#   -f, --force   install even if the module already exists
+#   -y, --yes     non-interactive: pick the last (newest)
+#                 EasyConfig match automatically
+#   -h, --help    show usage
+# ============================================================
+
+while [[ $# -gt 0 ]]; do
+
+    case "$1" in
+
+        -f|--force) FORCE=1 ;;
+
+        -y|--yes)   AUTO_YES=1 ;;
+
+        -h|--help)  PACKAGE="" ;;
+
+        *)          PACKAGE="$1" ;;
+
+    esac
+
+    shift
+
+done
 
 
 # ============================================================
@@ -24,12 +54,16 @@ PACKAGE="${1:-}"
 if [[ -z "$PACKAGE" ]]; then
 
     echo
-    echo "Usage: $0 <package>"
+    echo "Usage: $0 [-f|--force] [-y|--yes] <package>"
+    echo
+    echo "Options:"
+    echo "  -f, --force   install even if a matching module exists"
+    echo "  -y, --yes     non-interactive, auto-select newest EasyConfig"
     echo
     echo "Examples:"
     echo "  $0 hisat"
     echo "  $0 salmon"
-    echo "  $0 bwa"
+    echo "  $0 -y bwa"
     echo
 
     exit 1
@@ -41,14 +75,90 @@ fi
 # Load EasyBuild
 # ============================================================
 
-module load "$EB_MODULE"
+if ! module load "$EB_MODULE" 2>/dev/null; then
+
+    echo
+    echo "ERROR: could not load module: $EB_MODULE"
+    echo
+    echo "Check: module avail EasyBuild"
+    echo
+
+    exit 1
+
+fi
+
+
+# ============================================================
+# Check whether the package is already installed
+#
+# Runs before any EasyConfig search so a "missing module"
+# request short-circuits when the module is already present.
+# ============================================================
+
+if (( FORCE == 0 )); then
+
+    INSTALLED=$(
+        module spider "$PACKAGE" 2>&1 |
+        grep -oiE "${PACKAGE}/[^[:space:],]+" |
+        sort -u ||
+        true
+    )
+
+
+    if [[ -n "$INSTALLED" ]]; then
+
+        echo
+        echo "============================================================"
+        echo " Module already installed"
+        echo "============================================================"
+        echo
+
+        echo "$INSTALLED" | sed 's/^/  /'
+        echo
+
+        echo "Load with:"
+        echo
+        echo "$INSTALLED" | head -1 | sed 's/^/  module load /'
+        echo
+
+
+        if (( AUTO_YES == 0 )); then
+
+            read -rp "Install another version anyway? [y/N] " ANSWER
+
+            if [[ ! "$ANSWER" =~ ^[Yy] ]]; then
+
+                echo
+                echo "Nothing to do."
+                echo
+
+                exit 0
+
+            fi
+
+        else
+
+            echo "--yes given: continuing to install anyway."
+            echo
+
+        fi
+
+    fi
+
+fi
 
 
 # ============================================================
 # Search available EasyConfigs
+#
+# Pass 1: filename substring search (case-insensitive via
+#         grep -i on the results).
+# Pass 2: full content search (eb -S) as a fallback so that
+#         packages whose EasyConfig filename does not contain
+#         the search string are still found.
 # ============================================================
 
-SEARCH_OUTPUT=$(eb --search-filename="^${PACKAGE}" 2>&1 || true)
+SEARCH_OUTPUT=$(eb --search-filename="${PACKAGE}" 2>&1 || true)
 
 mapfile -t MATCHES < <(
     echo "$SEARCH_OUTPUT" |
@@ -59,8 +169,29 @@ mapfile -t MATCHES < <(
 
 if [[ ${#MATCHES[@]} -eq 0 ]]; then
 
+    echo "No filename match for '$PACKAGE'; searching EasyConfig contents..."
+    echo
+
+    SEARCH_OUTPUT=$(eb -S "${PACKAGE}" 2>&1 || true)
+
+    mapfile -t MATCHES < <(
+        echo "$SEARCH_OUTPUT" |
+        grep -oE '[^[:space:]]+\.eb' |
+        sort -u ||
+        true
+    )
+
+fi
+
+
+if [[ ${#MATCHES[@]} -eq 0 ]]; then
+
     echo
     echo "No EasyConfigs found for: $PACKAGE"
+    echo
+    echo "Try a broader name, or check the full easyconfig index:"
+    echo
+    echo "  eb -S $PACKAGE"
     echo
 
     exit 1
@@ -88,34 +219,48 @@ echo
 
 # ============================================================
 # Select EasyConfig
+#
+# --yes picks the last entry: eb --search output is ordered,
+# so the last match is normally the newest toolchain.
 # ============================================================
 
-while true; do
+if (( AUTO_YES == 1 )); then
 
-    read -rp "Select version [1-${#MATCHES[@]}]: " CHOICE
+    CHOICE=${#MATCHES[@]}
 
-    if [[ "$CHOICE" == "0" ]]; then
+    echo "Auto-selected newest: $(basename "${MATCHES[$((CHOICE - 1))]}")"
+    echo
 
-        echo
-        echo "Cancelled."
-        echo
+else
 
-        exit 0
+    while true; do
 
-    fi
+        read -rp "Select version [1-${#MATCHES[@]}]: " CHOICE
+
+        if [[ "$CHOICE" == "0" ]]; then
+
+            echo
+            echo "Cancelled."
+            echo
+
+            exit 0
+
+        fi
 
 
-    if [[ "$CHOICE" =~ ^[0-9]+$ ]] &&
-       (( CHOICE >= 1 && CHOICE <= ${#MATCHES[@]} )); then
+        if [[ "$CHOICE" =~ ^[0-9]+$ ]] &&
+           (( CHOICE >= 1 && CHOICE <= ${#MATCHES[@]} )); then
 
-        break
+            break
 
-    fi
+        fi
 
 
-    echo "Invalid selection."
+        echo "Invalid selection."
 
-done
+    done
+
+fi
 
 
 EASYCONFIG_PATH="${MATCHES[$((CHOICE - 1))]}"
