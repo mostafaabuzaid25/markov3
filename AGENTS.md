@@ -1,5 +1,9 @@
 # Open OnDemand Apps on Markov3 — Developer & Handover Documentation
 
+> Architecture diagrams for the AI apps (request path, session anatomy,
+> Continue↔Ollama wiring, pattern decision tree, failure map):
+> [ARCHITECTURE.md](ARCHITECTURE.md). Container-first rule: [rule.md](rule.md).
+
 This document describes the containerized OnDemand interactive applications being built for the Markov3 cluster, with detailed notes on the COPS and Ollama/Open WebUI apps, the reverse proxy, common failure modes, and how to extend the work.
 
 ---
