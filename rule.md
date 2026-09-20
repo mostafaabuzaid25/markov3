@@ -45,6 +45,6 @@ only provides Slurm, the Singularity runtime, and bind mounts.
 
 ## Reference implementations
 
-- Proxy app: `mxa1026_cops/submit.yml.erb`
-- Service-in-container: `mxa1026_ollama`, `mxa1026_codeserver`
-- VNC desktop: `mxa1026_ollama/submit.yml.erb` (`template: "vnc"`)
+- Proxy app: `cops/submit.yml.erb`
+- Service-in-container: `ollama`, `codeserver`
+- VNC desktop: `ollama/submit.yml.erb` (`template: "vnc"`)

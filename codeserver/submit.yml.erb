@@ -66,7 +66,7 @@ batch_connect:
     CTRSCRIPT
 
     # Basic paths we need to bind into the container for functionality.
-    # Same list as mxa1026_ollama: the /usr/local bind brings the host's
+    # Same list as ollama: the /usr/local bind brings the host's
     # /usr/local/software/code-server (and extbin tools) but masks the
     # image's ollama -- script.sh stages ollama from scratch instead.
     SINGULARITY_BIND="$HOME,/run,/usr/local,/scratch,/mnt/vstor,/var/lib/sss/pipes/,/etc/pam.d/system-auth,$TMPDIR,$TMPDIR/log:/var/log"

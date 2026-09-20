@@ -90,9 +90,9 @@ The best value depends on the cluster's `host_regex`. If the OOD web node can re
 
 ---
 
-## 4. COPS App — `mxa1026_cops`
+## 4. COPS App — `cops`
 
-Location: `/home/mxa1026/ondemand/dev/markov3/mxa1026_cops`
+Location: `/home/mxa1026/ondemand/dev/markov3/cops`
 
 ### 4.1 What it does
 
@@ -164,7 +164,7 @@ From the dev/login node:
 
 ```sh
 mkdir -p /tmp/cops_proxy_test
-cp /home/mxa1026/ondemand/dev/markov3/mxa1026_cops/template/proxy.py /tmp/cops_proxy_test/proxy.py
+cp /home/mxa1026/ondemand/dev/markov3/cops/template/proxy.py /tmp/cops_proxy_test/proxy.py
 cd /tmp/cops_proxy_test
 REMOTE_HOST=192.168.216.44 REMOTE_PORT=443 PORT=12345 \
   /usr/local/software/singularity/4.3.1/bin/singularity exec \
@@ -177,9 +177,9 @@ A `200` response means the proxy reached COPS successfully.
 
 ---
 
-## 5. Ollama / Open WebUI App — `mxa1026_ollama`
+## 5. Ollama / Open WebUI App — `ollama`
 
-Location: `/home/mxa1026/ondemand/dev/markov3/mxa1026_ollama`
+Location: `/home/mxa1026/ondemand/dev/markov3/ollama`
 
 ### 5.1 What it does
 
@@ -279,13 +279,13 @@ The first launch downloads a large dependency tree (PyTorch, Transformers, NVIDI
 
 ---
 
-## 6. code-server + Ollama App — `mxa1026_codeserver`
+## 6. code-server + Ollama App — `codeserver`
 
-Location: `/home/mxa1026/ondemand/dev/markov3/mxa1026_codeserver`
+Location: `/home/mxa1026/ondemand/dev/markov3/codeserver`
 
 Browser-based VS Code IDE (code-server 4.96.2) running **inside `rhel9-ollama.sif`** via the standard `script_wrapper` — see `rule.md` (container-first is mandatory for all apps). A per-session Ollama backend on a dynamic loopback port powers the **Cline** extension through `api_proxy.py` — an authenticated OpenAI-compatible endpoint on `OLLAMA_API_PORT` where the API key is the OOD session UUID. code-server serves relative URLs so `/rnode/` works natively — **no proxy.py for the IDE, no webview patch** (its workbench already uses same-origin webviews).
 
-- `submit.yml.erb`: `basic` template + the **mxa1026_ollama-style** `script_wrapper` — same bind list `$HOME,/run,/usr/local,/scratch,/mnt/vstor,/var/lib/sss/pipes,/etc/pam.d/system-auth,$TMPDIR,$TMPDIR/log:/var/log`. The `/usr/local` bind brings `/usr/local/software/code-server` (and host tools) but masks the image's ollama, so `script.sh` stages it via the home symlink trick (`$HOME/.local/share/ondemand/ollama-webui/{bin,lib}` → `/scratch/markov3/users/ollama-runtime`), exactly like `mxa1026_ollama`. The image has **no git**, so `/usr/bin/git` + `/usr/libexec/git-core` are bound too (needed for Source Control).
+- `submit.yml.erb`: `basic` template + the **ollama-style** `script_wrapper` — same bind list `$HOME,/run,/usr/local,/scratch,/mnt/vstor,/var/lib/sss/pipes,/etc/pam.d/system-auth,$TMPDIR,$TMPDIR/log:/var/log`. The `/usr/local` bind brings `/usr/local/software/code-server` (and host tools) but masks the image's ollama, so `script.sh` stages it via the home symlink trick (`$HOME/.local/share/ondemand/ollama-webui/{bin,lib}` → `/scratch/markov3/users/ollama-runtime`), exactly like `ollama`. The image has **no git**, so `/usr/bin/git` + `/usr/libexec/git-core` are bound too (needed for Source Control).
 - `before.sh.erb`: `port`/`PORT` for code-server + `OLLAMA_LOCAL_PORT` with a collision re-draw loop.
 - `script.sh.erb`: `unset VSCODE_IPC_HOOK_CLI` (a leaked value makes code-server act as a CLI client and exit), Ollama model seed, `api_proxy.py` launched on `OLLAMA_API_PORT` (Bearer = session UUID → Ollama loopback), `~/.cline/data/{globalState,secrets}.json` merged each launch with the session's provider/baseUrl/model/key (Cline 4.x stores config as plain JSON — merge, never clobber task history), `OLLAMA_KEEP_ALIVE=-1` so the model stays resident in VRAM, then `exec code-server --auth=password --bind-addr=0.0.0.0:$port`.
 - Cline is user-installed from the gallery (`saoudrizwan.claude-dev` 4.x). `script.sh` symlinks a staged copy from `/scratch/markov3/users/vscodium-web-ext/` only when **no** `saoudrizwan.claude-dev-*` dir exists — a real install always wins. Continue is purged at launch (`continue.continue-*`, `~/.continue`).
@@ -299,7 +299,7 @@ Verified in-container: ollama 0.34.0 on the session port, code-server login → 
 
 ## 7. Creating a New Containerized OOD App
 
-Use `mxa1026_cops` or `mxa1026_ollama` as a template. The minimal files are:
+Use `cops` or `ollama` as a template. The minimal files are:
 
 ```
 my_app/
@@ -359,7 +359,7 @@ Key files:
 | `script.sh: Permission denied` | `script.sh` is not executable | `chmod +x template/script.sh.erb` and `chmod +x "${PWD}/script.sh"` in `before.sh.erb` |
 | `404 Not Found` from `/rnode/...` | `host` in `connection.yml` does not match OOD `host_regex`, or `rnode_uri` is not enabled | Check `connection.yml` and ask the admin to verify `ood_portal.yml` |
 | `Bad Gateway` or connection refused | The proxy/service has crashed or the port is not listening | Read `output.log`; test the port on the compute node |
-| Page loads but is not interactive | WebSocket not proxied | Add WebSocket upgrade handling (see `mxa1026_cops/template/proxy.py`) |
+| Page loads but is not interactive | WebSocket not proxied | Add WebSocket upgrade handling (see `cops/template/proxy.py`) |
 | `ModuleNotFoundError: 'open_webui'` | The pip install is still running or failed | Wait for `pip install` to finish; check `pip_install.log` in the session directory |
 | CORS / mixed-content errors | Open WebUI or COPS makes absolute requests to a different origin | The backend must be configured or the proxy must rewrite absolute URLs |
 | Slow asset loading | Single-threaded proxy or per-request TLS handshakes | Use `ThreadingHTTPServer` and keep `log_message` quiet |

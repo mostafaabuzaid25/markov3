@@ -14,9 +14,9 @@ By the end you will have a minimal, deployable app that:
 
 | Pattern | Template | Use case | Example |
 |---------|----------|----------|---------|
-| **A. Proxy external service** | `basic` | Forward to existing HTTPS/HTTP backend | `mxa1026_cops` |
-| **B. Run service in container** | `basic` | Run a web service (Open WebUI, Jupyter, etc.) directly | `mxa1026_ollama` |
-| **C. Full desktop via NoVNC** | `vnc` | Launch XFCE/GNOME desktop with apps auto-started | `mxa1026_ollama_novnc`, `mxa1026_bc_desktop` |
+| **A. Proxy external service** | `basic` | Forward to existing HTTPS/HTTP backend | `cops` |
+| **B. Run service in container** | `basic` | Run a web service (Open WebUI, Jupyter, etc.) directly | `ollama` |
+| **C. Full desktop via NoVNC** | `vnc` | Launch XFCE/GNOME desktop with apps auto-started | `ollama_novnc`, `bc_desktop` |
 
 This guide covers all three patterns.
 
@@ -30,12 +30,12 @@ All development is done in:
 /home/mxa1026/ondemand/dev/markov3
 ```
 
-Pick a short, descriptive name. For this example we use `mxa1026_myapp`.
+Pick a short, descriptive name. For this example we use `myapp`.
 
 ```sh
 cd /home/mxa1026/ondemand/dev/markov3
-cp -r mxa1026_cops mxa1026_myapp
-cd mxa1026_myapp
+cp -r cops myapp
+cd myapp
 ```
 
 Remove the git history of the copied directory and its own `.git` directory if it exists:
@@ -53,7 +53,7 @@ Then update or remove the app-specific files that came from COPS.
 A working OOD Batch Connect app needs at minimum:
 
 ```
-mxa1026_myapp/
+myapp/
 ├── form.yml.erb
 ├── submit.yml.erb
 ├── manifest.yml
@@ -156,7 +156,7 @@ python3 "$PWD/proxy.py"
 
 ### 3.5 `template/proxy.py`
 
-Copy and adapt `mxa1026_cops/template/proxy.py`. It is a full Python HTTP/HTTPS reverse proxy using only the standard library.
+Copy and adapt `cops/template/proxy.py`. It is a full Python HTTP/HTTPS reverse proxy using only the standard library.
 
 The key behaviors it already provides:
 
@@ -233,7 +233,7 @@ If the service only understands `127.0.0.1`, use `0.0.0.0` instead so the OOD re
 
 ## 5. User-configurable form fields
 
-If you want the user to select cores, memory, time, etc., create a full `form.yml.erb` like `mxa1026_ollama/form.yml.erb`:
+If you want the user to select cores, memory, time, etc., create a full `form.yml.erb` like `ollama/form.yml.erb`:
 
 ```yaml
 ---
@@ -301,7 +301,7 @@ For GPU jobs:
 3. Request the GPU with `native: --gres=gpu:<%= num_gpu %>`.
 4. Bind `/usr/local/software/cuda` and `/usr/local/software/cuda/lib64` if the app needs the host CUDA libraries.
 
-See `mxa1026_ollama/submit.yml.erb` for the exact pattern.
+See `ollama/submit.yml.erb` for the exact pattern.
 
 ---
 
@@ -329,7 +329,7 @@ For a quick check, open the files and make sure:
 Start a test session from the dashboard. Inspect:
 
 ```
-~/ondemand/data/sys/dashboard/batch_connect/usr/mxa1026/mxa1026_myapp/output/<session_id>/
+~/ondemand/data/sys/dashboard/batch_connect/usr/mxa1026/myapp/output/<session_id>/
 ```
 
 Files to read:
@@ -359,7 +359,7 @@ The dev tree is not automatically served by the OOD web node. An administrator m
 
 ```sh
 # Example only — the admin will run this on the OOD web node
-rsync -av /home/mxa1026/ondemand/dev/markov3/mxa1026_myapp /var/www/ood/apps/sys/
+rsync -av /home/mxa1026/ondemand/dev/markov3/myapp /var/www/ood/apps/sys/
 ```
 
 After deployment, the app appears in `Interactive Apps`. If it does not, the OOD dashboard may need a restart or the `my_app` directory may need correct permissions.
@@ -373,8 +373,8 @@ Commit and push your changes regularly:
 ```sh
 git status
 git diff
-git add mxa1026_myapp
-git commit -m "feat: add mxa1026_myapp OOD interactive app"
+git add myapp
+git commit -m "feat: add myapp OOD interactive app"
 ```
 
 If `git pull` complains about unrelated histories (because the remote was initialized separately), merge with:
@@ -389,9 +389,9 @@ Resolve any conflicts, then commit the merge.
 
 ## 11. References
 
-- Existing COPS proxy example: `mxa1026_cops/template/proxy.py`
-- Existing service-inside-container example: `mxa1026_ollama/template/script.sh.erb`
-- Existing desktop example: `mxa1026_bc_desktop/` (reference only — `vnc` template has known issues on this cluster)
+- Existing COPS proxy example: `cops/template/proxy.py`
+- Existing service-inside-container example: `ollama/template/script.sh.erb`
+- Existing desktop example: `bc_desktop/` (reference only — `vnc` template has known issues on this cluster)
 - `AGENTS.md` in this repo for cluster details, debugging, and historical notes.
 - OnDemand docs: `https://osc.github.io/ood-documentation/latest/`
 
@@ -399,7 +399,7 @@ Resolve any conflicts, then commit the merge.
 
 ## 12. Case C: Full desktop via NoVNC (`vnc` template)
 
-> **Warning:** The OOD `vnc` template was attempted on this cluster and failed with `Failed to connect to server`. The TurboVNC/Xvfb/websockify stack is not properly configured on the compute nodes. Use `mxa1026_bc_desktop` as a reference for the pattern, but be aware it may not work without OOD admin changes to the portal and compute-node VNC configuration.
+> **Warning:** The OOD `vnc` template was attempted on this cluster and failed with `Failed to connect to server`. The TurboVNC/Xvfb/websockify stack is not properly configured on the compute nodes. Use `bc_desktop` as a reference for the pattern, but be aware it may not work without OOD admin changes to the portal and compute-node VNC configuration.
 
 This pattern uses OOD's built-in `vnc` template to launch a full graphical desktop (XFCE or GNOME) via NoVNC. The desktop runs inside the Singularity container, while Xvfb, TurboVNC, and websockify run on the host compute node.
 
@@ -563,7 +563,7 @@ wait $WEBUI_PID
 
 - The OOD `vnc` template starts Xvfb + TurboVNC + websockify on the host compute node *before* running the container.
 - The container script (sourced at `%s`) runs inside the container and should start the desktop session (e.g., `xfce4-session`).
-- In `mxa1026_bc_desktop`, the container script sources a desktop-specific script (e.g., `rhel9-xfce.sh`) which runs `xfce4-session`.
-- For `mxa1026_ollama_novnc`, the container script directly installs Open WebUI, starts it, and launches Firefox. The desktop session is managed by the VNC template's Xvfb + TurboVNC stack.
+- In `bc_desktop`, the container script sources a desktop-specific script (e.g., `rhel9-xfce.sh`) which runs `xfce4-session`.
+- For `ollama_novnc`, the container script directly installs Open WebUI, starts it, and launches Firefox. The desktop session is managed by the VNC template's Xvfb + TurboVNC stack.
 - Firefox is provided via `/usr/local/ha/extbin` bind mount (host has Firefox in that location).
 - No `view.html.erb` is needed — the OOD dashboard shows a "Connect to Desktop" button automatically for `vnc` template apps.

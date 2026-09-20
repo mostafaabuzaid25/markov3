@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 
 # --- code-server + local Ollama + Cline (inside rhel9-ollama.sif) ---
-# Same environment as mxa1026_ollama: the /usr/local host bind brings the
+# Same environment as ollama: the /usr/local host bind brings the
 # host's tools and /usr/local/software/code-server -- but masks the
 # image's /usr/local/bin/ollama, so the shared scratch runtime is linked
-# into a home bin dir put first on PATH (same trick as mxa1026_ollama).
+# into a home bin dir put first on PATH (same trick as ollama).
 export PATH="$HOME/.local/share/ondemand/ollama-webui/bin:/usr/local/software/code-server/bin:/opt/webui-venv/bin:/usr/local/bin:$PATH"
 
 # If launched from a shell that already ran a VS Code server, leaked

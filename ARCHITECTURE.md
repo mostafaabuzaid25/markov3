@@ -1,7 +1,7 @@
 % AI OOD Apps on Markov3 — Architecture
 
-How the AI/LLM interactive apps (`mxa1026_codeserver`, `mxa1026_ollama`,
-`mxa1026_chatoss` WIP) are built: the request path, the session anatomy,
+How the AI/LLM interactive apps (`codeserver`, `ollama`,
+`chatoss` WIP) are built: the request path, the session anatomy,
 the Continue↔Ollama wiring, and the failure modes that shaped it.
 
 Hard rule for all of it: see [rule.md](rule.md) — services run **inside**
@@ -68,7 +68,7 @@ sequenceDiagram
 ```
 
 `submit.yml.erb` is `batch_connect: template: "basic"` + a
-`script_wrapper` — the same shape as `mxa1026_ollama`. The wrapper is
+`script_wrapper` — the same shape as `ollama`. The wrapper is
 the only host-side logic besides Slurm submission.
 
 ##  Inside the container — one session
@@ -140,9 +140,9 @@ Three settings were non-obvious and are load-bearing:
 
 ```mermaid
 flowchart TD
-    Q1{Needs a desktop GUI?} -->|yes| VNC["template: vnc<br/>+ rhel9-xfce.sif<br/>(mxa1026_ollama desktop)"]
+    Q1{Needs a desktop GUI?} -->|yes| VNC["template: vnc<br/>+ rhel9-xfce.sif<br/>(ollama desktop)"]
     Q1 -->|no| Q2{Service already exists<br/>off-cluster?}
-    Q2 -->|yes| PRX["proxy app<br/>container runs proxy.py only<br/>(mxa1026_cops)"]
+    Q2 -->|yes| PRX["proxy app<br/>container runs proxy.py only<br/>(cops)"]
     Q2 -->|no| SVC["service-in-container<br/>template: basic + script_wrapper<br/>(codeserver, ollama-webui)"]
     SVC --> Q3{Backend handles<br/>/rnode/ prefix?}
     Q3 -->|"relative URLs (code-server)"| DIRECT[direct bind :port — no proxy]
@@ -172,7 +172,7 @@ whole class of problems. **Deleted**; codeserver is the IDE path.
 ##  Files that make an app
 
 ```
-mxa1026_<app>/
+<app>/
 ├── form.yml             # widgets: partition (GPU-only), cores, mem, gpu, working_dir
 ├── submit.yml.erb       # Slurm natives + batch_connect script_wrapper (container)
 ├── manifest.yml         # name/category; icon.png auto-picked from app dir

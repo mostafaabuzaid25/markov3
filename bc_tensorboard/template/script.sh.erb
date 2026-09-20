@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+
+# --- TensorBoard inside rhel9-ollama.sif ---
+# Uses the image's /opt/webui-venv python3.11; tensorboard itself installs
+# once into a persistent per-user dir on first launch, then is reused
+# (the "preloader": subsequent sessions start instantly).
+
+export PATH="/opt/webui-venv/bin:/usr/local/bin:$PATH"
+
+# Resolve the log directory the user picked in the form.
+log_dir="<%= context.working_dir %>"
+if [[ ! -d "$log_dir" ]]; then
+    log_dir="$HOME"
+fi
+if [[ -f "$log_dir" ]]; then
+    log_dir="$(dirname "$log_dir")"
+fi
+
+TB_ENV="$HOME/.local/share/ondemand/tensorboard"
+if [ ! -f "$TB_ENV/bin/tensorboard" ]; then
+    mkdir -p "$TB_ENV"
+    echo "$(date): first launch -- installing tensorboard into $TB_ENV"
+    /opt/webui-venv/bin/pip install --quiet --no-cache-dir \
+        --target "$TB_ENV" tensorboard
+fi
+
+echo "$(date): Running on compute node $(hostname)"
+echo "$(date): TensorBoard logdir: $log_dir"
+
+set -x
+
+# The --target install puts the entry point in $TB_ENV/bin; PYTHONPATH
+# makes its packages importable by the venv python.
+export PYTHONPATH="$TB_ENV"
+exec /opt/webui-venv/bin/python3 "$TB_ENV/bin/tensorboard" \
+    --logdir "$log_dir" \
+    --host 0.0.0.0 \
+    --port "$port"
