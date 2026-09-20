@@ -62,7 +62,8 @@ ollama serve &
 # unauthenticated requests get a 401 and never reach Ollama.
 python3 "${SESSION_STAGED_DIR:-$PWD}/api_proxy.py" &
 
-# Wait for Ollama, then guarantee a small chat model exists.
+# Wait for Ollama, then guarantee a small chat model exists — and warm
+# the Cline default into VRAM so the first request is not a cold load.
 (
     for i in $(seq 1 60); do
         curl -sf "http://${OLLAMA_HOST}/api/version" >/dev/null 2>&1 && break
@@ -72,6 +73,16 @@ python3 "${SESSION_STAGED_DIR:-$PWD}/api_proxy.py" &
         echo "$(date): pulling small model llama3.2:1b ..."
         ollama pull llama3.2:1b
     fi
+    # Preload the assistant model (Cline's configured default) into VRAM.
+    # keep_alive=-1 matches OLLAMA_KEEP_ALIVE so it stays resident. No
+    # num_ctx here -- warming at default ctx only pins weights; KV cache
+    # is sized per-request so the 128k KV (~40GB on 32B) isn't held idle.
+    warm="qwen2.5-coder:32b"
+    ollama list 2>/dev/null | awk 'NR>1 {print $1}' | grep -qx "$warm" || warm="llama3.2:1b"
+    echo "$(date): warming model $warm into VRAM ..."
+    curl -sf "http://${OLLAMA_HOST}/api/generate" \
+        -d "{\"model\":\"$warm\",\"prompt\":\"\",\"keep_alive\":-1}" \
+        >/dev/null 2>&1 || true
 ) &
 
 # --- code-server data root + Cline extension ---

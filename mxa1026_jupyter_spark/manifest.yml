@@ -4,4 +4,4 @@ category: Interactive Apps
 subcategory: IDEs & Notebooks
 role: batch_connect
 description: |
- Start Jupyter Spark on the Markov3 cluster.
+  Jupyter notebooks backed by Apache Spark — distributed data processing and analytics at scale.

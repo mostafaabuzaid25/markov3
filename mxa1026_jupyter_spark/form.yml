@@ -1,7 +1,7 @@
 ---
 title: "Jupyter + Spark 4.0.1"
 cluster: "markov3"
-description: "Start Jupyter with Spark"
+description: "Launch Jupyter with Apache Spark for distributed analytics."
 attributes:
   bc_account:
     label: "Slurm Group (Lab Group)"

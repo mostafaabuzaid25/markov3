@@ -1,7 +1,7 @@
 ---
 title: "ParaView 6.0.1"
 cluster: "markov3"
-description: "Start ParaView on a Markov3 VNC desktop"
+description: "Launch ParaView for interactive scientific visualization."
 attributes:
   bc_account:
     label: "Slurm Group (Lab Group)"

@@ -4,7 +4,4 @@ category: Interactive Apps
 subcategory: AI
 role: batch_connect
 description: |
- Launch a [VS Code:] server on the Markov3 cluster with a per-session
- Ollama backend and the Cline AI agent (inside rhel9-ollama.sif).
-
- [VS Code:]: https://code.visualstudio.com/
+  VS Code in your browser with an AI coding assistant powered by private GPU-hosted models — plus an authenticated OpenAI-compatible API endpoint for your own tools.

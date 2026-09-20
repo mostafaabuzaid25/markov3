@@ -4,4 +4,4 @@ category: Interactive Apps
 subcategory: AI
 role: batch_connect
 description: |
- Start a TensorBoard server on the Markov3 cluster
+  TensorBoard in your browser — visualize training metrics, model graphs, and embeddings from your machine-learning runs.

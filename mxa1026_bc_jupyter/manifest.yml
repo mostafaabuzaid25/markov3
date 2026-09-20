@@ -4,4 +4,4 @@ category: Interactive Apps
 subcategory: IDEs & Notebooks
 role: batch_connect
 description: |
- This app will launch a Jupyter Notebook server on one or more nodes.
+  JupyterLab or Jupyter Notebook in your browser — interactive Python, data analysis, and visualization.

@@ -1,7 +1,7 @@
 ---
 title: "RStudio Server (R 4.5.2)"
 cluster: "markov3"
-description: "Start an RStudio server"
+description: "Launch the RStudio IDE with R and Bioconductor packages."
 attributes:
   r_version:
     label: "R Version"

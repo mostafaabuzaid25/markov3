@@ -4,6 +4,4 @@ category: Interactive Apps
 subcategory: GUIs
 role: batch_connect
 description: |
- Start [MATLAB] on a Markov3 VNC desktop.
-
- [MATLAB]: https://www.mathworks.com/products/matlab.html
+  MATLAB on a remote desktop — numerical computing, algorithm development, and simulation toolboxes.

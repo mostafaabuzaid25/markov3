@@ -1,7 +1,7 @@
 ---
 title: "Shiny Example (R 4.5.2)"
 cluster: "markov3"
-description: "Start a Shiny example"
+description: "Launch the example Shiny web application."
 attributes:
   bc_account:
     label: "Slurm Group (Lab Group)"

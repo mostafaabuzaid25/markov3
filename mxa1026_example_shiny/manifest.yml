@@ -4,4 +4,4 @@ category: Interactive Apps
 subcategory: IDEs & Notebooks
 role: batch_connect
 description: |
- Start Example Shiny on the Markov3 cluster.
+  An example R Shiny web application — interactive dashboards and widgets served from the cluster.

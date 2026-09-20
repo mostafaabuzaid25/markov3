@@ -2,4 +2,5 @@ name: "Desktop [XFCE]"
 category: Interactive Apps
 subcategory: System
 role: batch_connect
-description: Desktop launcher with selectable window manager
+description: |
+  A full Linux desktop in your browser — run graphical applications, terminals, and file tools on a compute node.

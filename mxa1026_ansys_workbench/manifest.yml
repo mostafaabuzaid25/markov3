@@ -4,4 +4,4 @@ category: Interactive Apps
 subcategory: GUIs
 role: batch_connect
 description: |
- Start Ansys Workbench on a Markov3 VNC desktop.
+  The Ansys Workbench engineering simulation suite on a remote desktop — CAD, meshing, structural/fluids solvers, and results visualization.

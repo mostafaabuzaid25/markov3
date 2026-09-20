@@ -1,7 +1,7 @@
 ---
 title: "MATLAB R2025a"
 cluster: "markov3"
-description: "Start MATLAB on a Markov3 VNC desktop"
+description: "Launch MATLAB on a remote desktop."
 attributes:
   bc_account:
     label: "Slurm Group (Lab Group)"

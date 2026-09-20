@@ -131,6 +131,10 @@ ollama serve &
         echo "$(date): pulling small model llama3.2:1b ..."
         ollama pull llama3.2:1b
     fi
+    # Warm the default model into VRAM so the first chat isn't a cold load.
+    curl -sf "http://${OLLAMA_HOST}/api/generate" \
+        -d '{"model":"llama3.2:1b","prompt":"","keep_alive":-1}' \
+        >/dev/null 2>&1 || true
 ) &
 
 open-webui serve --host 127.0.0.1 --port "$WEBUI_PORT" &

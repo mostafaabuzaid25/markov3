@@ -1,7 +1,7 @@
 ---
 title: "Ansys Workbench 2024 R1"
 cluster: "markov3"
-description: "Start ANSYS Workbench on a Markov3 VNC desktop"
+description: "Launch the Ansys Workbench engineering simulation suite on a remote desktop."
 attributes:
   bc_account:
     label: "Slurm Group (Lab Group)"

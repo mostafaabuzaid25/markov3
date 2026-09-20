@@ -4,4 +4,4 @@ category: Interactive Apps
 subcategory: GUIs
 role: batch_connect
 description: |
- Start Relion on a Markov3 VNC desktop
+  RELION cryo-EM image processing on a remote desktop — GPU-accelerated 3D structure refinement of biological macromolecules.

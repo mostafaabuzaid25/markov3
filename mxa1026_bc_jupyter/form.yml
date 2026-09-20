@@ -1,7 +1,7 @@
 ---
 title: "Jupyter"
 cluster: "markov3"
-description: "Start a Jupyter server"
+description: "Launch a Jupyter server — JupyterLab or classic Notebook — for interactive computing."
 attributes:
   jupyter_server_type:
     label: "Jupyter Server"

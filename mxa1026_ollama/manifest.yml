@@ -1,6 +1,8 @@
 ---
-name: "Ollama + Open WebUI"
+name: "Open WebUI"
 category: Interactive Apps
 subcategory: AI
 role: batch_connect
-description: Ollama + Open WebUI
+description: |
+  A private, ChatGPT-style assistant in your browser. Open-source models
+  run on cluster GPUs and your conversations never leave the cluster.

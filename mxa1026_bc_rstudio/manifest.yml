@@ -4,4 +4,4 @@ category: Interactive Apps
 subcategory: IDEs & Notebooks
 role: batch_connect
 description: |
- This app will launch an RStudio server
+  The RStudio IDE in your browser — R programming, statistics, plotting, and Bioconductor packages.
