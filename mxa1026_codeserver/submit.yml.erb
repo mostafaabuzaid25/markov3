@@ -25,6 +25,8 @@ batch_connect:
   template: "basic"
   conn_params:
     - code_server_version
+    - api_port
+    - api_key
   script_wrapper: |
     cat << "CTRSCRIPT" > container.sh
     # # # # # # # # # # # # #
@@ -51,6 +53,8 @@ batch_connect:
     export port="${port}"
     export PORT="${port}"
     export OLLAMA_LOCAL_PORT="${OLLAMA_LOCAL_PORT}"
+    export OLLAMA_API_PORT="${OLLAMA_API_PORT}"
+    export SESSION_ID="${SESSION_ID}"
     export password="${password}"
     export NUM_GPU="<%= num_gpu %>"
     %s

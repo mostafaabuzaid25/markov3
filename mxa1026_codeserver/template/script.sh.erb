@@ -57,6 +57,11 @@ export OLLAMA_NUM_PARALLEL=1
 export OLLAMA_KEEP_ALIVE=-1
 ollama serve &
 
+# OpenAI-compatible API proxy on OLLAMA_API_PORT -> Ollama loopback.
+# Requires "Authorization: Bearer <SESSION_ID>" (the OOD session UUID);
+# unauthenticated requests get a 401 and never reach Ollama.
+python3 "$PWD/api_proxy.py" &
+
 # Wait for Ollama, then guarantee a small chat model exists.
 (
     for i in $(seq 1 60); do

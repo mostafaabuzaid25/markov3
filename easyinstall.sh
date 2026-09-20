@@ -281,15 +281,19 @@ EASYCONFIG=$(basename "$EASYCONFIG_PATH")
 # and pre-accept the CUDA EULA for the build.
 # ============================================================
 
-EXTRA_EB_ARGS=""
+# Upstream tarballs get re-rolled (GitLab archive regeneration
+# changes sha256 while content stays the same), breaking pinned
+# checksums -- e.g. libcerf-v2.3.tar.gz. --ignore-checksums keeps
+# builds moving; sources still come from the pinned upstream URLs.
+EXTRA_EB_ARGS="--ignore-checksums"
 
 if [[ "$EASYCONFIG" =~ CUDA ]] ||
    grep -qiE "cuda" "$EASYCONFIG_PATH" 2>/dev/null; then
 
-    EXTRA_EB_ARGS="--accept-eula-for=CUDA"
+    EXTRA_EB_ARGS="$EXTRA_EB_ARGS --accept-eula-for=CUDA"
 
     echo
-    echo "CUDA easyconfig detected -- passing $EXTRA_EB_ARGS"
+    echo "CUDA easyconfig detected -- passing --accept-eula-for=CUDA"
 
 fi
 

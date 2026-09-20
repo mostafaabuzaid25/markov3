@@ -10,6 +10,19 @@ while [ "$OLLAMA_LOCAL_PORT" = "$port" ]; do
     export OLLAMA_LOCAL_PORT=$(find_port ${host})
 done
 
+# Third port for the OpenAI-compatible API proxy (auth-gated Ollama)
+export OLLAMA_API_PORT=$(find_port ${host})
+while [ "$OLLAMA_API_PORT" = "$port" ] || \
+      [ "$OLLAMA_API_PORT" = "$OLLAMA_LOCAL_PORT" ]; do
+    export OLLAMA_API_PORT=$(find_port ${host})
+done
+
+# API key for the proxy is the OOD session ID; api_port/api_key are
+# conn_params so view.html.erb can display them
+export SESSION_ID="<%= session.id %>"
+export api_port="${OLLAMA_API_PORT}"
+export api_key="<%= session.id %>"
+
 # Export compute node the script is running on
 export host="${host}"
 

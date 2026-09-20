@@ -29,3 +29,18 @@
     <i class="fa fa-cogs"></i> Connect to VS Code:
   </button>
 </form>
+
+<div class="card card-body mt-3" style="font-size: 90%;">
+  <strong>OpenAI-compatible API</strong> (auth key = this session's ID)
+  <ul class="mb-0 mt-1">
+    <li>Base URL (cluster-internal): <code>http://<%= host %>:<%= api_port %>/v1</code></li>
+    <li>Base URL (via OnDemand): <code>/rnode/<%= host %>/<%= api_port %>/v1</code></li>
+    <li>API key: <code><%= api_key %></code></li>
+  </ul>
+  <details class="mt-1">
+    <summary>curl example</summary>
+    <pre class="mb-0 mt-1">curl http://<%= host %>:<%= api_port %>/v1/chat/completions \
+  -H "Authorization: Bearer <%= api_key %>" \
+  -d '{"model":"deepseek-r1:8b","messages":[{"role":"user","content":"hi"}]}'</pre>
+  </details>
+</div>
