@@ -5,6 +5,6 @@ subcategory: AI
 role: batch_connect
 description: |
  Launch a [VS Code:] server on the Markov3 cluster with a per-session
- Ollama backend and the Continue AI extension (inside rhel9-ollama.sif).
+ Ollama backend and the Cline AI agent (inside rhel9-ollama.sif).
 
  [VS Code:]: https://code.visualstudio.com/

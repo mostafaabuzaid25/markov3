@@ -30,6 +30,7 @@
   </button>
 </form>
 
+<% if defined?(api_port) && api_port %>
 <div class="card card-body mt-3" style="font-size: 90%;">
   <strong>OpenAI-compatible API</strong> (auth key = this session's ID)
   <ul class="mb-0 mt-1">
@@ -41,6 +42,7 @@
     <summary>curl example</summary>
     <pre class="mb-0 mt-1">curl http://<%= host %>:<%= api_port %>/v1/chat/completions \
   -H "Authorization: Bearer <%= api_key %>" \
-  -d '{"model":"deepseek-r1:8b","messages":[{"role":"user","content":"hi"}]}'</pre>
+  -d '{"model":"qwen2.5-coder:32b","messages":[{"role":"user","content":"hi"}]}'</pre>
   </details>
 </div>
+<% end %>

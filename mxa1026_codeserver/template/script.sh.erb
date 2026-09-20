@@ -84,14 +84,18 @@ mkdir -p "$EXT_DIR"
 rm -rf "$EXT_DIR"/continue.continue-* "$HOME/.continue" \
     "$CODE_SERVER_DATAROOT/User/globalStorage/continue.continue"
 
-# Pre-staged Cline on scratch -> user's code-server ext dir.
+# Pre-staged AI extensions on scratch -> user's code-server ext dir.
 # A real gallery install wins; our staged copy is only a fallback.
 STAGED_EXT="/scratch/markov3/users/vscodium-web-ext"
-if ! find "$EXT_DIR" -maxdepth 1 -name "saoudrizwan.claude-dev-*" -print -quit | grep -q . \
-    && [ -d "$STAGED_EXT/saoudrizwan.claude-dev-4.0.12" ]; then
-    ln -sfn "$STAGED_EXT/saoudrizwan.claude-dev-4.0.12" \
-        "$EXT_DIR/saoudrizwan.claude-dev-4.0.12-universal"
-fi
+for pair in "saoudrizwan.claude-dev:saoudrizwan.claude-dev-4.0.12" \
+            "kilocode.kilo-code:kilocode.kilo-code-5.16.2"; do
+    ext_id="${pair%%:*}"
+    staged="${pair##*:}"
+    if ! find "$EXT_DIR" -maxdepth 1 -name "${ext_id}-*" -print -quit | grep -q . \
+        && [ -d "$STAGED_EXT/$staged" ]; then
+        ln -sfn "$STAGED_EXT/$staged" "$EXT_DIR/${staged}-universal"
+    fi
+done
 
 # --- Cline provider config: OpenAI-compatible against the session's
 # authenticated API proxy (api key = OOD session UUID). Cline 4.x stores

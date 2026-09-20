@@ -100,8 +100,4 @@ batch_connect:
     # staged dir explicitly so script.sh can find api_proxy.py & friends
     export SINGULARITYENV_SESSION_STAGED_DIR="$PWD"
 
-    # The image's default prompt is "Singularity> "; give terminals a
-    # normal user@host prompt instead.
-    export SINGULARITYENV_PS1="[\u@\h \W]\\$ "
-
     /usr/local/software/singularity/4.3.1/bin/singularity run <%= nv_flag %> <%= image %> /bin/bash container.sh
