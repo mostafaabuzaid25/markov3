@@ -60,7 +60,7 @@ ollama serve &
 # OpenAI-compatible API proxy on OLLAMA_API_PORT -> Ollama loopback.
 # Requires "Authorization: Bearer <SESSION_ID>" (the OOD session UUID);
 # unauthenticated requests get a 401 and never reach Ollama.
-python3 "$PWD/api_proxy.py" &
+python3 "${SESSION_STAGED_DIR:-$PWD}/api_proxy.py" &
 
 # Wait for Ollama, then guarantee a small chat model exists.
 (
