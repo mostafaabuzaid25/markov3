@@ -47,6 +47,17 @@ Location: `/home/mxa1026/ondemand/dev/markov3/easyinstall.sh`
 
 - Must run on a node where `module`, `sbatch`, `squeue`, `sacct`, and
   `eb` are available (the login node).
-- Stage 2 only runs if stage 1 exits `COMPLETED` with `0:0`.
+- Stage 2 only runs if stage 1 exits `COMPLETED` with `0:0` **and** the
+  log has no `== FAILED` marker — the wrappers always exit 0, so the
+  script greps the log for EasyBuild failures.
+- CUDA easyconfigs auto-pass `--accept-eula-for=CUDA` via the wrapper's
+  `$3` ("easybuild optional arguments") slot — without it, eb aborts with
+  "The End User License Agreement (EULA) for CUDA is currently not
+  accepted!"
+- Checksum failures mean a corrupt cached tarball under
+  `/usr/local/easybuild_5/sources/<x>/<pkg>/` — delete it and re-run.
+- Module name is derived from the easyconfig filename
+  (`Name-version-toolchain.eb` → `Name/version-toolchain`); there is no
+  reliable `eb` flag to query it.
 - A failed stage prints the last 100 log lines plus `sacct`/`scontrol`
   commands for debugging.

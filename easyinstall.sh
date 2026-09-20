@@ -267,6 +267,33 @@ EASYCONFIG_PATH="${MATCHES[$((CHOICE - 1))]}"
 EASYCONFIG=$(basename "$EASYCONFIG_PATH")
 
 
+# ============================================================
+# Extra eb arguments passed through to the Slurm wrapper
+#
+# The install scripts forward $3 verbatim into the eb command
+# ("# $3 -- easybuild optional arguments").
+#
+# CUDA easyconfigs abort with:
+#   "The End User License Agreement (EULA) for CUDA is
+#    currently not accepted!"
+#
+# Detect CUDA in the filename or the easyconfig dependencies
+# and pre-accept the CUDA EULA for the build.
+# ============================================================
+
+EXTRA_EB_ARGS=""
+
+if [[ "$EASYCONFIG" =~ CUDA ]] ||
+   grep -qiE "cuda" "$EASYCONFIG_PATH" 2>/dev/null; then
+
+    EXTRA_EB_ARGS="--accept-eula-for=CUDA"
+
+    echo
+    echo "CUDA easyconfig detected -- passing $EXTRA_EB_ARGS"
+
+fi
+
+
 echo
 echo "Selected: $EASYCONFIG"
 echo
@@ -663,7 +690,8 @@ run_job()
     OUTPUT=$(sbatch \
         "$SCRIPT" \
         "$EASYCONFIG" \
-        install)
+        install \
+        "$EXTRA_EB_ARGS")
 
 
     echo "$OUTPUT"
