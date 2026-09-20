@@ -1,9 +1,0 @@
----
-name: "Calculator"
-category: Interactive Apps
-subcategory: Tools
-role: batch_connect
-description: |
-  Terminal UI calculator with basic arithmetic operations.
-  Provides a console-based calculator interface with
-  addition, subtraction, multiplication, and division.
