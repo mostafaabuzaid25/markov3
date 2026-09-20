@@ -1,7 +1,7 @@
 ---
 name: "Example Shiny [R 4.5.2]"
 category: Interactive Apps
-subcategory: Servers
+subcategory: IDEs & Notebooks
 role: batch_connect
 description: |
  Start Example Shiny on the Markov3 cluster.

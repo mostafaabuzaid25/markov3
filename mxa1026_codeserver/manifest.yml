@@ -1,7 +1,7 @@
 ---
 name: "Code Server + Ollama AI [4.96.2]"
 category: Interactive Apps
-subcategory: Servers
+subcategory: AI
 role: batch_connect
 description: |
  Launch a [VS Code:] server on the Markov3 cluster with a per-session

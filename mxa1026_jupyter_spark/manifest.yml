@@ -1,7 +1,7 @@
 ---
 name: "Jupyter + Spark [4.0.1]"
 category: Interactive Apps
-subcategory: Servers
+subcategory: IDEs & Notebooks
 role: batch_connect
 description: |
  Start Jupyter Spark on the Markov3 cluster.

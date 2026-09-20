@@ -1,7 +1,7 @@
 ---
 name: "TensorBoard"
 category: Interactive Apps
-subcategory: Servers
+subcategory: AI
 role: batch_connect
 description: |
  Start a TensorBoard server on the Markov3 cluster

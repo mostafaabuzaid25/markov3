@@ -1,7 +1,7 @@
 ---
 name: "COPS"
 category: Interactive Apps
-subcategory: Servers
+subcategory: System
 role: batch_connect
 description: |
   Stream the COPS HTTPS service at 192.168.216.44:443 through the OnDemand reverse proxy.
