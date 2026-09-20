@@ -16,7 +16,7 @@ By the end you will have a minimal, deployable app that:
 |---------|----------|----------|---------|
 | **A. Proxy external service** | `basic` | Forward to existing HTTPS/HTTP backend | `cops` |
 | **B. Run service in container** | `basic` | Run a web service (Open WebUI, Jupyter, etc.) directly | `ollama` |
-| **C. Full desktop via NoVNC** | `vnc` | Launch XFCE/GNOME desktop with apps auto-started | `ollama_novnc`, `bc_desktop` |
+| **C. Full desktop via NoVNC** | `vnc` | Launch XFCE/GNOME desktop with apps auto-started | `ollama_novnc`, `desktop` |
 
 This guide covers all three patterns.
 
@@ -391,7 +391,7 @@ Resolve any conflicts, then commit the merge.
 
 - Existing COPS proxy example: `cops/template/proxy.py`
 - Existing service-inside-container example: `ollama/template/script.sh.erb`
-- Existing desktop example: `bc_desktop/` (reference only — `vnc` template has known issues on this cluster)
+- Existing desktop example: `desktop/` (reference only — `vnc` template has known issues on this cluster)
 - `AGENTS.md` in this repo for cluster details, debugging, and historical notes.
 - OnDemand docs: `https://osc.github.io/ood-documentation/latest/`
 
@@ -399,7 +399,7 @@ Resolve any conflicts, then commit the merge.
 
 ## 12. Case C: Full desktop via NoVNC (`vnc` template)
 
-> **Warning:** The OOD `vnc` template was attempted on this cluster and failed with `Failed to connect to server`. The TurboVNC/Xvfb/websockify stack is not properly configured on the compute nodes. Use `bc_desktop` as a reference for the pattern, but be aware it may not work without OOD admin changes to the portal and compute-node VNC configuration.
+> **Warning:** The OOD `vnc` template was attempted on this cluster and failed with `Failed to connect to server`. The TurboVNC/Xvfb/websockify stack is not properly configured on the compute nodes. Use `desktop` as a reference for the pattern, but be aware it may not work without OOD admin changes to the portal and compute-node VNC configuration.
 
 This pattern uses OOD's built-in `vnc` template to launch a full graphical desktop (XFCE or GNOME) via NoVNC. The desktop runs inside the Singularity container, while Xvfb, TurboVNC, and websockify run on the host compute node.
 
@@ -563,7 +563,7 @@ wait $WEBUI_PID
 
 - The OOD `vnc` template starts Xvfb + TurboVNC + websockify on the host compute node *before* running the container.
 - The container script (sourced at `%s`) runs inside the container and should start the desktop session (e.g., `xfce4-session`).
-- In `bc_desktop`, the container script sources a desktop-specific script (e.g., `rhel9-xfce.sh`) which runs `xfce4-session`.
+- In `desktop`, the container script sources a desktop-specific script (e.g., `rhel9-xfce.sh`) which runs `xfce4-session`.
 - For `ollama_novnc`, the container script directly installs Open WebUI, starts it, and launches Firefox. The desktop session is managed by the VNC template's Xvfb + TurboVNC stack.
 - Firefox is provided via `/usr/local/ha/extbin` bind mount (host has Firefox in that location).
 - No `view.html.erb` is needed — the OOD dashboard shows a "Connect to Desktop" button automatically for `vnc` template apps.
