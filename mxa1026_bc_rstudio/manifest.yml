@@ -1,5 +1,5 @@
 ---
-name: "mxa1026_RStudio [2026.01.2] [2026]"
+name: "RStudio Server [2026.07.1] (R 4.5.2)"
 category: Interactive Apps
 subcategory: Servers
 role: batch_connect

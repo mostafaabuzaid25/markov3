@@ -14,7 +14,7 @@ attributes:
     widget: "select"
     options:
       - ["None", "0"]
-      - ["4.5.2", "R/4.5.2"]
+      - ["4.5.2 (gfbf-2025b)", "R/4.5.2-gfbf-2025b"]
   bc_account:
     label: "Slurm Group (Lab Group)"
   type_partition:

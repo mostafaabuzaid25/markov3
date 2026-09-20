@@ -1,7 +1,0 @@
----
-name: "mxa1026 Jupyter [4.4.9] [2026]"
-category: Interactive Apps
-subcategory: Servers
-role: batch_connect
-description: |
- Start Jupyter on the Markov3 cluster.

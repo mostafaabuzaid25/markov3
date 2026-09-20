@@ -1,5 +1,5 @@
 ---
-name: Ollama +Open WebUI  [2026]
+name: "Ollama + Open WebUI"
 category: Interactive Apps
 subcategory: System
 role: batch_connect

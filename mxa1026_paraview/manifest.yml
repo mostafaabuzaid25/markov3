@@ -1,7 +1,0 @@
----
-name: "mxa1026 Paraview [6.0.1] [2026]"
-category: Interactive Apps
-subcategory: GUIs
-role: batch_connect
-description: |
- Start Paraview on a Markov3 VNC desktop.

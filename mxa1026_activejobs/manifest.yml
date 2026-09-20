@@ -1,5 +1,5 @@
 ---
-name: "mxa1026_Active Jobs [1.1] [2026]"
+name: "Active Jobs"
 category: Jobs
 description: |-
  View jobs currently running on available clusters configured for OnDemand.

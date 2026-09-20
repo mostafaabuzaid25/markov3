@@ -1,7 +1,0 @@
----
-name: "mxa1026 rstudio_sjtu [2026.01.2] [2026]"
-category: Interactive Apps
-subcategory: Servers
-role: batch_connect
-description: |
- Start RStudio Server on the Markov3 cluster

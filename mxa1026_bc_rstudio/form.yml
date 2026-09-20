@@ -7,7 +7,7 @@ attributes:
     label: "R Version"
     widget: "select"
     options:
-      - ["4.5.2", "R/4.5.2"]
+      - ["4.5.2 (gfbf-2025b)", "R/4.5.2-gfbf-2025b"]
       - ["None", "0"]
   bc_account:
     label: "Slurm Group (Lab Group)"

@@ -1,5 +1,5 @@
 ---
-name: "mxa1026 MATLAB [R2025a] [2026]"
+name: "MATLAB [R2025a]"
 category: Interactive Apps
 subcategory: GUIs
 role: batch_connect
