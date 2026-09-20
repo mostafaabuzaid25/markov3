@@ -840,13 +840,31 @@ run_job()
 
     # --------------------------------------------------------
     # Success
+    #
+    # The Slurm wrapper exits 0 even when `eb` fails inside the
+    # job, so COMPLETED/0:0 alone is not proof. Scan the log for
+    # EasyBuild failure markers before declaring success.
     # --------------------------------------------------------
+
+    EB_FAILED=0
+
+    if [[ -n "$LOG_FILE" && -f "$LOG_FILE" ]]; then
+
+        if grep -qE "Installation ended unsuccessfully|== FAILED:|== FAILED " \
+            "$LOG_FILE" 2>/dev/null; then
+
+            EB_FAILED=1
+
+        fi
+
+    fi
+
 
     case "$FINAL_STATE" in
 
         COMPLETED*)
 
-            if [[ "$EXIT_CODE" == "0:0" ]]; then
+            if [[ "$EXIT_CODE" == "0:0" && "$EB_FAILED" == "0" ]]; then
 
                 echo "$NAME completed successfully."
                 echo
@@ -955,36 +973,20 @@ verify_module()
 
 
     # --------------------------------------------------------
-    # Ask EasyBuild which full module corresponds to this
-    # EasyConfig.
+    # Derive the module name from the EasyConfig filename.
     #
-    # Example result:
+    # EasyConfig names are name-version-toolchain.eb where the
+    # software name never contains '-', so the first '-' is the
+    # name/version boundary:
     #
-    # HISAT2/2.2.1-GCC-13.2.0
+    #   RELION-5.0.0-foss-2023a-CUDA-12.1.1.eb
+    #       -> RELION/5.0.0-foss-2023a-CUDA-12.1.1
     #
     # --------------------------------------------------------
 
     EXPECTED_MODULE=$(
-        eb "$EASYCONFIG_PATH" \
-            --show-full-modules-for \
-            2>/dev/null |
-        grep -v '^[[:space:]]*$' |
-        grep -v '^== ' |
-        grep -v '^INFO' |
-        tail -1 |
-        xargs ||
-        true
-    )
-
-
-    # --------------------------------------------------------
-    # Clean possible "module load" text if returned
-    # --------------------------------------------------------
-
-    EXPECTED_MODULE=$(
-        echo "$EXPECTED_MODULE" |
-        sed -E 's/^[[:space:]]*module[[:space:]]+load[[:space:]]+//' |
-        xargs
+        basename "$EASYCONFIG_PATH" .eb |
+        sed 's/-/\//'
     )
 
 
@@ -1207,10 +1209,13 @@ verify_module()
 
     # --------------------------------------------------------
     # Search by name only
+    #
+    # Require a "Name/version" token: a bare name match also
+    # hits Lmod's "Unable to find: NAME." error text.
     # --------------------------------------------------------
 
     if echo "$SPIDER_OUTPUT" |
-        grep -Fqi "$SOFTWARE_NAME"; then
+        grep -qiE "${SOFTWARE_NAME}/[0-9]"; then
 
 
         echo "============================================================"
