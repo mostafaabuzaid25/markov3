@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# --- code-server + local Ollama + Continue (inside rhel9-ollama.sif) ---
+# --- code-server + local Ollama + Cline (inside rhel9-ollama.sif) ---
 # Same environment as mxa1026_ollama: the /usr/local host bind brings the
 # host's tools and /usr/local/software/code-server -- but masks the
 # image's /usr/local/bin/ollama, so the shared scratch runtime is linked
@@ -74,103 +74,73 @@ python3 "${SESSION_STAGED_DIR:-$PWD}/api_proxy.py" &
     fi
 ) &
 
-# --- code-server data root + Continue extension ---
+# --- code-server data root + Cline extension ---
 CODE_SERVER_DATAROOT="$HOME/.local/share/code-server"
 EXT_DIR="$CODE_SERVER_DATAROOT/extensions"
 mkdir -p "$EXT_DIR"
 
-# Pre-staged Continue VSIX on scratch -> user's code-server ext dir.
-# Only when no real Continue is installed -- a gallery install (e.g.
-# continue-2.0.0) wins, and our staged symlink is removed so Continue
-# never sees two copies (it reports duplicate rules.md otherwise).
-CODIUM_EXT="/scratch/markov3/users/vscodium-web-ext"
-if find "$EXT_DIR" -maxdepth 1 -name "continue.continue-*" ! -type l -print -quit | grep -q .; then
-    rm -f "$EXT_DIR/continue.continue-2.1.0"
-elif [ -d "$CODIUM_EXT/Continue.continue-2.1.0/extension" ]; then
-    ln -sfn "$CODIUM_EXT/Continue.continue-2.1.0/extension" \
-        "$EXT_DIR/continue.continue-2.1.0"
+# Continue is retired in favor of Cline -- purge the extension and its
+# config so it never loads alongside Cline.
+rm -rf "$EXT_DIR"/continue.continue-* "$HOME/.continue" \
+    "$CODE_SERVER_DATAROOT/User/globalStorage/continue.continue"
+
+# Pre-staged Cline on scratch -> user's code-server ext dir.
+# A real gallery install wins; our staged copy is only a fallback.
+STAGED_EXT="/scratch/markov3/users/vscodium-web-ext"
+if ! find "$EXT_DIR" -maxdepth 1 -name "saoudrizwan.claude-dev-*" -print -quit | grep -q . \
+    && [ -d "$STAGED_EXT/saoudrizwan.claude-dev-4.0.12" ]; then
+    ln -sfn "$STAGED_EXT/saoudrizwan.claude-dev-4.0.12" \
+        "$EXT_DIR/saoudrizwan.claude-dev-4.0.12-universal"
 fi
 
-# --- Continue provider config: point at THIS session's Ollama port ---
-mkdir -p "$HOME/.continue"
-cat > "$HOME/.continue/config.yaml" <<CONFEOF
-name: Markov3 Assistant
-version: 1.0.0
-schema: v1
-models:
-  - name: llama3.2:1b
-    provider: ollama
-    model: llama3.2:1b
-    apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
-    roles: [chat, edit, apply, autocomplete]
-  - name: qwen2.5-coder:32b
-    provider: ollama
-    model: qwen2.5-coder:32b
-    apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
-    roles: [chat]
-    defaultCompletionOptions:
-      contextLength: 131072
-  - name: llama3.1:8b
-    provider: ollama
-    model: llama3.1:8b
-    apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
-    roles: [chat]
-    defaultCompletionOptions:
-      contextLength: 131072
-  - name: mistral:7b
-    provider: ollama
-    model: mistral:7b
-    apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
-    roles: [chat]
-    defaultCompletionOptions:
-      contextLength: 131072
-  - name: qwen2.5:14b
-    provider: ollama
-    model: qwen2.5:14b
-    apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
-    roles: [chat]
-    defaultCompletionOptions:
-      contextLength: 131072
-  - name: phi4:14b
-    provider: ollama
-    model: phi4:14b
-    apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
-    roles: [chat]
-    defaultCompletionOptions:
-      contextLength: 131072
-  - name: nomic-embed-text
-    provider: ollama
-    model: nomic-embed-text
-    apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
-    roles: [embed]
-  - name: deepseek-r1:8b
-    provider: ollama
-    model: deepseek-r1:8b
-    apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
-    roles: [chat]
-    defaultCompletionOptions:
-      contextLength: 131072
-  # contextLength 131072 = each model's full context window (128k).
-  # KV cache grows with ctx: a 32B model at 131072 needs ~40+GB, so
-  # big models spill across the 4x4090s; small models fit one card.
-  # AUTODETECT lists every model the session's Ollama serves; anything
-  # pulled mid-session appears in the picker automatically.
-  # apiBase is required: without it Continue probes the default 11434.
-  # defaultCompletionOptions is inherited by all detected models.
-  - name: Autodetect (all local models)
-    provider: ollama
-    model: AUTODETECT
-    apiBase: http://127.0.0.1:${OLLAMA_LOCAL_PORT}
-    roles: [chat]
-    defaultCompletionOptions:
-      contextLength: 131072
-context:
-  - provider: code
-  - provider: docs
-  - provider: terminal
-  - provider: file
-  - provider: folder
-CONFEOF
+# --- Cline provider config: OpenAI-compatible against the session's
+# authenticated API proxy (api key = OOD session UUID). Cline 4.x stores
+# state as plain JSON in ~/.cline/data -- merge so we never clobber
+# per-user state (task history, workspace roots, toggles).
+mkdir -p "$HOME/.cline/data"
+python3 - <<'PYEOF'
+import json, os
+
+gs_path = os.path.expanduser("~/.cline/data/globalState.json")
+try:
+    with open(gs_path) as f:
+        gs = json.load(f)
+except Exception:
+    gs = {}
+
+model = "qwen2.5-coder:32b"
+model_info = {
+    "maxTokens": 8192,
+    "contextWindow": 131072,
+    "supportsImages": False,
+    "supportsPromptCache": False,
+}
+gs.update({
+    "welcomeViewCompleted": True,
+    "planModeApiProvider": "openai",
+    "actModeApiProvider": "openai",
+    "planActSeparateModelsSetting": False,
+    "openAiBaseUrl": "http://127.0.0.1:%s/v1" % os.environ.get("OLLAMA_API_PORT", "11434"),
+    "openAiNativeToolCall": True,
+    "planModeOpenAiModelId": model,
+    "actModeOpenAiModelId": model,
+    "planModeOpenAiModelInfo": model_info,
+    "actModeOpenAiModelInfo": model_info,
+})
+with open(gs_path, "w") as f:
+    json.dump(gs, f, indent=2)
+
+sec_path = os.path.expanduser("~/.cline/data/secrets.json")
+try:
+    with open(sec_path) as f:
+        sec = json.load(f)
+except Exception:
+    sec = {}
+sec["openAiApiKey"] = os.environ.get("SESSION_ID", "")
+with open(sec_path, "w") as f:
+    json.dump(sec, f, indent=2)
+os.chmod(sec_path, 0o600)
+PYEOF
 
 # --- User settings: telemetry off, no welcome tab, quiet startup ---
 mkdir -p "$CODE_SERVER_DATAROOT/User"
@@ -178,7 +148,6 @@ cat > "$CODE_SERVER_DATAROOT/User/settings.json" <<SETEOF
 {
     "workbench.startupEditor": "none",
     "telemetry.telemetryLevel": "off",
-    "continue.telemetryEnabled": false,
     "update.mode": "none",
     "extensions.autoUpdate": false
 }

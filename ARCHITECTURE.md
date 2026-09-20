@@ -25,12 +25,13 @@ flowchart LR
     subgraph Node["Compute node (Slurm job)"]
         subgraph Ctr["rhel9-ollama.sif"]
             IDE[code-server :PORT]
-            OLL[ollama serve :OLLAMA_LOCAL_PORT]
+            OLL[ollama serve :OLLAMA_LOCAL_PORT<br/>loopback only]
+            APX[api_proxy.py :OLLAMA_API_PORT<br/>Bearer = session UUID]
         end
     end
 
     B -- https --> P -- http --> IDE
-    IDE -. "Continue ext" .-> OLL
+    IDE -. "Cline ext" .-> APX --> OLL
     B -.-> SW
 ```
 
@@ -61,7 +62,7 @@ sequenceDiagram
     WR->>CTR: singularity run [--nv] sif bash container.sh
     CTR->>SVC: exec before.sh + script.sh inside image
     SVC->>SVC: seed model store, start ollama serve
-    SVC->>SVC: stage Continue ext, write ~/.continue/config.yaml
+    SVC->>SVC: stage Cline ext, seed ~/.cline/data,<br/>start api_proxy.py
     SVC->>SVC: exec code-server :port (foreground)
     OOD->>OOD: connection.yml written → Connect button
 ```
@@ -78,8 +79,9 @@ flowchart TB
         CS[code-server 4.96.2<br/>/usr/local/software/code-server<br/>bound from host]
         OL[ollama serve<br/>/scratch runtime via<br/>~/.local/share/ondemand/ollama-webui symlink]
         GIT[git<br/>/usr/bin/git + git-core<br/>bound from host]
-        CS -->|ext host| CE[Continue ext]
-        CE -->|"apiBase: 127.0.0.1:$OLLAMA_LOCAL_PORT"| OL
+        APX2[api_proxy.py<br/>authenticated OpenAI API]
+        CS -->|ext host| CE[Cline ext]
+        CE -->|"openai provider<br/>127.0.0.1:$OLLAMA_API_PORT/v1"| APX2 --> OL
     end
 
     subgraph Scratch["/scratch/markov3/users/"]
@@ -107,28 +109,32 @@ Bind rules that matter (learned the hard way):
 - `unset VSCODE_IPC_HOOK_CLI` — a leaked value makes code-server try to
   act as a CLI client to a dead socket and exit.
 
-##  Continue ↔ Ollama wiring
+##  Cline ↔ authenticated API ↔ Ollama wiring
 
 ```mermaid
 flowchart LR
-    subgraph CF["~/.continue/config.yaml (regenerated each launch)"]
-        M1["explicit models<br/>llama3.2:1b, qwen2.5-coder:32b,<br/>deepseek-r1:8b, …"]
-        M2["model: AUTODETECT<br/>apiBase: 127.0.0.1:$PORT<br/>contextLength: 16384"]
+    subgraph CF["~/.cline/data (seeded each launch, merged not clobbered)"]
+        GS["globalState.json<br/>provider: openai<br/>baseUrl: 127.0.0.1:$OLLAMA_API_PORT/v1<br/>model: qwen2.5-coder:32b"]
+        SEC["secrets.json<br/>openAiApiKey = SESSION_ID (chmod 600)"]
     end
-    CE2[Continue ext host] --> M1 & M2 --> OLS["ollama :OLLAMA_LOCAL_PORT"]
-    M2 -.->|"lists /api/tags → every model<br/>incl. mid-session pulls"| OLS
+    CE2[Cline ext] --> GS & SEC
+    CE2 -->|"Authorization: Bearer <session UUID>"| APX["api_proxy.py<br/>:OLLAMA_API_PORT"]
+    APX -->|"401 if key wrong/missing"| X[reject]
+    APX --> OLS["ollama :OLLAMA_LOCAL_PORT<br/>loopback only"]
 ```
 
-Two settings were non-obvious and are load-bearing:
+Three settings were non-obvious and are load-bearing:
 
-- **`apiBase` on AUTODETECT** — without it Continue probes the default
-  `11434` and finds nothing; the session port is dynamic.
-- **`defaultCompletionOptions.contextLength`** — Ollama's model default
-  is `num_ctx 8192`; deepseek chats were 400ing on 9k-token prompts.
-  Set to `131072` (128k, each model's architectural max) on every chat
-  model + AUTODETECT. KV cache scales with ctx — a 32B model at 128k
-  wants ~40+GB, so large models spread across GPUs; the GPU-only
-  partition rule makes this safe.
+- **The API key is the OOD session UUID** — `api_proxy.py` requires
+  `Authorization: Bearer <SESSION_ID>` on every request, then forwards
+  to Ollama's loopback port. Ollama itself is never exposed.
+- **Cline state is plain JSON** — `~/.cline/data/globalState.json` +
+  `secrets.json`; `script.sh` merges provider/baseUrl/model/key each
+  launch (session ports rotate), preserving task history and toggles.
+- **`contextWindow: 131072`** in the modelInfo — Ollama's default
+  `num_ctx` is 8192; long prompts 400 without it. KV cache scales with
+  ctx — a 32B model at 128k wants ~40+GB, so large models spread across
+  GPUs; the GPU-only partition rule makes this safe.
 
 ##  Choosing the pattern — decision arc
 
