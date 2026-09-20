@@ -9,7 +9,9 @@ From: ubuntu:24.04
     apt-get install -y --no-install-recommends \
         xfce4 xfce4-terminal dbus-x11 xterm \
         tigervnc-standalone-server tigervnc-tools \
+        websockify perl xdg-utils xdg-user-dirs \
         libwebkit2gtk-4.1-0 libjavascriptcoregtk-4.1-0 \
+        libegl1 libgl1 libegl-mesa0 libxkbcommon0 \
         fonts-dejavu adwaita-icon-theme-full librsvg2-common \
         gsettings-desktop-schemas libglib2.0-bin \
         curl ca-certificates sudo locales procps psmisc

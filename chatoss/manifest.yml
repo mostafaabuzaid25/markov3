@@ -1,0 +1,9 @@
+---
+name: "ChatOSS"
+category: Interactive Apps
+subcategory: AI
+role: batch_connect
+description: |
+  The ChatOSS AI assistant as a dedicated desktop application, running in
+  a remote Linux desktop in your browser. Your chats and settings are kept
+  in your home directory and persist between sessions.

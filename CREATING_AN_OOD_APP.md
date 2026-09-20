@@ -15,8 +15,8 @@ By the end you will have a minimal, deployable app that:
 | Pattern | Template | Use case | Example |
 |---------|----------|----------|---------|
 | **A. Proxy external service** | `basic` | Forward to existing HTTPS/HTTP backend | `cops` |
-| **B. Run service in container** | `basic` | Run a web service (Open WebUI, Jupyter, etc.) directly | `ollama` |
-| **C. Full desktop via NoVNC** | `vnc` | Launch XFCE/GNOME desktop with apps auto-started | `ollama_novnc`, `desktop` |
+| **B. Run service in container** | `basic` | Run a web service (Open WebUI, Jupyter, etc.) directly | `openwebui` |
+| **C. Full desktop via NoVNC** | `vnc` | Launch XFCE/GNOME desktop with apps auto-started | `openwebui`, `desktop`, `chatoss` |
 
 This guide covers all three patterns.
 
@@ -233,7 +233,7 @@ If the service only understands `127.0.0.1`, use `0.0.0.0` instead so the OOD re
 
 ## 5. User-configurable form fields
 
-If you want the user to select cores, memory, time, etc., create a full `form.yml.erb` like `ollama/form.yml.erb`:
+If you want the user to select cores, memory, time, etc., create a full `form.yml.erb` like `openwebui/form.yml.erb`:
 
 ```yaml
 ---
@@ -301,7 +301,37 @@ For GPU jobs:
 3. Request the GPU with `native: --gres=gpu:<%= num_gpu %>`.
 4. Bind `/usr/local/software/cuda` and `/usr/local/software/cuda/lib64` if the app needs the host CUDA libraries.
 
-See `ollama/submit.yml.erb` for the exact pattern.
+See `openwebui/submit.yml.erb` for the exact pattern.
+
+---
+
+## 6.5 Dependencies — resolution order (mandatory)
+
+**Never install packages globally on compute nodes.** When your app needs a
+runtime, library, or CLI, resolve in this order (full policy in `rule.md`):
+
+1. **Module** — `module spider <pkg>`; `module load` the needed version.
+2. **Mamba/Micromamba** — persistent env at `~/.local/share/ondemand/<app>/env`
+   (use `/scratch` for large trees — `$HOME` quota is small).
+3. **Python venv** — `python -m venv` from a module-provided Python.
+4. **pip inside that env only** — `"$ENV_DIR/bin/python" -m pip install`.
+   Never `sudo pip` / system Python / `/usr` / `/usr/local` / `pip --user`.
+5. **Container image** — native/system libs (WebKitGTK, GTK, GLib…) go in the
+   app's `.sif`. No runtime `apt`/`dnf`/`yum`/`sudo`.
+
+Installs must be **idempotent**: keep a marker under
+`~/.local/share/ondemand/<app>/` and reinstall only when the env is missing,
+the executable is absent, or the version changed — see
+`chatoss/template/script.sh.erb` for the reference implementation
+(versioned `app/<ver>/` dirs + atomic `.tmp`→rename extraction + `.complete`
+marker).
+
+**No FUSE:** AppImages must be extracted (`--appimage-extract`) and run via
+`squashfs-root/AppRun` — never mounted. See `chatoss/`.
+
+For a **desktop GUI app** (not a web service), use pattern C (`vnc`) and copy
+`chatoss/`: a fixed-image submit wrapper, an autostart `.desktop` entry, and
+the `desktops/<desktop>.sh` launcher script.
 
 ---
 
@@ -390,7 +420,7 @@ Resolve any conflicts, then commit the merge.
 ## 11. References
 
 - Existing COPS proxy example: `cops/template/proxy.py`
-- Existing service-inside-container example: `ollama/template/script.sh.erb`
+- Existing service-inside-container example: `openwebui/template/script.sh.erb`
 - Existing desktop example: `desktop/` (reference only — `vnc` template has known issues on this cluster)
 - `AGENTS.md` in this repo for cluster details, debugging, and historical notes.
 - OnDemand docs: `https://osc.github.io/ood-documentation/latest/`

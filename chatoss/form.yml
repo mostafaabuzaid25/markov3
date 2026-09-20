@@ -1,0 +1,48 @@
+---
+title: "ChatOSS"
+cluster: "markov3"
+description: |
+  ChatOSS as a desktop application inside a remote Linux desktop — a
+  dedicated AI chat client whose data stays in your home directory.
+attributes:
+  bc_account:
+    label: "Slurm Group (Lab Group)"
+    value: "arc_staff"
+  desktop:
+    value: "ubuntu24-xfce"
+    widget: "hidden_field"
+  type_partition:
+    widget: select
+    value: "markov_cpu"
+    help: "ChatOSS is a desktop client — the CPU partition is sufficient."
+    options:
+      - [ "markov_cpu", "markov_cpu" ]
+  bc_num_hours:
+    label: "Session Duration (hours)"
+    widget: "number_field"
+    value: 4
+    min: 1
+    max: 60
+  num_cores:
+    label: "Number of CPU Cores"
+    widget: "number_field"
+    value: 4
+    min: 1
+    max: 128
+  num_mem:
+    label: "Memory (GB)"
+    widget: "number_field"
+    value: 8
+    min: 2
+    max: 256
+form:
+  - bc_vnc_idle
+  - bc_account
+  - type_partition
+  - desktop
+  - bc_num_hours
+  - num_cores
+  - num_mem
+  - bc_vnc_resolution
+  - bc_email_on_started
+submit: "submit.yml.erb"

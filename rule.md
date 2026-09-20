@@ -46,5 +46,45 @@ only provides Slurm, the Singularity runtime, and bind mounts.
 ## Reference implementations
 
 - Proxy app: `cops/submit.yml.erb`
-- Service-in-container: `ollama`, `codeserver`
-- VNC desktop: `ollama/submit.yml.erb` (`template: "vnc"`)
+- Service-in-container: `openwebui`, `codeserver`
+- VNC desktop: `openwebui/submit.yml.erb` (`template: "vnc"`)
+- Desktop app in container: `chatoss/` (Ubuntu 24 image — newer glibc than RHEL 9)
+
+## Dependency Resolution Rule
+
+OOD apps must not install packages globally on Markov3 compute nodes.
+When an app needs a runtime, library, compiler, Python package, CLI, or
+supporting dependency, resolve it in this order:
+
+1. **Existing environment module** — check `module spider` / `module avail`
+   first; `module load` the version the app needs. Define the version once,
+   don't hardcode it in multiple files.
+2. **Mamba/Micromamba** — prefer a cluster-provided module; otherwise use
+   `~/.local/bin/micromamba` into a persistent env at
+   `~/.local/share/ondemand/<app>/env` (or `/scratch` when large).
+3. **Python venv** — `python -m venv "$ENV_DIR"` when a suitable Python
+   module/runtime exists and Conda isn't needed.
+4. **pip inside that environment only** — `"$ENV_DIR/bin/python" -m pip
+   install ...`. Never `sudo pip`, system Python, `/usr`, `/usr/local`,
+   or `pip --user` for app-managed dependencies.
+5. **Container image** — native/system libraries that can't come from the
+   above (e.g. WebKitGTK, GTK, GLib for ChatOSS) belong in the app's SIF.
+
+```
+module → mamba/micromamba env → python venv → pip-in-env → container image
+```
+
+Never mutate the compute-node OS: no `dnf`/`yum`/`apt`/`sudo` at runtime.
+
+### Runtime installs must be idempotent
+
+Do not blindly `pip install` on every launch. Keep a marker (version file,
+checksum) under `~/.local/share/ondemand/<app>/`; install/update only when
+the env is missing, the executable is absent, or the requested version
+changed. Normal launches reuse the existing environment.
+
+### No-FUSE rule
+
+FUSE mounts are not permitted on Markov3 compute nodes — AppImages must be
+extracted (`--appimage-extract`) and run from `squashfs-root/AppRun`, never
+executed directly. See `chatoss/template/script.sh.erb` for the pattern.

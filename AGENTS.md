@@ -32,9 +32,11 @@ All OOD interactive apps on Markov use Singularity/Apptainer. The interactive se
 
 ### 2.1 Container images and definitions
 
-- Definition files: `/usr/local/ha/def/`
+- Definition files: `/usr/local/ha/def/` (admin-owned) and `containers/` in this repo
 - Built images: `/usr/local/ha/containers/`
 - Image used by COPS, Ollama, and the reference apps: `rhel9-xfce.sif`
+- `rhel9-ollama.sif` — code-server, Open WebUI, TensorBoard (Ollama + Python 3.11 + Firefox)
+- `ubuntu24-xfce.sif` — ChatOSS and other apps needing newer glibc than RHEL 9 (build: `sbatch containers/ubuntu24-xfce/build.slurm`)
 
 To rebuild a container:
 
@@ -177,9 +179,9 @@ A `200` response means the proxy reached COPS successfully.
 
 ---
 
-## 5. Ollama / Open WebUI App — `ollama`
+## 5. Ollama / Open WebUI App — `openwebui`
 
-Location: `/home/mxa1026/ondemand/dev/markov3/ollama`
+Location: `/home/mxa1026/ondemand/dev/markov3/openwebui`
 
 ### 5.1 What it does
 
@@ -289,7 +291,7 @@ Browser-based VS Code IDE (code-server 4.96.2) running **inside `rhel9-ollama.si
 - `before.sh.erb`: `port`/`PORT` for code-server + `OLLAMA_LOCAL_PORT` with a collision re-draw loop.
 - `script.sh.erb`: `unset VSCODE_IPC_HOOK_CLI` (a leaked value makes code-server act as a CLI client and exit), Ollama model seed, `api_proxy.py` launched on `OLLAMA_API_PORT` (Bearer = session UUID → Ollama loopback), `~/.cline/data/{globalState,secrets}.json` merged each launch with the session's provider/baseUrl/model/key (Cline 4.x stores config as plain JSON — merge, never clobber task history), `OLLAMA_KEEP_ALIVE=-1` so the model stays resident in VRAM, then `exec code-server --auth=password --bind-addr=0.0.0.0:$port`.
 - Cline is user-installed from the gallery (`saoudrizwan.claude-dev` 4.x). `script.sh` symlinks a staged copy from `/scratch/markov3/users/vscodium-web-ext/` only when **no** `saoudrizwan.claude-dev-*` dir exists — a real install always wins. Continue is purged at launch (`continue.continue-*`, `~/.continue`).
-- `SINGULARITYENV_SESSION_STAGED_DIR` passes the session dir into the container (`$PWD` inside is `$HOME`, not the session dir) and `SINGULARITYENV_PS1` gives terminals a `[\u@\h \W]$` prompt instead of `Singularity> `.
+- `SINGULARITYENV_SESSION_STAGED_DIR` passes the session dir into the container (`$PWD` inside is `$HOME`, not the session dir).
 - Auth unchanged: `view.html.erb` sets the `key` cookie + POSTs `password` to `/rnode/<h>/<p>/login`.
 - `working_dir` form field opens the selected directory; `num_mem` defaults to 16 GB (idle stack ~4 GB before any model; an early 4 GB job OOM-killed the extension host while loading an 8.5 GB model).
 
@@ -297,9 +299,26 @@ Verified in-container: ollama 0.34.0 on the session port, code-server login → 
 
 ---
 
-## 7. Creating a New Containerized OOD App
+## 7. ChatOSS Desktop App — `chatoss`
 
-Use `cops` or `ollama` as a template. The minimal files are:
+Location: `/home/mxa1026/ondemand/dev/markov3/chatoss`
+
+ChatOSS (Tauri/WebKitGTK desktop AI chat client) as an OOD **VNC desktop** app — it is a GUI, not a web service, so it uses `template: "vnc"` and autostarts inside XFCE rather than serving a port.
+
+- **Why a separate image:** ChatOSS ≥1.26.5 requires `GLIBC_2.35`/`GLIBCXX_3.4.30`; RHEL 9 has 2.34/3.4.29. It runs in `ubuntu24-xfce.sif` (glibc 2.39), built from `containers/ubuntu24-xfce/ubuntu24-xfce.def` via `sbatch containers/ubuntu24-xfce/build.slurm`. **Never** upgrade host glibc/libstdc++ or use `LD_LIBRARY_PATH` hacks.
+- **No FUSE:** AppImages can't mount on compute nodes. `script.sh.erb` extracts once per version with `--appimage-extract` into `~/.local/share/ondemand/chatoss/` (a symlink to `/scratch/markov3/users/$USER/chatoss` — $HOME quota is small). Layout: `app/<ver>/` (extracted `squashfs-root`, `.complete` marker), `downloads/` (AppImage), `data|config|cache/` (XDG dirs), `logs/`.
+- **Install order:** reuse `app/<ver>/` → local AppImage in `downloads/` → `~/.local/bin/ChatOSS` → download `github.com/pagecow/chat-oss-releases/releases/download/v<ver>/ChatOSS_<ver>_amd64.AppImage` → fail clearly. Extraction is atomic (`.tmp` → rename); bump `CHATOSS_VERSION` in `script.sh.erb` to roll out a new release.
+- **Persistence:** Tauri honours `XDG_*` — pointed at `chatoss/{data,config,cache}` so app state survives sessions and is separated from `$HOME`. Pre-existing `~/.local/share/com.chatoss.desktop` data is migrated in once.
+- **Binds:** `$HOME,/run,/scratch,/mnt/vstor,/var/lib/sss/pipes,/etc/pam.d/system-auth,$TMPDIR,$TMPDIR/log:/var/log` + Slurm binds (desktop terminal `squeue`/`sbatch`). **No `/usr/local`** — it would shadow the Ubuntu image's newer libs, defeating the whole point of the image.
+- **Startup:** `before.sh` fixes a symlinked `~/.vnc`; `script.sh` logs diagnostics (node/image/glibc), gates on glibc ≥2.35, verifies `ldd` deps of `chat-oss`, writes a launcher, and `desktops/ubuntu24-xfce.sh` autostarts it via `~/.config/autostart/chatoss.desktop` once XFCE/DBus are up.
+- **CPU-only** by default (it's a desktop client); form follows the standard resource pattern.
+- Dependency resolution for new apps follows the hierarchy in `rule.md` (module → mamba → venv → pip-in-env → image).
+
+---
+
+## 8. Creating a New Containerized OOD App
+
+Use `cops` or `openwebui` as a template. The minimal files are:
 
 ```
 my_app/
@@ -325,7 +344,7 @@ Checklist:
 
 ---
 
-## 8. Deployment
+## 9. Deployment
 
 The dev tree is at `/home/mxa1026/ondemand/dev/markov3`. OOD does **not** automatically pick up apps from this directory on the dev node. An administrator must sync them to the OOD web node's app directory (commonly `/var/www/ood/apps/sys/` or the equivalent for this site).
 
@@ -333,7 +352,7 @@ Until an admin deploys, only the developer may see the app, or it may not be vis
 
 ---
 
-## 9. Debugging
+## 10. Debugging
 
 ### 9.1 Session output directory
 
@@ -381,7 +400,7 @@ curl -sS -o /dev/null -w "%{http_code}\n" http://127.0.0.1:$PORT/
 
 ---
 
-## 10. Historical Notes and Decisions
+## 11. Historical Notes and Decisions
 
 - **COPS target changed from `192.168.216.44:443` to `cops.priv.cwru.edu` and back.** `cops.priv.cwru.edu` resolves to the same IP inside the cluster but is not resolvable from all clients. The IP is kept as the upstream target to avoid DNS issues.
 - **COPS proxy evolution:** started as a raw TCP-to-TLS tunnel, became an HTTP/HTTPS reverse proxy, gained WebSocket support, briefly gained response-body URL rewriting for the iDRAC console, then was reverted to the simpler reverse-proxy behavior because response rewriting was fragile and the iDRAC DNS issue is client-side.
@@ -389,7 +408,7 @@ curl -sS -o /dev/null -w "%{http_code}\n" http://127.0.0.1:$PORT/
 
 ---
 
-## 11. References
+## 12. References
 
 - OnDemand `rnode`/`node` reverse proxy docs: `https://osc.github.io/ood-documentation/latest/how-tos/app-development/interactive/view.html`
 - OnDemand batch connect template variables: `https://osc.github.io/ood-documentation/latest/how-tos/app-development/interactive/template.html`

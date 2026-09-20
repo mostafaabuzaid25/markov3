@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+
+# Export the module function if it exists
+[[ $(type -t module) == "function" ]] && export -f module
+
+# TigerVNC/TurboVNC refuse a symlinked ~/.vnc ("Wrong type or access
+# mode") - some installs link it to ~/.config/tigervnc. Fix in place.
+if [ -L "$HOME/.vnc" ]; then
+    tgt=$(readlink -f "$HOME/.vnc")
+    rm -f "$HOME/.vnc"
+    if [ -d "$tgt" ]; then mv "$tgt" "$HOME/.vnc"; else mkdir -p "$HOME/.vnc"; fi
+    chmod 700 "$HOME/.vnc"
+fi
+
+# Make sure the generated app script is executable for the wrapper.
+chmod +x "${PWD}/script.sh" 2>/dev/null || true
