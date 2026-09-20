@@ -1,7 +1,0 @@
----
-name: "mxa1026 Qgis [1.1] [2026]"
-category: Interactive Apps
-subcategory: GUIs
-role: batch_connect
-description: |
- Start Qgis on a Markov3 VNC desktop.

@@ -1,7 +1,0 @@
----
-name: "mxa1026 OVITO [3.2.1] [2026]"
-category: Interactive Apps
-subcategory: GUIs
-role: batch_connect
-description: |
- Start OVITO on a Markov3 VNC desktop
