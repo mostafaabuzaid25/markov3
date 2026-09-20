@@ -14,10 +14,10 @@ attributes:
     widget: "hidden_field"
   type_partition:
     widget: select
-    value: "markov_cpu"
+    value: "markov_gpu"
+    help: "AI apps run on the GPU partition only."
     options:
-      - [ "markov_cpu", "markov_cpu", data-set-num-gpu: 0 ]
-      - [ "markov_gpu", "markov_gpu", data-hide-num-gpu: false ]
+      - [ "markov_gpu", "markov_gpu" ]
   bc_num_hours:
     label: "Session Duration (hours)"
     widget: "number_field"
@@ -37,12 +37,11 @@ attributes:
     min: 1
     max: 256
   num_gpu:
-    label: "GPUs (optional, for Ollama backend)"
+    label: "GPUs (for Ollama backend)"
     widget: "number_field"
-    value: 0
-    min: 0
+    value: 1
+    min: 1
     max: 8
-    hide_by_default: true
 form:
   - bc_vnc_idle
   - bc_account
