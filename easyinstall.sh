@@ -1,0 +1,1225 @@
+#!/bin/bash
+
+set -euo pipefail
+
+
+# ============================================================
+# Configuration
+# ============================================================
+
+EB_MODULE="EasyBuild/5.3.0"
+
+ICOSA_SCRIPT="/mnt/vstor/admin/EasyBuild/scripts/icosa_2026_2_install.slurm"
+ALL2080_SCRIPT="/mnt/vstor/admin/EasyBuild/scripts/2080all_2026_2_install.slurm"
+
+LOG_BASE="/mnt/vstor/admin/EasyBuild/logs"
+
+PACKAGE="${1:-}"
+
+
+# ============================================================
+# Usage
+# ============================================================
+
+if [[ -z "$PACKAGE" ]]; then
+
+    echo
+    echo "Usage: $0 <package>"
+    echo
+    echo "Examples:"
+    echo "  $0 hisat"
+    echo "  $0 salmon"
+    echo "  $0 bwa"
+    echo
+
+    exit 1
+
+fi
+
+
+# ============================================================
+# Load EasyBuild
+# ============================================================
+
+module load "$EB_MODULE"
+
+
+# ============================================================
+# Search available EasyConfigs
+# ============================================================
+
+SEARCH_OUTPUT=$(eb --search-filename="^${PACKAGE}" 2>&1 || true)
+
+mapfile -t MATCHES < <(
+    echo "$SEARCH_OUTPUT" |
+    sed -n 's/^[[:space:]]*\*[[:space:]]*//p' |
+    grep '\.eb$' || true
+)
+
+
+if [[ ${#MATCHES[@]} -eq 0 ]]; then
+
+    echo
+    echo "No EasyConfigs found for: $PACKAGE"
+    echo
+
+    exit 1
+
+fi
+
+
+echo
+echo "Available EasyConfigs:"
+echo
+
+
+for i in "${!MATCHES[@]}"; do
+
+    printf "  %2d) %s\n" \
+        "$((i + 1))" \
+        "$(basename "${MATCHES[$i]}")"
+
+done
+
+
+echo "   0) Cancel"
+echo
+
+
+# ============================================================
+# Select EasyConfig
+# ============================================================
+
+while true; do
+
+    read -rp "Select version [1-${#MATCHES[@]}]: " CHOICE
+
+    if [[ "$CHOICE" == "0" ]]; then
+
+        echo
+        echo "Cancelled."
+        echo
+
+        exit 0
+
+    fi
+
+
+    if [[ "$CHOICE" =~ ^[0-9]+$ ]] &&
+       (( CHOICE >= 1 && CHOICE <= ${#MATCHES[@]} )); then
+
+        break
+
+    fi
+
+
+    echo "Invalid selection."
+
+done
+
+
+EASYCONFIG_PATH="${MATCHES[$((CHOICE - 1))]}"
+EASYCONFIG=$(basename "$EASYCONFIG_PATH")
+
+
+echo
+echo "Selected: $EASYCONFIG"
+echo
+
+
+# ============================================================
+# Find .out file belonging to a Slurm Job ID
+#
+# Searches:
+#
+# /mnt/vstor/admin/EasyBuild/logs/*/*
+#
+# Examples:
+#
+# logs/icosa/2026_2/
+# logs/2080all/2026_2/
+#
+# Looks primarily for:
+#
+# *_48942.out
+#
+# ============================================================
+
+find_log_file()
+{
+    local JOB_ID="$1"
+    local LOG_FILE=""
+
+
+    # --------------------------------------------------------
+    # Preferred naming convention
+    # --------------------------------------------------------
+
+    LOG_FILE=$(find "$LOG_BASE"/*/* \
+        -maxdepth 1 \
+        -type f \
+        -name "*_${JOB_ID}.out" \
+        -print \
+        -quit \
+        2>/dev/null || true)
+
+
+    if [[ -n "$LOG_FILE" ]]; then
+
+        echo "$LOG_FILE"
+        return 0
+
+    fi
+
+
+    # --------------------------------------------------------
+    # Fallback:
+    # search for Job ID anywhere in filename
+    # --------------------------------------------------------
+
+    LOG_FILE=$(find "$LOG_BASE"/*/* \
+        -maxdepth 1 \
+        -type f \
+        -name "*${JOB_ID}*.out" \
+        -print \
+        -quit \
+        2>/dev/null || true)
+
+
+    if [[ -n "$LOG_FILE" ]]; then
+
+        echo "$LOG_FILE"
+        return 0
+
+    fi
+
+
+    return 1
+}
+
+
+# ============================================================
+# Wait for log file to appear
+# ============================================================
+
+wait_for_log_file()
+{
+    local JOB_ID="$1"
+
+    local LOG_FILE=""
+    local STATE=""
+
+
+    while true; do
+
+
+        # ----------------------------------------------------
+        # Try finding log
+        # ----------------------------------------------------
+
+        LOG_FILE=$(find_log_file "$JOB_ID" || true)
+
+
+        if [[ -n "$LOG_FILE" ]]; then
+
+            echo "$LOG_FILE"
+            return 0
+
+        fi
+
+
+        # ----------------------------------------------------
+        # Check whether job still exists
+        # ----------------------------------------------------
+
+        STATE=$(squeue \
+            -h \
+            -j "$JOB_ID" \
+            -o "%T" \
+            2>/dev/null |
+            head -1)
+
+
+        if [[ -z "$STATE" ]]; then
+
+            #
+            # Job disappeared before log was located.
+            # Make one final attempt.
+            #
+
+            sleep 1
+
+            LOG_FILE=$(find_log_file "$JOB_ID" || true)
+
+
+            if [[ -n "$LOG_FILE" ]]; then
+
+                echo "$LOG_FILE"
+                return 0
+
+            fi
+
+
+            return 1
+
+        fi
+
+
+        sleep 1
+
+    done
+}
+
+
+# ============================================================
+# Monitor job
+#
+# PENDING:
+#     display Slurm state
+#
+# RUNNING:
+#     find .out file and tail it live
+#
+# Job finished:
+#     stop tail and check sacct
+# ============================================================
+
+monitor_job()
+{
+    local JOB_ID="$1"
+
+    local STATE=""
+    local LAST_STATE=""
+    local LOG_FILE=""
+    local TAIL_PID=""
+    local LOG_STARTED=0
+
+
+    while true; do
+
+
+        # ----------------------------------------------------
+        # Get current Slurm state
+        # ----------------------------------------------------
+
+        STATE=$(squeue \
+            -h \
+            -j "$JOB_ID" \
+            -o "%T" \
+            2>/dev/null |
+            head -1)
+
+
+        # ----------------------------------------------------
+        # Job disappeared from squeue
+        # ----------------------------------------------------
+
+        if [[ -z "$STATE" ]]; then
+            break
+        fi
+
+
+        # ----------------------------------------------------
+        # Print state only when it changes
+        # ----------------------------------------------------
+
+        if [[ "$STATE" != "$LAST_STATE" ]]; then
+
+            echo
+            echo "$(date '+%F %T')  Job $JOB_ID  State: $STATE"
+            echo
+
+            LAST_STATE="$STATE"
+
+        fi
+
+
+        # ----------------------------------------------------
+        # Start tail when job starts running
+        # ----------------------------------------------------
+
+        if [[ "$STATE" == "RUNNING" ]] &&
+           (( LOG_STARTED == 0 )); then
+
+
+            LOG_FILE=$(find_log_file "$JOB_ID" || true)
+
+
+            if [[ -n "$LOG_FILE" ]]; then
+
+
+                echo "============================================================"
+                echo " Live EasyBuild Output"
+                echo "============================================================"
+                echo
+                echo "Log:"
+                echo "  $LOG_FILE"
+                echo
+                echo "------------------------------------------------------------"
+                echo
+
+
+                tail -n 20 -F "$LOG_FILE" &
+
+                TAIL_PID=$!
+
+                LOG_STARTED=1
+
+            fi
+
+        fi
+
+
+        sleep 2
+
+    done
+
+
+    # --------------------------------------------------------
+    # Stop tail process
+    # --------------------------------------------------------
+
+    if [[ -n "$TAIL_PID" ]]; then
+
+        sleep 1
+
+        kill "$TAIL_PID" 2>/dev/null || true
+
+        wait "$TAIL_PID" 2>/dev/null || true
+
+        echo
+        echo "------------------------------------------------------------"
+        echo " End of live EasyBuild output"
+        echo "------------------------------------------------------------"
+        echo
+
+    fi
+
+
+    # --------------------------------------------------------
+    # If job was so fast that tail never started,
+    # locate the log now.
+    # --------------------------------------------------------
+
+    if [[ -z "$LOG_FILE" ]]; then
+
+        LOG_FILE=$(find_log_file "$JOB_ID" || true)
+
+    fi
+
+
+    #
+    # Return log filename through global variable.
+    #
+
+    CURRENT_LOG_FILE="$LOG_FILE"
+}
+
+
+# ============================================================
+# Print last part of log after failure
+# ============================================================
+
+show_failure_log()
+{
+    local LOG_FILE="$1"
+
+
+    if [[ -z "$LOG_FILE" ]]; then
+
+        echo
+        echo "No .out log file was found under:"
+        echo
+        echo "  $LOG_BASE/*/*"
+        echo
+
+        return 0
+
+    fi
+
+
+    if [[ ! -f "$LOG_FILE" ]]; then
+        return 0
+    fi
+
+
+    echo
+    echo "============================================================"
+    echo " Last 100 lines of EasyBuild log"
+    echo "============================================================"
+    echo
+    echo "Log:"
+    echo "  $LOG_FILE"
+    echo
+    echo "------------------------------------------------------------"
+    echo
+
+
+    tail -n 100 "$LOG_FILE" || true
+
+
+    echo
+    echo "------------------------------------------------------------"
+    echo " End of failure log"
+    echo "------------------------------------------------------------"
+    echo
+}
+
+
+# ============================================================
+# Submit job and wait for completion
+# ============================================================
+
+run_job()
+{
+    local NAME="$1"
+    local SCRIPT="$2"
+
+    local OUTPUT=""
+    local JOB_ID=""
+
+    local FINAL_STATE=""
+    local EXIT_CODE=""
+    local ELAPSED=""
+    local SACCT_OUTPUT=""
+
+    local LOG_FILE=""
+
+    CURRENT_LOG_FILE=""
+
+
+    echo
+    echo "============================================================"
+    echo " Starting $NAME"
+    echo "============================================================"
+    echo
+
+
+    # --------------------------------------------------------
+    # Verify Slurm script exists
+    # --------------------------------------------------------
+
+    if [[ ! -f "$SCRIPT" ]]; then
+
+        echo "ERROR: Slurm script does not exist:"
+        echo
+        echo "  $SCRIPT"
+        echo
+
+        exit 1
+
+    fi
+
+
+    # --------------------------------------------------------
+    # Submit
+    # --------------------------------------------------------
+
+    OUTPUT=$(sbatch \
+        "$SCRIPT" \
+        "$EASYCONFIG" \
+        install)
+
+
+    echo "$OUTPUT"
+
+
+    # --------------------------------------------------------
+    # Extract Job ID
+    # --------------------------------------------------------
+
+    JOB_ID=$(echo "$OUTPUT" |
+        awk '/Submitted batch job/ {print $4}')
+
+
+    if [[ -z "$JOB_ID" ]]; then
+
+        echo
+        echo "ERROR: Could not determine Slurm Job ID."
+        echo
+
+        exit 1
+
+    fi
+
+
+    echo
+    echo "$NAME Job ID: $JOB_ID"
+    echo
+
+
+    # --------------------------------------------------------
+    # Monitor Slurm + live .out
+    # --------------------------------------------------------
+
+    monitor_job "$JOB_ID"
+
+
+    LOG_FILE="$CURRENT_LOG_FILE"
+
+
+    # --------------------------------------------------------
+    # Wait for accounting record
+    # --------------------------------------------------------
+
+    FINAL_STATE=""
+
+
+    for attempt in {1..30}; do
+
+
+        FINAL_STATE=$(sacct \
+            -j "$JOB_ID" \
+            -X \
+            -n \
+            -o State \
+            2>/dev/null |
+            head -1 |
+            xargs)
+
+
+        if [[ -n "$FINAL_STATE" ]]; then
+            break
+        fi
+
+
+        sleep 1
+
+    done
+
+
+    # --------------------------------------------------------
+    # Could not determine final state
+    # --------------------------------------------------------
+
+    if [[ -z "$FINAL_STATE" ]]; then
+
+
+        echo
+        echo "============================================================"
+        echo " ERROR"
+        echo "============================================================"
+        echo
+
+        echo "Unable to determine final Slurm state."
+        echo
+        echo "Job ID: $JOB_ID"
+        echo
+
+        echo "Check:"
+        echo
+        echo "  sacct -j $JOB_ID -X -o JobID,JobName,State,ExitCode,Elapsed"
+        echo
+
+
+        if [[ -n "$LOG_FILE" ]]; then
+
+            echo "Log:"
+            echo
+            echo "  $LOG_FILE"
+            echo
+
+        fi
+
+
+        exit 1
+
+    fi
+
+
+    # --------------------------------------------------------
+    # Get state / exit code / elapsed time
+    # --------------------------------------------------------
+
+    SACCT_OUTPUT=$(sacct \
+        -j "$JOB_ID" \
+        -X \
+        -n \
+        -P \
+        -o State,ExitCode,Elapsed \
+        2>/dev/null |
+        head -1)
+
+
+    IFS='|' read -r \
+        FINAL_STATE \
+        EXIT_CODE \
+        ELAPSED \
+        <<< "$SACCT_OUTPUT"
+
+
+    FINAL_STATE=$(echo "${FINAL_STATE:-UNKNOWN}" | xargs)
+
+    EXIT_CODE=$(echo "${EXIT_CODE:-UNKNOWN}" | xargs)
+
+    ELAPSED=$(echo "${ELAPSED:-UNKNOWN}" | xargs)
+
+
+    # --------------------------------------------------------
+    # Find log one final time
+    # --------------------------------------------------------
+
+    if [[ -z "$LOG_FILE" ]]; then
+
+        LOG_FILE=$(find_log_file "$JOB_ID" || true)
+
+    fi
+
+
+    # --------------------------------------------------------
+    # Print final result
+    # --------------------------------------------------------
+
+    echo
+    echo "============================================================"
+    echo " Job Finished"
+    echo "============================================================"
+    echo
+
+    echo "Job name : $NAME"
+    echo "Job ID   : $JOB_ID"
+    echo "State    : $FINAL_STATE"
+    echo "Exit code: $EXIT_CODE"
+    echo "Elapsed  : $ELAPSED"
+
+
+    if [[ -n "$LOG_FILE" ]]; then
+
+        echo "Log      : $LOG_FILE"
+
+    fi
+
+
+    echo
+
+
+    # --------------------------------------------------------
+    # Success
+    # --------------------------------------------------------
+
+    case "$FINAL_STATE" in
+
+        COMPLETED*)
+
+            if [[ "$EXIT_CODE" == "0:0" ]]; then
+
+                echo "$NAME completed successfully."
+                echo
+
+                return 0
+
+            fi
+
+            ;;
+
+    esac
+
+
+    # --------------------------------------------------------
+    # Failure
+    # --------------------------------------------------------
+
+    echo
+    echo "============================================================"
+    echo " ERROR"
+    echo "============================================================"
+    echo
+
+    echo "$NAME failed."
+    echo
+
+    echo "Job ID   : $JOB_ID"
+    echo "State    : $FINAL_STATE"
+    echo "Exit code: $EXIT_CODE"
+    echo "Elapsed  : $ELAPSED"
+
+
+    if [[ -n "$LOG_FILE" ]]; then
+
+        echo "Log      : $LOG_FILE"
+
+    fi
+
+
+    echo
+    echo "Next installation stage will NOT be submitted."
+    echo
+
+
+    # --------------------------------------------------------
+    # Automatically show failure log
+    # --------------------------------------------------------
+
+    show_failure_log "$LOG_FILE"
+
+
+    echo
+    echo "Slurm information:"
+    echo
+    echo "  sacct -j $JOB_ID -X -o JobID,JobName,State,ExitCode,Elapsed"
+    echo
+    echo "  scontrol show job $JOB_ID"
+    echo
+
+
+    exit 1
+}
+
+
+# ============================================================
+# Verify installed module
+#
+# The function:
+#
+#   1. Asks EasyBuild for the expected module name.
+#   2. Runs "module spider" against that name.
+#   3. Falls back to searching by software name.
+#   4. Displays a module load example.
+#
+# ============================================================
+
+verify_module()
+{
+    local EASYCONFIG_PATH="$1"
+    local EASYCONFIG_NAME=""
+
+    local EXPECTED_MODULE=""
+    local SOFTWARE_NAME=""
+    local SPIDER_OUTPUT=""
+    local FOUND_MODULE=""
+
+    EASYCONFIG_NAME=$(basename "$EASYCONFIG_PATH")
+
+
+    echo
+    echo "============================================================"
+    echo " Module verification"
+    echo "============================================================"
+    echo
+
+    echo "EasyConfig:"
+    echo "  $EASYCONFIG_NAME"
+    echo
+
+
+    # --------------------------------------------------------
+    # Refresh module cache if Lmod supports it
+    # --------------------------------------------------------
+
+    module --ignore_cache avail >/dev/null 2>&1 || true
+
+
+    # --------------------------------------------------------
+    # Ask EasyBuild which full module corresponds to this
+    # EasyConfig.
+    #
+    # Example result:
+    #
+    # HISAT2/2.2.1-GCC-13.2.0
+    #
+    # --------------------------------------------------------
+
+    EXPECTED_MODULE=$(
+        eb "$EASYCONFIG_PATH" \
+            --show-full-modules-for \
+            2>/dev/null |
+        grep -v '^[[:space:]]*$' |
+        grep -v '^== ' |
+        grep -v '^INFO' |
+        tail -1 |
+        xargs ||
+        true
+    )
+
+
+    # --------------------------------------------------------
+    # Clean possible "module load" text if returned
+    # --------------------------------------------------------
+
+    EXPECTED_MODULE=$(
+        echo "$EXPECTED_MODULE" |
+        sed -E 's/^[[:space:]]*module[[:space:]]+load[[:space:]]+//' |
+        xargs
+    )
+
+
+    # --------------------------------------------------------
+    # Verify exact module first
+    # --------------------------------------------------------
+
+    if [[ -n "$EXPECTED_MODULE" ]]; then
+
+        echo "Expected module:"
+        echo "  $EXPECTED_MODULE"
+        echo
+
+        echo "Testing:"
+        echo "  module spider $EXPECTED_MODULE"
+        echo
+
+
+        SPIDER_OUTPUT=$(
+            module spider "$EXPECTED_MODULE" 2>&1 ||
+            true
+        )
+
+
+        if echo "$SPIDER_OUTPUT" |
+            grep -Fqi "$EXPECTED_MODULE"; then
+
+
+            echo "============================================================"
+            echo " MODULE AVAILABLE"
+            echo "============================================================"
+            echo
+
+            echo "Module:"
+            echo "  $EXPECTED_MODULE"
+            echo
+
+            echo "Module spider:"
+            echo "  module spider $EXPECTED_MODULE"
+            echo
+
+            echo "Module load example:"
+            echo
+            echo "  module load $EXPECTED_MODULE"
+            echo
+
+
+            # ------------------------------------------------
+            # Optional load test in a subshell.
+            #
+            # This does NOT modify the user's current shell.
+            # ------------------------------------------------
+
+            echo "Testing module load..."
+            echo
+
+
+            if (
+                module purge >/dev/null 2>&1 || true
+
+                module load "$EXPECTED_MODULE" >/dev/null 2>&1
+            ); then
+
+                echo "Module load test: SUCCESS"
+
+            else
+
+                echo "Module load test: FAILED"
+                echo
+                echo "The module is visible to module spider,"
+                echo "but could not be loaded in this shell."
+                echo
+                echo "Run:"
+                echo
+                echo "  module spider $EXPECTED_MODULE"
+                echo
+                echo "to check prerequisite modules."
+
+            fi
+
+
+            echo
+
+            return 0
+
+        fi
+
+    fi
+
+
+    # ========================================================
+    # Fallback
+    #
+    # Determine software name from EasyConfig filename.
+    #
+    # Examples:
+    #
+    # HISAT2-2.2.1-gompi-2024a.eb
+    #       -> HISAT2
+    #
+    # Salmon-1.10.2-GCC-12.3.0.eb
+    #       -> Salmon
+    #
+    # BWA-0.7.17-GCCcore-12.3.0.eb
+    #       -> BWA
+    #
+    # ========================================================
+
+    SOFTWARE_NAME=$(
+        basename "$EASYCONFIG_NAME" .eb |
+        sed -E 's/-[0-9].*$//'
+    )
+
+
+    echo "Exact EasyBuild module name could not be confirmed."
+    echo
+    echo "Falling back to software search:"
+    echo
+    echo "  module spider $SOFTWARE_NAME"
+    echo
+
+
+    SPIDER_OUTPUT=$(
+        module spider "$SOFTWARE_NAME" 2>&1 ||
+        true
+    )
+
+
+    # --------------------------------------------------------
+    # Show spider output
+    # --------------------------------------------------------
+
+    if [[ -n "$SPIDER_OUTPUT" ]]; then
+
+        echo "------------------------------------------------------------"
+        echo "$SPIDER_OUTPUT"
+        echo "------------------------------------------------------------"
+        echo
+
+    fi
+
+
+    # --------------------------------------------------------
+    # Try extracting module/version from spider output
+    #
+    # Matches examples such as:
+    #
+    # HISAT2/2.2.1
+    # HISAT2/2.2.1-GCC-13.2.0
+    #
+    # --------------------------------------------------------
+
+    FOUND_MODULE=$(
+        echo "$SPIDER_OUTPUT" |
+        grep -oiE "${SOFTWARE_NAME}/[^[:space:],:]+" |
+        head -1 |
+        sed 's/[,:]$//' ||
+        true
+    )
+
+
+    if [[ -n "$FOUND_MODULE" ]]; then
+
+
+        echo "============================================================"
+        echo " MODULE AVAILABLE"
+        echo "============================================================"
+        echo
+
+        echo "Found module:"
+        echo "  $FOUND_MODULE"
+        echo
+
+        echo "Module spider:"
+        echo "  module spider $FOUND_MODULE"
+        echo
+
+        echo "Module load example:"
+        echo
+        echo "  module load $FOUND_MODULE"
+        echo
+
+
+        # ----------------------------------------------------
+        # Load test
+        # ----------------------------------------------------
+
+        echo "Testing module load..."
+        echo
+
+
+        if (
+            module purge >/dev/null 2>&1 || true
+
+            module load "$FOUND_MODULE" >/dev/null 2>&1
+        ); then
+
+            echo "Module load test: SUCCESS"
+
+        else
+
+            echo "Module load test: FAILED"
+            echo
+            echo "The module is visible but may require"
+            echo "prerequisite modules."
+            echo
+            echo "Check:"
+            echo
+            echo "  module spider $FOUND_MODULE"
+
+        fi
+
+
+        echo
+
+        return 0
+
+    fi
+
+
+    # --------------------------------------------------------
+    # Search by name only
+    # --------------------------------------------------------
+
+    if echo "$SPIDER_OUTPUT" |
+        grep -Fqi "$SOFTWARE_NAME"; then
+
+
+        echo "============================================================"
+        echo " MODULE FOUND"
+        echo "============================================================"
+        echo
+
+        echo "Software appears in the module tree:"
+        echo
+        echo "  $SOFTWARE_NAME"
+        echo
+
+        echo "Run:"
+        echo
+        echo "  module spider $SOFTWARE_NAME"
+        echo
+        echo "Then load the required version with:"
+        echo
+        echo "  module load ${SOFTWARE_NAME}/<version>"
+        echo
+
+
+        return 0
+
+    fi
+
+
+    # --------------------------------------------------------
+    # Nothing found
+    # --------------------------------------------------------
+
+    echo
+    echo "============================================================"
+    echo " WARNING: MODULE NOT FOUND"
+    echo "============================================================"
+    echo
+
+    echo "The EasyBuild installation jobs completed successfully,"
+    echo "but the module could not be found with module spider."
+    echo
+
+    echo "EasyConfig:"
+    echo "  $EASYCONFIG_NAME"
+    echo
+
+    echo "Software searched:"
+    echo "  $SOFTWARE_NAME"
+    echo
+
+    if [[ -n "$EXPECTED_MODULE" ]]; then
+
+        echo "Expected module:"
+        echo "  $EXPECTED_MODULE"
+        echo
+
+    fi
+
+    echo "Commands to check manually:"
+    echo
+    echo "  module spider $SOFTWARE_NAME"
+
+    if [[ -n "$EXPECTED_MODULE" ]]; then
+        echo "  module spider $EXPECTED_MODULE"
+    fi
+
+    echo
+    echo "  module avail 2>&1 | grep -i '$SOFTWARE_NAME'"
+    echo
+
+    echo "Possible reasons:"
+    echo "  - module tree is not in MODULEPATH"
+    echo "  - Lmod cache has not refreshed"
+    echo "  - EasyBuild module naming differs from EasyConfig name"
+    echo "  - module was installed to a different software stack"
+    echo
+
+    return 1
+}
+
+
+# ============================================================
+# STEP 1
+#
+# Install on icosa_2026_2
+# ============================================================
+
+run_job \
+    "icosa_2026_2" \
+    "$ICOSA_SCRIPT"
+
+
+# ============================================================
+# STEP 2
+#
+# Only submitted when icosa completed successfully.
+# ============================================================
+
+run_job \
+    "2080all_2026_2" \
+    "$ALL2080_SCRIPT"
+
+
+# ============================================================
+# STEP 3
+#
+# Test whether installed module is visible through
+# module spider and print module load example.
+#
+# Verification failure is shown as a warning rather than
+# changing a successful EasyBuild installation into a failed
+# Slurm installation.
+# ============================================================
+
+MODULE_VERIFY_STATUS=0
+
+verify_module "$EASYCONFIG_PATH" || MODULE_VERIFY_STATUS=$?
+
+
+# ============================================================
+# Complete
+# ============================================================
+
+echo
+echo "============================================================"
+echo " EasyBuild installation complete"
+echo "============================================================"
+echo
+
+echo "EasyConfig:"
+echo "  $EASYCONFIG"
+
+echo
+echo "Successfully installed through:"
+echo "  1. icosa_2026_2"
+echo "  2. 2080all_2026_2"
+echo
+
+
+if (( MODULE_VERIFY_STATUS == 0 )); then
+
+    echo "Module verification:"
+    echo "  PASSED"
+    echo
+
+else
+
+    echo "Module verification:"
+    echo "  WARNING - module not visible through module spider"
+    echo
+
+fi
+
+
+echo "============================================================"
+echo " Done"
+echo "============================================================"
+echo
