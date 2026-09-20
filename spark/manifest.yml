@@ -1,5 +1,5 @@
 ---
-name: "Jupyter + Spark [4.0.1]"
+name: "Spark [4.0.1]"
 category: Interactive Apps
 subcategory: IDEs & Notebooks
 role: batch_connect
