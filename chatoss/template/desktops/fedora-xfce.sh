@@ -2,10 +2,14 @@
 # session manager (menus, launchers, appfinder = escape vectors). The app
 # runs in the foreground under `wait`; closing it ends the session.
 
-# Remove any preconfigured monitors
-if [[ -f "${HOME}/.config/monitors.xml" ]]; then
-  mv "${HOME}/.config/monitors.xml" "${HOME}/.config/monitors.xml.bak"
-fi
+# Remove stale display config — xfsettingsd/xfwm4 read monitors.xml and
+# xfce4's displays.xml from the EFFECTIVE XDG_CONFIG_HOME (script.sh
+# redirects it to the scratch app root, not ~/.config). A stale profile
+# shrinks the workarea so "maximized" windows fill only part of the screen.
+_XDG_CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
+rm -f "${_XDG_CFG}/monitors.xml" \
+      "${_XDG_CFG}/xfce4/xfconf/xfce-perchannel-xml/displays.xml" \
+      "${HOME}/.config/monitors.xml"
 
 # Disable startup services
 xfconf-query -c xfce4-session -p /startup/ssh-agent/enabled -n -t bool -s false
@@ -31,30 +35,13 @@ xfsettingsd &
 xfwm4 &
 sleep 1
 
-# Kiosk lockdown — once xfwm4 registers its xfconf channel:
-#  * borderless_maximize → maximized windows lose the titlebar entirely
-#    (no close/minimize buttons to click)
-#  * empty button_layout → no buttons even if a window is unmaximized
-#  * easy_click="" → Alt+drag can't move the window
-#  * clear /xfwm4/custom shortcuts → no Alt+F4 close, Alt+space window
-#    menu, show-desktop, workspace switching
-(
-  for i in $(seq 1 30); do
-    xfconf-query -c xfwm4 -l >/dev/null 2>&1 && break
-    sleep 1
-  done
-  xfconf-query -c xfwm4 -p /general/borderless_maximize -n -t bool -s true 2>/dev/null
-  xfconf-query -c xfwm4 -p /general/button_layout -n -t string -s "" 2>/dev/null \
-    || xfconf-query -c xfwm4 -p /general/button_layout -s "" 2>/dev/null
-  xfconf-query -c xfwm4 -p /general/easy_click -n -t string -s "" 2>/dev/null
-  xfconf-query -c xfwm4 -p /general/workspace_count -n -t int -s 1 2>/dev/null
-  xfconf-query -c xfce4-keyboard-shortcuts -R -r -p /xfwm4/custom 2>/dev/null
-) &
-
 # Watchdog: keep every real window maximized — re-applies each pass so an
 # unmaximized window snaps back (≥400px wide so small dialogs float).
+# Restarts xfwm4 if it dies (without a WM, wmctrl maximize is a no-op and
+# windows float at natural size with no decorations).
 (
   while true; do
+    pgrep -x xfwm4 >/dev/null 2>&1 || xfwm4 --compositor=off >/dev/null 2>&1 &
     while read -r wid _x _y w _h _rest; do
       [ -z "$wid" ] && continue
       [ "${w:-0}" -lt 400 ] && continue
