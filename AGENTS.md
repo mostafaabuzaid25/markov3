@@ -311,9 +311,9 @@ ChatOSS (Tauri/WebKitGTK desktop AI chat client) as an OOD **VNC desktop** app �
 - **Per-user fallback / version-override:** `~/.local/share/ondemand/chatoss/` (symlink → `/scratch/markov3/users/$USER/chatoss`; $HOME quota is small). Layout: `versions/<v>/root/` (payload + `.complete`), `current` symlink, `cache/` (RPM), `data|config/` (XDG), `env/`, `state/`, `logs/`. Resolution: image `chat-oss` → extracted `versions/<v>/root` → download+sha256+extract under `flock` (atomic `.tmp`→rename). Bump `CHATOSS_VERSION`/`CHATOSS_SHA256` in `script.sh.erb` to roll out a release.
 - **ABI gate:** `script.sh` runs `ldd` on the discovered binary plus an `objdump` GLIBC/GLIBCXX check against the container's real versions; unresolved deps fail with the missing libs/symbols listed — no silent image fallback.
 - **Persistence:** Tauri honours `XDG_*` → `chatoss/{data,config,cache}`; pre-existing `~/.local/share/com.chatoss.desktop` data migrates in once.
-- **Session-local Ollama backend (GPU):** the app runs on `markov_gpu` only (`num_gpu ≥ 1`, `--nv` + NVIDIA binds). `before.sh` allocates `OLLAMA_LOCAL_PORT`; `script.sh` stages the shared `/scratch/…/ollama-runtime` binary into `chatoss/bin` (the `/usr/local` bind masks image copies), runs `ollama serve` on `127.0.0.1:$OLLAMA_LOCAL_PORT` with a bounded `/api/version` wait, then `flock`-pulls the form-selected `juliusai/chatoss:<tag>` into `OLLAMA_MODELS` (`/scratch/…/ollama/models`, pre-seeded once from the runtime's `models/`), and warms it via `/api/generate` (non-fatal). `OLLAMA_KEEP_ALIVE=-1`; `kill $OLLAMA_PID` on EXIT.
+- **Session-local Ollama backend (GPU):** the app runs on `markov_gpu` only (`num_gpu ≥ 1`, `--nv` + NVIDIA binds). `before.sh` allocates `OLLAMA_LOCAL_PORT`; `script.sh` stages the shared `/scratch/…/ollama-runtime` binary into `chatoss/bin` (the `/usr/local` bind masks image copies), runs `ollama serve` on `127.0.0.1:$OLLAMA_LOCAL_PORT` with a bounded `/api/version` wait, then `flock`-pulls the form-selected `juliusai/chatoss:<tag>` into `OLLAMA_MODELS` (`/scratch/…/ollama/models`, pre-seeded once from the runtime's `models/`), and warms it via `/api/generate` (non-fatal). `OLLAMA_KEEP_ALIVE=-1`; `kill $OLLAMA_PID` on EXIT. The app may also try to spawn/kill `ollama` itself (its launch server manages the backend) — a watchdog inside the launcher re-runs `ollama serve` whenever `http://$OLLAMA_HOST/api/version` stops answering, so the endpoint stays alive whether our serve or the app's spawn owns the port.
 - **Pre-seeded app config (no sign-in gate):** before the desktop starts, `script.sh` writes `ChatOSS/launch-ollama-host.json` + `launch-default-model.json`, seeds `ChatOSS/custom-providers.json` with the session's OpenAI-compatible endpoint (`…/v1`), and upserts WebKit localStorage keys `chatoss.settings.v1` (merging — only `ollamaHost` is overwritten) and `chatoss.model.v1` via `python3`+sqlite3 (UTF-16-LE `ItemTable`). The app therefore boots with Ollama already configured — the "Get started" cloud-signup gate is bypassed.
-- **Startup:** `before.sh` fixes a symlinked `~/.vnc`; `script.sh` exports a real `PS1` early (Singularity leaks `Singularity> ` into the env — without this, ChatOSS's built-in terminal shows that prompt), logs diagnostics, writes a launcher (`WEBKIT_DISABLE_DMABUF_RENDERER=1` — WebKitGTK's DMABUF path crashes under VNC); `desktops/fedora-xfce.sh` runs xfwm4+xfsettingsd only (no panel/desktop/session = kiosk), a `wmctrl` watchdog maximizes the app window, `exec` waits on it.
+- **Startup:** `before.sh` fixes a symlinked `~/.vnc`; `script.sh` exports a real `PS1` early (Singularity leaks `Singularity> ` into the env — without this, ChatOSS's built-in terminal shows that prompt), logs diagnostics, writes a launcher (`WEBKIT_DISABLE_DMABUF_RENDERER=1` + `LIBGL_ALWAYS_SOFTWARE=1` — WebKitGTK's DMABUF path crashes under VNC and probes the NVIDIA card on GPU nodes → blank webview; software GL fixes it while Ollama still uses CUDA); `desktops/fedora-xfce.sh` runs xfwm4+xfsettingsd only (no panel/desktop/session = kiosk), locks xfwm4 down (borderless_maximize, empty button_layout, `/xfwm4/custom` shortcuts cleared → no close/minimize buttons, no Alt+F4/Alt+space/show-desktop), a `wmctrl` watchdog re-maximizes the app window every pass, `exec` waits on it.
 - **GPU partition** by default; form follows the standard pattern (2 h, 7 cores, 8 GB, `markov_gpu`, 1 GPU) + a `chatoss_model` select (latest/0.5b/1.1b/20b).
 - Dependency resolution for new apps follows the hierarchy in `rule.md`.
 
@@ -347,7 +347,7 @@ Checklist:
 
 ---
 
-## 9. Deployment
+## 10. Deployment
 
 The dev tree is at `/home/mxa1026/ondemand/dev/markov3`. OOD does **not** automatically pick up apps from this directory on the dev node. An administrator must sync them to the OOD web node's app directory (commonly `/var/www/ood/apps/sys/` or the equivalent for this site).
 
@@ -355,7 +355,7 @@ Until an admin deploys, only the developer may see the app, or it may not be vis
 
 ---
 
-## 10. Debugging
+## 11. Debugging
 
 ### 9.1 Session output directory
 
@@ -403,7 +403,7 @@ curl -sS -o /dev/null -w "%{http_code}\n" http://127.0.0.1:$PORT/
 
 ---
 
-## 11. Historical Notes and Decisions
+## 12. Historical Notes and Decisions
 
 - **COPS target changed from `192.168.216.44:443` to `cops.priv.cwru.edu` and back.** `cops.priv.cwru.edu` resolves to the same IP inside the cluster but is not resolvable from all clients. The IP is kept as the upstream target to avoid DNS issues.
 - **COPS proxy evolution:** started as a raw TCP-to-TLS tunnel, became an HTTP/HTTPS reverse proxy, gained WebSocket support, briefly gained response-body URL rewriting for the iDRAC console, then was reverted to the simpler reverse-proxy behavior because response rewriting was fragile and the iDRAC DNS issue is client-side.
@@ -411,7 +411,7 @@ curl -sS -o /dev/null -w "%{http_code}\n" http://127.0.0.1:$PORT/
 
 ---
 
-## 12. References
+## 13. References
 
 - OnDemand `rnode`/`node` reverse proxy docs: `https://osc.github.io/ood-documentation/latest/how-tos/app-development/interactive/view.html`
 - OnDemand batch connect template variables: `https://osc.github.io/ood-documentation/latest/how-tos/app-development/interactive/template.html`

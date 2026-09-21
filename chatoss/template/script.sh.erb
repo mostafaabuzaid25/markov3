@@ -270,8 +270,12 @@ fi
 # Pre-seed ChatOSS config so the app boots straight into a wired session —
 # no "Get started / Sign up" gate, no manual server entry:
 #   launch-ollama-host.json     — Settings ▸ Local Servers ▸ Ollama URL
+#                                  (Ollama also serves the OpenAI-compatible
+#                                  /v1 API — one URL covers both)
 #   launch-default-model.json   — default chat model
-#   custom-providers.json       — Local OpenAI-compatible server list
+#   custom-providers.json       — OpenAI-compatible provider entry
+#                                  ({id,label,baseUrl,apiKey,models,local})
+#                                  pointing at the session Ollama /v1 API
 #   localstorage                — chatoss.settings.v1 / chatoss.model.v1
 # All values are rewritten every launch so the dynamic Ollama port is
 # always current; the rest of the user's settings are preserved.
@@ -281,10 +285,31 @@ mkdir -p "$CHATOSS_DATA/ChatOSS" "$CHATOSS_DATA/localstorage"
 
 printf '"%s"' "$OLLAMA_BASE_URL" > "$CHATOSS_DATA/ChatOSS/launch-ollama-host.json"
 printf '"%s"' "$CHATOSS_MODEL"   > "$CHATOSS_DATA/ChatOSS/launch-default-model.json"
-cat > "$CHATOSS_DATA/ChatOSS/custom-providers.json" <<PROVEOF
-[{"id":"ollama-session","name":"Ollama (this session)","kind":"openai","baseUrl":"${OLLAMA_BASE_URL}/v1","url":"${OLLAMA_BASE_URL}/v1","apiKey":"ollama","enabled":true}]
-PROVEOF
 
+# OpenAI-compatible provider: Ollama natively serves the OpenAI /v1 API
+# (chat/completions, models). Register the session endpoint as a custom
+# provider so ChatOSS treats it as a wired backend.
+python3 - "$CHATOSS_DATA/ChatOSS/custom-providers.json" <<'PYEOF'
+import json, os, sys
+entry = {
+    "id": "ollama-session",
+    "label": "Ollama (session GPU)",
+    "baseUrl": os.environ["OLLAMA_BASE_URL"] + "/v1",
+    "apiKey": "ollama",
+    "models": [os.environ["CHATOSS_MODEL"]],
+    "local": True,
+}
+path = sys.argv[1]
+try:
+    providers = json.load(open(path))
+    if not isinstance(providers, list):
+        providers = []
+except Exception:
+    providers = []
+providers = [p for p in providers if isinstance(p, dict) and p.get("id") != entry["id"]]
+providers.insert(0, entry)
+json.dump(providers, open(path, "w"))
+PYEOF
 python3 - "$CHATOSS_DATA/localstorage/tauri_localhost_0.localstorage" <<'PYEOF'
 import json, os, sqlite3
 path = os.sys.argv[1]
@@ -321,9 +346,26 @@ export XDG_CONFIG_HOME="$XDG_CONFIG_HOME"
 export XDG_CACHE_HOME="$XDG_CACHE_HOME"
 export OLLAMA_HOST="$OLLAMA_HOST"
 export OLLAMA_MODELS="$OLLAMA_MODELS"
-# WebKitGTK's DMABUF renderer requires GPU/GL — under VNC/Xvfb there is
-# none and the webview crashes. Software rendering is the standard fix.
+export OLLAMA_BASE_URL="$OLLAMA_BASE_URL"
+# Ollama watchdog — the app may manage/kill the backend process itself
+# (its launch server spawns `ollama serve` from PATH, which inherits
+# OLLAMA_HOST and can collide on our port). Keep the endpoint alive:
+# if it stops answering, respawn `ollama serve`. If the app's own spawn
+# owns the port, health checks pass and the watchdog stays out of the way.
+(
+  while true; do
+    curl -sf "http://$OLLAMA_HOST/api/version" >/dev/null 2>&1 \
+      || ollama serve >>"$CHATOSS_LOGS/ollama-watchdog.log" 2>&1 &
+    sleep 8
+  done
+) &
+echo "\$(date): ollama watchdog armed on $OLLAMA_HOST"
+# WebKitGTK's DMABUF renderer requires GPU/GL — under VNC there is none
+# and the webview crashes. And on GPU nodes (--nv binds /dev/dri) WebKit
+# otherwise probes the NVIDIA card and renders a blank window — force
+# software GL for the UI. Ollama still uses the GPU via CUDA (unaffected).
 export WEBKIT_DISABLE_DMABUF_RENDERER=1
+export LIBGL_ALWAYS_SOFTWARE=1
 if [ -z "\${DISPLAY:-}" ]; then
     echo "ERROR: DISPLAY not set — desktop not ready"; exit 1
 fi

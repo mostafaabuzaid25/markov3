@@ -86,7 +86,20 @@ python3 "${SESSION_STAGED_DIR:-$PWD}/api_proxy.py" &
 ) &
 
 # --- code-server data root + Cline extension ---
+# Extensions/user-data grow to hundreds of MB — keep the data root on
+# /scratch via a symlink (migrates an existing $HOME copy once).
 CODE_SERVER_DATAROOT="$HOME/.local/share/code-server"
+CODE_SERVER_STORE="/scratch/markov3/users/${USER}/codeserver/code-server"
+if [ -d /scratch/markov3/users ] && [ ! -L "$CODE_SERVER_DATAROOT" ]; then
+    if [ -d "$CODE_SERVER_DATAROOT" ]; then
+        mkdir -p "$CODE_SERVER_STORE"
+        cp -a "$CODE_SERVER_DATAROOT/." "$CODE_SERVER_STORE/" 2>/dev/null
+        rm -rf "$CODE_SERVER_DATAROOT"
+    else
+        mkdir -p "$CODE_SERVER_STORE" "$(dirname "$CODE_SERVER_DATAROOT")"
+    fi
+    ln -sfn "$CODE_SERVER_STORE" "$CODE_SERVER_DATAROOT"
+fi
 EXT_DIR="$CODE_SERVER_DATAROOT/extensions"
 mkdir -p "$EXT_DIR"
 

@@ -16,7 +16,20 @@ if [[ -f "$log_dir" ]]; then
     log_dir="$(dirname "$log_dir")"
 fi
 
+# Large persistent env lives on /scratch — $HOME quota is small and the
+# pip --target install is ~150MB+. The app dir is a scratch symlink.
 TB_ENV="$HOME/.local/share/ondemand/tensorboard"
+TB_STORE="/scratch/markov3/users/${USER}/tensorboard"
+if [ -d /scratch/markov3/users ] && [ ! -L "$TB_ENV" ]; then
+    if [ -d "$TB_ENV" ]; then
+        mkdir -p "$TB_STORE"
+        cp -a "$TB_ENV/." "$TB_STORE/" 2>/dev/null
+        rm -rf "$TB_ENV"
+    else
+        mkdir -p "$TB_STORE" "$(dirname "$TB_ENV")"
+    fi
+    ln -sfn "$TB_STORE" "$TB_ENV"
+fi
 if [ ! -f "$TB_ENV/bin/tensorboard" ]; then
     mkdir -p "$TB_ENV"
     echo "$(date): first launch -- installing tensorboard into $TB_ENV"

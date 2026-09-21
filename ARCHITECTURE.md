@@ -1,7 +1,7 @@
 % AI OOD Apps on Markov3 — Architecture
 
-How the AI/LLM interactive apps (`codeserver`, `ollama`,
-`chatoss` WIP) are built: the request path, the session anatomy,
+How the AI/LLM interactive apps (`codeserver`, `openwebui`,
+`chatoss`) are built: the request path, the session anatomy,
 the Continue↔Ollama wiring, and the failure modes that shaped it.
 
 Hard rule for all of it: see [rule.md](rule.md) — services run **inside**
@@ -172,6 +172,10 @@ whole class of problems. **Deleted**; codeserver is the IDE path.
 | ChatOSS RPM `libwebkit2gtk-4.1` missing | thin package links system WebKitGTK 4.1; RHEL9 ships only webkit2gtk3 (4.0) — not in AppStream/CRB/EPEL | `fedora42-xfce.sif` (Fedora has `webkit2gtk4.1` natively) |
 | `dnf group install Xfce` "nothing provides libnotify…" | UBI public repos lack desktop libs | CWRU Satellite `register.sh` activation key unlocks real RHEL9 repos (needed for RHEL-based defs) |
 | `--fakeroot` build "Error unpacking rpm" | build TMPDIR on /scratch (network FS) | build in Slurm's node-local `$TMPDIR` |
+| ChatOSS terminal shows `Singularity>` prompt | singularity leaks `PS1="Singularity> "` into container env | `export PS1='[\u@\h \W]\$ '` early in `script.sh` — children inherit |
+| ChatOSS "Get started" cloud gate / manual Ollama URL | app has no backend configured on first launch | pre-seed `launch-ollama-host.json`, `custom-providers.json` (`/v1` OpenAI-compat), localStorage `chatoss.settings.v1.ollamaHost`+`chatoss.model.v1` |
+| ChatOSS ollama "not wired / gets killed" | app's launch server spawns `ollama serve` itself from PATH — inherits `OLLAMA_HOST`, collides on the session port, dies | launcher watchdog re-runs `ollama serve` whenever `/api/version` stops answering — endpoint stays up whether our serve or the app's spawn owns the port |
+| VNC kiosk apps closeable/minimizable | xfwm4 titlebar + Alt+F4/Alt+space/show-desktop shortcuts | `borderless_maximize`+empty `button_layout`+cleared `/xfwm4/custom`, watchdog re-maximizes every pass (all single-app VNC sessions; `desktop` stays a normal DE) |
 
 ##  Files that make an app
 

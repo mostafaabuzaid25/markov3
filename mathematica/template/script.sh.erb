@@ -32,6 +32,15 @@ fi
     | while read -r prop; do
         xfconf-query -c xfce4-keyboard-shortcuts -p "$prop" -r -R 2>/dev/null
       done
+  # Kiosk lockdown: no titlebar buttons (button_layout empty), borderless
+  # maximized windows, Alt+drag disabled, all xfwm4 window-op shortcuts
+  # removed (Alt+F4 close, Alt+space menu, show-desktop, workspace keys).
+  xfconf-query -c xfwm4 -p /general/borderless_maximize -n -t bool -s true 2>/dev/null
+  xfconf-query -c xfwm4 -p /general/button_layout -n -t string -s "" 2>/dev/null \
+    || xfconf-query -c xfwm4 -p /general/button_layout -s "" 2>/dev/null
+  xfconf-query -c xfwm4 -p /general/easy_click -n -t string -s "" 2>/dev/null
+  xfconf-query -c xfwm4 -p /general/workspace_count -n -t int -s 1 2>/dev/null
+  xfconf-query -c xfce4-keyboard-shortcuts -R -r -p /xfwm4/custom 2>/dev/null
 ) &
 
 # Mathematica 15.0.1 executable inside the Singularity container
@@ -40,17 +49,14 @@ export PATH="/usr/local/software/mathematica/15.0.1/mathematica/Executables:${PA
 export USE_WOLFRAM_LD_LIBRARY_PATH=1
 
 # Launch Mathematica (WolframNB front end) maximized — the watchdog
-# maximizes each real window once (>=400px wide, so dialogs stay floating).
+# keeps every real window maximized (>=400px wide, so dialogs stay floating).
 WolframNB &
 APP_PID=$!
 (
-  declare -A SEEN
   while kill -0 "$APP_PID" 2>/dev/null; do
     while read -r wid _desk _x _y w _rest; do
       case "$w" in ''|*[!0-9]*) continue;; esac
       [ "$w" -lt 400 ] && continue
-      [ -n "${SEEN[$wid]:-}" ] && continue
-      SEEN[$wid]=1
       wmctrl -i -r "$wid" -b add,maximized_vert,maximized_horz 2>/dev/null
     done < <(wmctrl -lG 2>/dev/null)
     sleep 1

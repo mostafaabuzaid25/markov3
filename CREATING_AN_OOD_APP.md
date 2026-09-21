@@ -307,8 +307,18 @@ See `openwebui/submit.yml.erb` for the exact pattern.
 
 ## 6.5 Dependencies — resolution order (mandatory)
 
-**Never install packages globally on compute nodes.** When your app needs a
-runtime, library, or CLI, resolve in this order (full policy in `rule.md`):
+**The container owns the application's runtime and dependencies; the host
+only launches it.** Never run `pip`/`npm`/`conda`/`mamba` against the OOD
+host. Deps are declared in version-controlled files and live either in the
+image (`containers/<app>/<app>.def` + `requirements.txt`/`package.json`/
+`environment.yml`) or in the app's own persistent env created *inside* the
+container. Always name the manager explicitly —
+`"$ENV/bin/python" -m pip install ...`, never bare `pip`; `npm`/`pnpm`
+inside the container for Node apps. One dependency boundary per app —
+no shared `site-packages`/`node_modules` between apps.
+
+When your app needs a runtime, library, or CLI, resolve in this order
+(full policy in `rule.md`):
 
 1. **Existing module/runtime** — `module spider <pkg>`, `command -v <bin>`;
    `module load` the needed version.

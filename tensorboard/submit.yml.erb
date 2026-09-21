@@ -6,6 +6,12 @@
     end
 
     image = "/usr/local/ha/containers/rhel9-ollama.sif"
+
+    # AI-category apps run on the GPU partition only.
+    nv_flag = ""
+    if Integer(num_gpu) > 0
+        nv_flag = "--nv"
+    end
 %>
 ---
 script:
@@ -41,9 +47,16 @@ batch_connect:
 
     # Session dir + scratch + tmp so the persistent venv and logdirs bind in
     SINGULARITY_BIND="$PWD,$HOME,/scratch,$TMPDIR"
+
+    # Libraries and commands we need to bind into container to support GPU/Nvidia functionality
+    <% if Integer(num_gpu) > 0 %>
+    NVIDIA_DRIVERS=`find  /usr/lib64/ -type f -name "libnv*" -or -name "libcuda*" | tr '\n' ','`
+    NVIDIA_COMMANDS=`find /usr/bin/ -type f -name "nvidia*" | tr '\n' ','`
+    SINGULARITY_BIND="$SINGULARITY_BIND,$NVIDIA_DRIVERS,$NVIDIA_COMMANDS"
+    <% end %>
     export SINGULARITY_BIND
 
     # Inside the container $PWD is $HOME, not the session dir
     export SINGULARITYENV_SESSION_STAGED_DIR="$PWD"
 
-    /usr/local/software/singularity/4.3.1/bin/singularity run <%= image %> /bin/bash container.sh
+    /usr/local/software/singularity/4.3.1/bin/singularity run <%= nv_flag %> <%= image %> /bin/bash container.sh

@@ -43,6 +43,21 @@ only provides Slurm, the Singularity runtime, and bind mounts.
   in-container terminal should run `squeue`/`sbatch`.
 - GPU jobs add `--nv` **and** the NVIDIA lib/bin binds.
 
+## Persistent data placement
+
+- **Models, environments, caches and any multi-MB/GB app data live on
+  `/scratch`, never `$HOME`** (small quota). The app dir
+  `~/.local/share/ondemand/<app>` is a symlink to
+  `/scratch/markov3/users/$USER/<app>` — migrate a pre-existing real
+  directory into the store on first launch, then replace with the
+  symlink (see `chatoss/template/script.sh.erb` for the pattern).
+- `OLLAMA_MODELS=/scratch/markov3/users/$USER/ollama/models`; staged
+  extensions/runtimes under `/scratch/markov3/users/<shared>/`.
+- **Container images** deploy to `/usr/local/ha/containers/` only —
+  `build.slurm` must `mv` exactly the built `<name>.sif` there (build in
+  Slurm's node-local `$TMPDIR`; never on /scratch — fakeroot fails on
+  network FS). Nothing else gets copied to the containers dir.
+
 ## Reference implementations
 
 - Proxy app: `cops/submit.yml.erb`
@@ -52,7 +67,30 @@ only provides Slurm, the Singularity runtime, and bind mounts.
 
 ## Dependency Resolution Rule
 
-OOD apps must not install packages globally on Markov3 compute nodes.
+**The container owns the application runtime and dependencies; the OOD
+host only provides what is needed to launch the container** (Slurm,
+Singularity, Lmod, binds, GPU devices). Never install application
+dependencies on the OOD host OS — no `pip`/`npm`/`conda`/`mamba` runs
+against the host, ever. Dependencies are installed in one of two places:
+
+- **Inside the application's container image** — declared in its
+  version-controlled definition (`containers/<app>/<app>.def`,
+  `requirements.txt`, `package.json`/`package-lock.json`,
+  `environment.yml`). Preferred for pinned production deps — e.g.
+  `containers/relion/relion.def` installs `bioconda::relion` via
+  micromamba at build time so the env is immutable and reproducible.
+- **Inside the app's own persistent environment, created inside the
+  container** — `~/.local/share/ondemand/<app>/{env,venv}` populated at
+  session start by the app script running *in* the container (flock-
+  guarded, version-marked, reused across sessions). Package-manager
+  invocations must name the interpreter/manager explicitly:
+  `"$ENV/bin/python" -m pip install ...` (never bare `pip`), `npm`/`pnpm`
+  inside the container for Node apps, `micromamba` for conda deps.
+
+**Isolation:** each app has its own dependency boundary — never share
+Python `site-packages`, Node modules, or app-specific libraries between
+apps. A dep needed by two apps is installed twice, once per boundary.
+
 When an app needs a runtime, library, compiler, Python package, CLI, or
 supporting dependency, resolve it in this order:
 
@@ -65,12 +103,18 @@ supporting dependency, resolve it in this order:
    provides the dependency, use that copy (e.g. `rhel9-ollama.sif`
    provides Ollama + the Open WebUI venv at `/opt/webui-venv`). Do not
    reinstall per session what the image already ships.
-3. **Micromamba/Mamba** — persistent user-owned env at
-   `~/.local/share/ondemand/<app>/env` (or `/scratch` when large),
-   created once under `flock` with a version marker, reused between
-   sessions. Pinned Python (3.11 where the existing apps prove it).
-   Never touch the user's base conda or write init into
-   `~/.bashrc`/`~/.bash_profile`/`~/.profile`.
+3. **Conda (libmamba solver) / micromamba** — when `module spider`
+   finds no dep, resolve it with conda using the **libmamba** solver
+   (`conda config --set solver libmamba`; the `Miniconda3` module's
+   default) or standalone `micromamba`. Install target is a persistent
+   env at `~/.local/share/ondemand/<app>/env` (or `/scratch` when
+   large) created inside the container under `flock` with a version
+   marker and reused between sessions — or baked into the image's own
+   conda (`/opt/miniconda3`, `conda create -p /opt/<env> -c conda-forge
+   -c bioconda '<channel>::<pkg>'`) when the dep belongs in the
+   container per the core rule. Pinned Python (3.11 where the existing
+   apps prove it). Never touch the user's base conda or write init
+   into `~/.bashrc`/`~/.bash_profile`/`~/.profile`.
 4. **Python venv + pip** — `python -m venv` under the app dir, then
    `"$ENV/bin/python" -m pip install ...` with pinned versions. Never
    `sudo pip`, system Python, `/usr`, `/usr/local`, or uncontrolled
@@ -87,6 +131,10 @@ allowed only inside controlled container image builds.
 ```
 module/runtime → container-provided dep → micromamba env → venv+pip → fail clearly
 ```
+
+**AI-subcategory apps additionally run GPU-only** — `markov_gpu`
+partition, `num_gpu ≥ 1`, `--nv` + NVIDIA binds — see the AI→Ollama rule
+below.
 
 **ABI compatibility:** user-space envs may be bind-mounted into the app
 container, but must be ABI-compatible with the runtime that created them.

@@ -1,22 +1,20 @@
+# Kiosk session for Open WebUI — xfwm4 + xfsettingsd only, no
+# xfce4-session/panel/xfdesktop (menus, launchers, desktop = escape
+# vectors). The kiosk script runs in the foreground; closing it ends
+# the session.
+
 # Remove any preconfigured monitors
 if [[ -f "${HOME}/.config/monitors.xml" ]]; then
   mv "${HOME}/.config/monitors.xml" "${HOME}/.config/monitors.xml.bak"
-fi
-
-# Copy over default panel if doesn't exist, otherwise it will prompt the user
-PANEL_CONFIG="${HOME}/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"
-if [[ ! -e "${PANEL_CONFIG}" ]]; then
-  mkdir -p "$(dirname "${PANEL_CONFIG}")"
-  cp "/etc/xdg/xfce4/panel/default.xml" "${PANEL_CONFIG}"
 fi
 
 # Disable startup services
 xfconf-query -c xfce4-session -p /startup/ssh-agent/enabled -n -t bool -s false
 xfconf-query -c xfce4-session -p /startup/gpg-agent/enabled -n -t bool -s false
 
-# Hide removeable storage icons
-xfconf-query --create --channel xfce4-desktop -p /desktop-icons/file-icons/show-removable -t bool -s false
-xfconf-query --create --channel xfce4-desktop -p /backdrop/screen0/monitorVNC-0/workspace0/last-image -t string -s /usr/share/backgrounds/default.png
+# Clear custom keyboard shortcuts so Alt+F2/appfinder/terminal keys can't
+# spawn other apps (they'd otherwise be restored from the user's xfconf).
+xfconf-query -c xfce4-keyboard-shortcuts -R -r -p /commands/custom 2>/dev/null || true
 
 # Disable useless services on autostart
 AUTOSTART="${HOME}/.config/autostart"
@@ -26,30 +24,46 @@ for service in "pulseaudio" "rhsm-icon" "spice-vdagent" "tracker-extract" "track
   echo -e "[Desktop Entry]\nHidden=true" > "${AUTOSTART}/${service}.desktop"
 done
 
-# Autostart Open WebUI in Firefox kiosk mode
-if [[ -n "${KIOSK_SCRIPT}" ]]; then
-  cat > "${AUTOSTART}/open-webui-kiosk.desktop" <<EOF
-[Desktop Entry]
-Type=Application
-Name=Open WebUI (Ollama)
-Exec=${KIOSK_SCRIPT}
-X-GNOME-Autostart-enabled=true
-EOF
-fi
+# dbus + settings daemon are needed for apps to render correctly
+eval "$(dbus-launch --sh-syntax)" 2>/dev/null || true
+xfsettingsd &
 
-# Run Xfce4 Terminal as login shell (sets proper TERM)
-TERM_CONFIG="${HOME}/.config/xfce4/terminal/terminalrc"
-if [[ ! -e "${TERM_CONFIG}" ]]; then
-  mkdir -p "$(dirname "${TERM_CONFIG}")"
-  sed 's/^ \{4\}//' > "${TERM_CONFIG}" << EOL
-    [Configuration]
-    CommandLoginShell=TRUE
-EOL
-else
-  sed -i \
-    '/^CommandLoginShell=/{h;s/=.*/=TRUE/};${x;/^$/{s//CommandLoginShell=TRUE/;H};x}' \
-    "${TERM_CONFIG}"
-fi
+# Window manager (needed for any windows to be managed/decorated)
+xfwm4 &
+sleep 1
 
-# Start up xfce desktop (block until user logs out of desktop)
-xfce4-session
+# Kiosk lockdown — once xfwm4 registers its xfconf channel:
+#  * borderless_maximize → maximized windows lose the titlebar entirely
+#    (no close/minimize buttons to click)
+#  * empty button_layout → no buttons even if a window is unmaximized
+#  * easy_click="" → Alt+drag can't move the window
+#  * clear /xfwm4/custom shortcuts → no Alt+F4 close, Alt+space window
+#    menu, show-desktop, workspace switching
+(
+  for i in $(seq 1 30); do
+    xfconf-query -c xfwm4 -l >/dev/null 2>&1 && break
+    sleep 1
+  done
+  xfconf-query -c xfwm4 -p /general/borderless_maximize -n -t bool -s true 2>/dev/null
+  xfconf-query -c xfwm4 -p /general/button_layout -n -t string -s "" 2>/dev/null \
+    || xfconf-query -c xfwm4 -p /general/button_layout -s "" 2>/dev/null
+  xfconf-query -c xfwm4 -p /general/easy_click -n -t string -s "" 2>/dev/null
+  xfconf-query -c xfwm4 -p /general/workspace_count -n -t int -s 1 2>/dev/null
+  xfconf-query -c xfce4-keyboard-shortcuts -R -r -p /xfwm4/custom 2>/dev/null
+) &
+
+# Watchdog: keep every real window maximized — re-applies each pass so an
+# unmaximized window snaps back (≥400px wide so small dialogs float).
+(
+  while true; do
+    while read -r wid _x _y w _h _rest; do
+      [ -z "$wid" ] && continue
+      [ "${w:-0}" -lt 400 ] && continue
+      wmctrl -i -r "$wid" -b add,maximized_vert,maximized_horz 2>/dev/null
+    done < <(wmctrl -lG 2>/dev/null)
+    sleep 2
+  done
+) &
+
+# Foreground kiosk app — when it exits, the session (and Slurm job) ends.
+exec "${KIOSK_SCRIPT:?KIOSK_SCRIPT not set by script.sh}"

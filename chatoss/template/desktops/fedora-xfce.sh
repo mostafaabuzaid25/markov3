@@ -31,17 +31,34 @@ xfsettingsd &
 xfwm4 &
 sleep 1
 
-# Watchdog: maximize every real window once it appears (≥400px wide so
-# small dialogs stay floating), then keep watching for new windows.
+# Kiosk lockdown — once xfwm4 registers its xfconf channel:
+#  * borderless_maximize → maximized windows lose the titlebar entirely
+#    (no close/minimize buttons to click)
+#  * empty button_layout → no buttons even if a window is unmaximized
+#  * easy_click="" → Alt+drag can't move the window
+#  * clear /xfwm4/custom shortcuts → no Alt+F4 close, Alt+space window
+#    menu, show-desktop, workspace switching
 (
-  declare -A done_wins
+  for i in $(seq 1 30); do
+    xfconf-query -c xfwm4 -l >/dev/null 2>&1 && break
+    sleep 1
+  done
+  xfconf-query -c xfwm4 -p /general/borderless_maximize -n -t bool -s true 2>/dev/null
+  xfconf-query -c xfwm4 -p /general/button_layout -n -t string -s "" 2>/dev/null \
+    || xfconf-query -c xfwm4 -p /general/button_layout -s "" 2>/dev/null
+  xfconf-query -c xfwm4 -p /general/easy_click -n -t string -s "" 2>/dev/null
+  xfconf-query -c xfwm4 -p /general/workspace_count -n -t int -s 1 2>/dev/null
+  xfconf-query -c xfce4-keyboard-shortcuts -R -r -p /xfwm4/custom 2>/dev/null
+) &
+
+# Watchdog: keep every real window maximized — re-applies each pass so an
+# unmaximized window snaps back (≥400px wide so small dialogs float).
+(
   while true; do
     while read -r wid _x _y w _h _rest; do
       [ -z "$wid" ] && continue
-      [ -n "${done_wins[$wid]:-}" ] && continue
       [ "${w:-0}" -lt 400 ] && continue
       wmctrl -i -r "$wid" -b add,maximized_vert,maximized_horz 2>/dev/null
-      done_wins[$wid]=1
     done < <(wmctrl -lG 2>/dev/null)
     sleep 2
   done

@@ -233,6 +233,17 @@ If the service only understands `127.0.0.1`, use `0.0.0.0` instead so the OOD re
 
 ## 4.5 Dependency Resolution Rule (mandatory)
 
+**The container owns the application runtime and dependencies** — the
+host only provides Slurm, Singularity, Lmod, binds, and GPU devices.
+Never run `pip`/`npm`/`conda`/`mamba` against the OOD host. Deps live in
+the image definition (`containers/<app>/<app>.def`,
+`requirements.txt`/`package.json`/`environment.yml` — version-controlled)
+or in the app's own persistent env created *inside* the container at
+session start. Always name the manager explicitly:
+`"$ENV/bin/python" -m pip install ...` (never bare `pip`), `npm`/`pnpm`
+inside the container for Node apps. Each app has its own dependency
+boundary — no shared site-packages/node_modules between apps.
+
 Every new OOD app resolves dependencies in this order (authoritative copy:
 `rule.md` → "Dependency Resolution Rule"):
 

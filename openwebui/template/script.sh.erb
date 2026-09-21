@@ -3,6 +3,25 @@
 # --- Ollama + Open WebUI services (pre-installed in the image) ---
 # The /usr/local host bind masks the image's /usr/local/bin/ollama, so a
 # copy is extracted to the bound $HOME dir below and put first on PATH.
+
+# Large persistent data lives on /scratch — $HOME quota is small and
+# webui.db + uploads + the firefox profile grow to multiple GB. The app
+# root is a symlink, so every path below resolves there transparently.
+# (Migrates any pre-existing $HOME copy once.)
+OWUI_ROOT="$HOME/.local/share/ondemand/ollama-webui"
+OWUI_STORE="/scratch/markov3/users/${USER}/ollama-webui"
+if [ -d /scratch/markov3/users ] && [ ! -L "$OWUI_ROOT" ]; then
+    if [ -d "$OWUI_ROOT" ]; then
+        echo "$(date): migrating $OWUI_ROOT to $OWUI_STORE (one-time)…"
+        mkdir -p "$OWUI_STORE"
+        cp -a "$OWUI_ROOT/." "$OWUI_STORE/" 2>/dev/null
+        rm -rf "$OWUI_ROOT"
+    else
+        mkdir -p "$OWUI_STORE" "$(dirname "$OWUI_ROOT")"
+    fi
+    ln -sfn "$OWUI_STORE" "$OWUI_ROOT"
+fi
+
 export PATH="$HOME/.local/share/ondemand/ollama-webui/bin:/opt/webui-venv/bin:/opt/ollama/bin:/usr/local/bin:$PATH"
 export DATA_DIR="$HOME/.local/share/ondemand/ollama-webui/data"
 
