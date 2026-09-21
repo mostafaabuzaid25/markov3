@@ -47,11 +47,28 @@ cd "${HOME}"
 #
 set -x
 
-module load relion
+# RELION runs from the bioconda env baked into relion.sif — extracted to
+# /scratch/markov3/users/relion-runtime and bound at its build prefix
+# /opt/relion (submit.yml.erb), so shebangs and $ORIGIN RPATHs resolve.
+# No `module load relion` — there is no such module.
+export PATH="/opt/relion/bin:$PATH"
+# NOTE: no global LD_LIBRARY_PATH=/opt/relion/lib — conda libs could
+# shadow the desktop's. relion_* binaries carry $ORIGIN RPATHs already.
+# Scheme templates come from upstream relion 5.1.0 scripts/Schemes —
+# the bioconda package doesn't ship them; seeded into the store once.
+export RELION_SCRIPT_DIRECTORY=/opt/relion/share/relion
+[ -x /opt/relion/bin/relion_schemegui ] || {
+  echo "ERROR: RELION env missing — /opt/relion not bound or empty." >&2
+  exit 1
+}
 
 # Launch RELION maximized — the watchdog keeps every real window maximized
 # (>=400px wide, so dialogs stay floating). App exit ends the session.
-relion &
+# bioconda ships no classic `relion` maingui binary — relion_schemegui is
+# the RELION 5 GUI (schemes + pipeline). It takes a scheme name; `prep`
+# is the standard preprocessing scheme (copied to ./Schemes/ on first
+# launch, persistent in $HOME).
+relion_schemegui prep &
 APP_PID=$!
 (
   while kill -0 "$APP_PID" 2>/dev/null; do

@@ -62,6 +62,11 @@ batch_connect:
     # Basic paths we need to bind into the container for functionality
     SINGULARITY_BIND="$HOME,/run,/usr/local,/scratch,/mnt/vstor,/var/lib/sss/pipes/,/etc/pam.d/system-auth,$TMPDIR,$TMPDIR/log:/var/log"
 
+    # RELION conda env — extracted once from relion.sif to scratch and
+    # bound at its build prefix so shebangs/RPATHs stay valid inside
+    # this rhel9-xfce desktop image.
+    SINGULARITY_BIND="$SINGULARITY_BIND,/scratch/markov3/users/relion-runtime:/opt/relion"
+
     # Slurm files/paths we need to bind so job control works from Desktop terminal
     SLURM_DIRS="/etc/slurm,/var/run/munge,/usr/lib64/slurm"
     SLURM_COMMANDS="/usr/bin/squeue,/usr/bin/sbatch,/usr/bin/sinfo,/usr/bin/sacct,/usr/bin/sdiag,/usr/bin/sprio,/usr/bin/scontrol"

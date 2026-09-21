@@ -35,6 +35,13 @@ All OOD interactive apps on Markov use Singularity/Apptainer. The interactive se
 - Definition files: `/usr/local/ha/def/` (admin-owned) and `containers/` in this repo
 - Built images: `/usr/local/ha/containers/`
 - Image used by COPS, Ollama, and the reference apps: `rhel9-xfce.sif`
+- `relion.sif` (rockylinux:9 + conda/libmamba `bioconda::relion` → `/opt/relion`):
+  built by `sbatch containers/relion/build.slurm`. The env is also mirrored
+  to `/scratch/markov3/users/relion-runtime` and bound at `/opt/relion`
+  inside the `relion` VNC app — the GUI entry is `relion_schemegui <scheme>`
+  (bioconda ships no `relion` maingui binary); scheme templates live at
+  `/opt/relion/share/relion/Schemes/{prep,proc,amyprep,amyproc}` (copied from
+  the upstream 5.1.0 tag — the package omits them).
 - `rhel9-ollama.sif` — code-server, Open WebUI, TensorBoard (Ollama + Python 3.11 + Firefox)
 - `ubuntu24-xfce.sif` — ChatOSS and other apps needing newer glibc than RHEL 9 (build: `sbatch containers/ubuntu24-xfce/build.slurm`)
 

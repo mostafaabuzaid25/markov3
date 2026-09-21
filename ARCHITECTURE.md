@@ -176,6 +176,8 @@ whole class of problems. **Deleted**; codeserver is the IDE path.
 | ChatOSS "Get started" cloud gate / manual Ollama URL | app has no backend configured on first launch | pre-seed `launch-ollama-host.json`, `custom-providers.json` (`/v1` OpenAI-compat), localStorage `chatoss.settings.v1.ollamaHost`+`chatoss.model.v1` |
 | ChatOSS ollama "not wired / gets killed" | app's launch server spawns `ollama serve` itself from PATH — inherits `OLLAMA_HOST`, collides on the session port, dies | launcher watchdog re-runs `ollama serve` whenever `/api/version` stops answering — endpoint stays up whether our serve or the app's spawn owns the port |
 | VNC kiosk apps closeable/minimizable | xfwm4 titlebar + Alt+F4/Alt+space/show-desktop shortcuts | `borderless_maximize`+empty `button_layout`+cleared `/xfwm4/custom`, watchdog re-maximizes every pass (all single-app VNC sessions; `desktop` stays a normal DE) |
+| relion app: `module load relion` fails + no `relion` binary | no relion module exists; bioconda pkg ships only `relion_*` tools (`relion_schemegui` is the GUI) | extract `/opt/relion` env from `relion.sif` → `/scratch/.../relion-runtime`, bind at `/opt/relion` in the VNC session (prefix preserved → shebangs/RPATHs valid), launch `relion_schemegui prep`; seed upstream `Schemes/` templates + `RELION_SCRIPT_DIRECTORY` |
+| bioconda relion python tools: `bad interpreter` | shebangs keep the conda-build prefix (`/opt/conda/conda-bld/...`) — pkg doesn't rewrite them | sed shebang → `/opt/relion/bin/python3` once in the scratch store |
 
 ##  Files that make an app
 
