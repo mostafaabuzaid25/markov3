@@ -1,37 +1,37 @@
 INFO:    Starting build...
 INFO:    Fetching OCI image...
 INFO:    Extracting OCI image...
-2026/09/20 19:54:44  warn xattr{etc/gshadow} ignoring ENOTSUP on setxattr "user.rootlesscontainers"
-2026/09/20 19:54:44  warn xattr{/scratch/markov3/users/mxa1026/.build-tmp/build-temp-2796175918/rootfs/etc/gshadow} destination filesystem does not support xattrs, further warnings will be suppressed
+2026/09/20 20:08:05  warn xattr{etc/gshadow} ignoring ENOTSUP on setxattr "user.rootlesscontainers"
+2026/09/20 20:08:05  warn xattr{/scratch/markov3/users/mxa1026/.build-tmp/build-temp-3894443680/rootfs/etc/gshadow} destination filesystem does not support xattrs, further warnings will be suppressed
 INFO:    Inserting Singularity configuration...
 INFO:    Running post scriptlet
 + export DEBIAN_FRONTEND=noninteractive
 + apt-get update
-Get:1 http://archive.ubuntu.com/ubuntu noble InRelease [256 kB]
-Get:2 http://security.ubuntu.com/ubuntu noble-security InRelease [126 kB]
-Get:3 http://archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
-Get:4 http://archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
-Get:5 http://security.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1533 kB]
-Get:6 http://archive.ubuntu.com/ubuntu noble/main amd64 Packages [1808 kB]
-Get:7 http://security.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [1801 kB]
-Get:8 http://security.ubuntu.com/ubuntu noble-security/main amd64 Packages [1245 kB]
-Get:9 http://security.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [50.0 kB]
-Get:10 http://archive.ubuntu.com/ubuntu noble/multiverse amd64 Packages [331 kB]
+Get:1 http://security.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+Get:2 http://archive.ubuntu.com/ubuntu noble InRelease [256 kB]
+Get:3 http://security.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1533 kB]
+Get:4 http://archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+Get:5 http://archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+Get:6 http://archive.ubuntu.com/ubuntu noble/restricted amd64 Packages [117 kB]
+Get:7 http://security.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [50.0 kB]
+Get:8 http://security.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [1801 kB]
+Get:9 http://archive.ubuntu.com/ubuntu noble/main amd64 Packages [1808 kB]
+Get:10 http://security.ubuntu.com/ubuntu noble-security/main amd64 Packages [1245 kB]
 Get:11 http://archive.ubuntu.com/ubuntu noble/universe amd64 Packages [19.3 MB]
-Get:12 http://archive.ubuntu.com/ubuntu noble/restricted amd64 Packages [117 kB]
-Get:13 http://archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [56.2 kB]
-Get:14 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [2149 kB]
-Get:15 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1580 kB]
-Get:16 http://archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [1960 kB]
+Get:12 http://archive.ubuntu.com/ubuntu noble/multiverse amd64 Packages [331 kB]
+Get:13 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1580 kB]
+Get:14 http://archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [56.2 kB]
+Get:15 http://archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [1960 kB]
+Get:16 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [2149 kB]
 Get:17 http://archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [36.0 kB]
 Get:18 http://archive.ubuntu.com/ubuntu noble-backports/main amd64 Packages [49.0 kB]
 Get:19 http://archive.ubuntu.com/ubuntu noble-backports/multiverse amd64 Packages [671 B]
-Fetched 32.7 MB in 4s (7683 kB/s)
+Fetched 32.7 MB in 5s (7113 kB/s)
 Reading package lists...
 W: chown to _apt:root of directory /var/lib/apt/lists/partial failed - SetupAPTPartialDirectory (1: Operation not permitted)
 W: chown to _apt:root of directory /var/lib/apt/lists/auxfiles failed - SetupAPTPartialDirectory (1: Operation not permitted)
 W: Download is performed unsandboxed as root as file '/var/lib/apt/lists/partial/archive.ubuntu.com_ubuntu_dists_noble_InRelease' couldn't be accessed by user '_apt'. - pkgAcquire::Run (13: Permission denied)
-+ apt-get install -y --no-install-recommends xfce4 xfce4-terminal dbus-x11 xterm tigervnc-standalone-server tigervnc-tools websockify perl xdg-utils xdg-user-dirs libwebkit2gtk-4.1-0 libjavascriptcoregtk-4.1-0 libegl1 libgl1 libegl-mesa0 libxkbcommon0 fonts-dejavu adwaita-icon-theme-full librsvg2-common gsettings-desktop-schemas libglib2.0-bin curl ca-certificates sudo locales procps psmisc
++ apt-get install -y --no-install-recommends xfce4 xfce4-terminal dbus-x11 xterm tigervnc-standalone-server tigervnc-tools websockify perl xdg-utils xdg-user-dirs wmctrl x11-utils x11-xserver-utils libwebkit2gtk-4.1-0 libjavascriptcoregtk-4.1-0 libegl1 libgl1 libegl-mesa0 libxkbcommon0 fonts-dejavu adwaita-icon-theme-full librsvg2-common gsettings-desktop-schemas libglib2.0-bin curl ca-certificates sudo locales procps psmisc
 Reading package lists...
 Building dependency tree...
 Reading state information...
@@ -82,20 +82,20 @@ The following additional packages will be installed:
   libwayland-cursor0 libwayland-egl1 libwayland-server0 libwebp7 libwebpdemux2
   libwebpmux3 libwnck-3-0 libwnck-3-common libx11-6 libx11-data libx11-xcb1
   libxau6 libxaw7 libxcb-dri3-0 libxcb-glx0 libxcb-present0 libxcb-randr0
-  libxcb-render0 libxcb-shm0 libxcb-sync1 libxcb-util1 libxcb-xfixes0 libxcb1
-  libxcomposite1 libxcursor1 libxdamage1 libxdmcp6 libxext6
-  libxfce4panel-2.0-4 libxfce4ui-2-0 libxfce4ui-common libxfce4ui-utils
-  libxfce4util-common libxfce4util7 libxfconf-0-3 libxfixes3 libxfont2 libxft2
-  libxi6 libxinerama1 libxkbfile1 libxklavier16 libxml2 libxmu6 libxmuu1
-  libxpm4 libxpresent1 libxrandr2 libxrender1 libxres1 libxshmfence1
-  libxslt1.1 libxt6t64 libxtst6 libxxf86vm1 media-types mesa-libgallium
-  netbase openssl perl-base perl-modules-5.38 python3 python3-cffi-backend
-  python3-cryptography python3-deprecated python3-jwcrypto python3-minimal
-  python3-numpy python3-pkg-resources python3-typing-extensions
-  python3-urllib3 python3-websockify python3-wrapt python3.12
-  python3.12-minimal readline-common session-migration shared-mime-info thunar
-  thunar-data tigervnc-common tzdata ubuntu-mono x11-common x11-xkb-utils
-  x11-xserver-utils xauth xbitmaps xdg-dbus-proxy xfce4-appfinder
+  libxcb-render0 libxcb-shape0 libxcb-shm0 libxcb-sync1 libxcb-util1
+  libxcb-xfixes0 libxcb1 libxcomposite1 libxcursor1 libxdamage1 libxdmcp6
+  libxext6 libxfce4panel-2.0-4 libxfce4ui-2-0 libxfce4ui-common
+  libxfce4ui-utils libxfce4util-common libxfce4util7 libxfconf-0-3 libxfixes3
+  libxfont2 libxft2 libxi6 libxinerama1 libxkbfile1 libxklavier16 libxml2
+  libxmu6 libxmuu1 libxpm4 libxpresent1 libxrandr2 libxrender1 libxres1
+  libxshmfence1 libxslt1.1 libxt6t64 libxtst6 libxv1 libxxf86dga1 libxxf86vm1
+  media-types mesa-libgallium netbase openssl perl-base perl-modules-5.38
+  python3 python3-cffi-backend python3-cryptography python3-deprecated
+  python3-jwcrypto python3-minimal python3-numpy python3-pkg-resources
+  python3-typing-extensions python3-urllib3 python3-websockify python3-wrapt
+  python3.12 python3.12-minimal readline-common session-migration
+  shared-mime-info thunar thunar-data tigervnc-common tzdata ubuntu-mono
+  x11-common x11-xkb-utils xauth xbitmaps xdg-dbus-proxy xfce4-appfinder
   xfce4-helpers xfce4-panel xfce4-pulseaudio-plugin xfce4-session
   xfce4-settings xfconf xfdesktop4 xfdesktop4-data xfwm4 xkb-data
 Suggested packages:
@@ -112,19 +112,20 @@ Suggested packages:
   python3-dev python3-pytest python3-setuptools python3-brotli python3-idna
   python3-openssl python3-socks python3.12-venv python3.12-doc binutils
   binfmt-support readline-doc thunar-archive-plugin thunar-media-tags-plugin
-  gvfs-backends xfonts-100dpi | xfonts-75dpi xfonts-scalable nickle cairo-5c
-  xorg-docs-core xfce4-goodies xfce4-power-manager fortune-mod xfonts-cyrillic
+  gvfs-backends xfonts-100dpi | xfonts-75dpi xfonts-scalable mesa-utils nickle
+  cairo-5c xorg-docs-core xfce4-goodies xfce4-power-manager fortune-mod
+  xfonts-cyrillic
 Recommended packages:
   gstreamer1.0-x aspell-en | aspell-dictionary | aspell6a-dictionary
   at-spi2-core libpam-cap dbus enchant-2 liburi-perl libgdk-pixbuf2.0-bin
   gstreamer1.0-gl libgtk-3-bin krb5-locales libldap-common publicsuffix
   libsasl2-modules upower mesa-vulkan-drivers | vulkan-icd
   xdg-desktop-portal-gtk libxfce4util-bin gvfs policykit-1-gnome
-  | polkit-1-auth-agent thunar-volman tumbler udisks2 xfonts-base
-  libfile-mimeinfo-perl libnet-dbus-perl libx11-protocol-perl x11-utils
-  desktop-base tango-icon-theme xfce4-notifyd xorg pavucontrol pulseaudio
-  | pipewire-pulse default-logind | logind light-locker | xfce4-screensaver
-  | xscreensaver | gnome-screensaver | mate-screensaver systemd-sysv colord
+  | polkit-1-auth-agent thunar-volman tumbler udisks2 xfonts-base luit
+  libfile-mimeinfo-perl libnet-dbus-perl libx11-protocol-perl desktop-base
+  tango-icon-theme xfce4-notifyd xorg pavucontrol pulseaudio | pipewire-pulse
+  default-logind | logind light-locker | xfce4-screensaver | xscreensaver
+  | gnome-screensaver | mate-screensaver systemd-sysv colord
   elementary-xfce-icon-theme greybird-gtk-theme xiccd luit | x11-utils
 The following NEW packages will be installed:
   adwaita-icon-theme at-spi2-common bubblewrap ca-certificates cpp cpp-13
@@ -174,29 +175,30 @@ The following NEW packages will be installed:
   libwayland-cursor0 libwayland-egl1 libwayland-server0 libwebkit2gtk-4.1-0
   libwebp7 libwebpdemux2 libwebpmux3 libwnck-3-0 libwnck-3-common libx11-6
   libx11-data libx11-xcb1 libxau6 libxaw7 libxcb-dri3-0 libxcb-glx0
-  libxcb-present0 libxcb-randr0 libxcb-render0 libxcb-shm0 libxcb-sync1
-  libxcb-util1 libxcb-xfixes0 libxcb1 libxcomposite1 libxcursor1 libxdamage1
-  libxdmcp6 libxext6 libxfce4panel-2.0-4 libxfce4ui-2-0 libxfce4ui-common
-  libxfce4ui-utils libxfce4util-common libxfce4util7 libxfconf-0-3 libxfixes3
-  libxfont2 libxft2 libxi6 libxinerama1 libxkbcommon0 libxkbfile1
-  libxklavier16 libxml2 libxmu6 libxmuu1 libxpm4 libxpresent1 libxrandr2
-  libxrender1 libxres1 libxshmfence1 libxslt1.1 libxt6t64 libxtst6 libxxf86vm1
-  locales media-types mesa-libgallium netbase openssl perl perl-modules-5.38
-  psmisc python3 python3-cffi-backend python3-cryptography python3-deprecated
-  python3-jwcrypto python3-minimal python3-numpy python3-pkg-resources
-  python3-typing-extensions python3-urllib3 python3-websockify python3-wrapt
-  python3.12 python3.12-minimal readline-common session-migration
-  shared-mime-info sudo thunar thunar-data tigervnc-common
-  tigervnc-standalone-server tigervnc-tools tzdata ubuntu-mono websockify
-  x11-common x11-xkb-utils x11-xserver-utils xauth xbitmaps xdg-dbus-proxy
-  xdg-user-dirs xdg-utils xfce4 xfce4-appfinder xfce4-helpers xfce4-panel
-  xfce4-pulseaudio-plugin xfce4-session xfce4-settings xfce4-terminal xfconf
-  xfdesktop4 xfdesktop4-data xfwm4 xkb-data xterm
+  libxcb-present0 libxcb-randr0 libxcb-render0 libxcb-shape0 libxcb-shm0
+  libxcb-sync1 libxcb-util1 libxcb-xfixes0 libxcb1 libxcomposite1 libxcursor1
+  libxdamage1 libxdmcp6 libxext6 libxfce4panel-2.0-4 libxfce4ui-2-0
+  libxfce4ui-common libxfce4ui-utils libxfce4util-common libxfce4util7
+  libxfconf-0-3 libxfixes3 libxfont2 libxft2 libxi6 libxinerama1 libxkbcommon0
+  libxkbfile1 libxklavier16 libxml2 libxmu6 libxmuu1 libxpm4 libxpresent1
+  libxrandr2 libxrender1 libxres1 libxshmfence1 libxslt1.1 libxt6t64 libxtst6
+  libxv1 libxxf86dga1 libxxf86vm1 locales media-types mesa-libgallium netbase
+  openssl perl perl-modules-5.38 psmisc python3 python3-cffi-backend
+  python3-cryptography python3-deprecated python3-jwcrypto python3-minimal
+  python3-numpy python3-pkg-resources python3-typing-extensions
+  python3-urllib3 python3-websockify python3-wrapt python3.12
+  python3.12-minimal readline-common session-migration shared-mime-info sudo
+  thunar thunar-data tigervnc-common tigervnc-standalone-server tigervnc-tools
+  tzdata ubuntu-mono websockify wmctrl x11-common x11-utils x11-xkb-utils
+  x11-xserver-utils xauth xbitmaps xdg-dbus-proxy xdg-user-dirs xdg-utils
+  xfce4 xfce4-appfinder xfce4-helpers xfce4-panel xfce4-pulseaudio-plugin
+  xfce4-session xfce4-settings xfce4-terminal xfconf xfdesktop4
+  xfdesktop4-data xfwm4 xkb-data xterm
 The following packages will be upgraded:
   perl-base
-1 upgraded, 327 newly installed, 0 to remove and 0 not upgraded.
-Need to get 184 MB of archives.
-After this operation, 762 MB of additional disk space will be used.
+1 upgraded, 332 newly installed, 0 to remove and 0 not upgraded.
+Need to get 185 MB of archives.
+After this operation, 763 MB of additional disk space will be used.
 Get:1 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 perl-base amd64 5.38.2-3.2ubuntu0.6 [1826 kB]
 Get:2 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libpython3.12-minimal amd64 3.12.3-1ubuntu0.17 [839 kB]
 Get:3 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libexpat1 amd64 2.6.1-2ubuntu0.4 [88.2 kB]
@@ -489,44 +491,49 @@ Get:289 http://archive.ubuntu.com/ubuntu noble/main amd64 libxt6t64 amd64 1:1.2.
 Get:290 http://archive.ubuntu.com/ubuntu noble/main amd64 libxmu6 amd64 2:1.1.3-3build2 [47.6 kB]
 Get:291 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libxpm4 amd64 1:3.5.17-1ubuntu0.24.04.1 [36.7 kB]
 Get:292 http://archive.ubuntu.com/ubuntu noble/main amd64 libxaw7 amd64 2:1.0.14-1build2 [187 kB]
-Get:293 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 libxfce4panel-2.0-4 amd64 4.18.4-1ubuntu0.1 [37.0 kB]
-Get:294 http://archive.ubuntu.com/ubuntu noble/universe amd64 libxfce4ui-utils amd64 4.18.4-1build4 [70.2 kB]
-Get:295 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libxfont2 amd64 1:2.0.6-1+deb13u1build0.24.04.2 [94.0 kB]
-Get:296 http://archive.ubuntu.com/ubuntu noble/main amd64 libxft2 amd64 2.3.6-1build1 [45.3 kB]
-Get:297 http://archive.ubuntu.com/ubuntu noble/main amd64 libxkbfile1 amd64 1:1.1.0-1build4 [70.0 kB]
-Get:298 http://archive.ubuntu.com/ubuntu noble/main amd64 x11-xkb-utils amd64 7.7+8build2 [170 kB]
-Get:299 http://archive.ubuntu.com/ubuntu noble/main amd64 libxklavier16 amd64 5.4-5build2 [43.2 kB]
-Get:300 http://archive.ubuntu.com/ubuntu noble/universe amd64 libxpresent1 amd64 1.0.0-2build2 [7380 B]
-Get:301 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 python3-cryptography amd64 41.0.7-4ubuntu0.4 [815 kB]
-Get:302 http://archive.ubuntu.com/ubuntu noble/main amd64 python3-wrapt amd64 1.15.0-2build3 [34.8 kB]
-Get:303 http://archive.ubuntu.com/ubuntu noble/universe amd64 python3-deprecated all 1.2.14-1 [10.5 kB]
-Get:304 http://archive.ubuntu.com/ubuntu noble/main amd64 python3-typing-extensions all 4.10.0-1 [60.7 kB]
-Get:305 http://archive.ubuntu.com/ubuntu noble/universe amd64 python3-jwcrypto all 1.5.4-1 [31.9 kB]
-Get:306 http://archive.ubuntu.com/ubuntu noble/main amd64 python3-numpy amd64 1:1.26.4+ds-6ubuntu1 [4437 kB]
-Get:307 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 python3-urllib3 all 2.0.7-1ubuntu0.7 [95.4 kB]
-Get:308 http://archive.ubuntu.com/ubuntu noble/main amd64 python3-websockify amd64 0.10.0+dfsg1-5build2 [42.2 kB]
-Get:309 http://archive.ubuntu.com/ubuntu noble/universe amd64 thunar amd64 4.18.8-1build3 [338 kB]
-Get:310 http://archive.ubuntu.com/ubuntu noble/universe amd64 tigervnc-common amd64 1.13.1+dfsg-2build2 [84.4 kB]
-Get:311 http://archive.ubuntu.com/ubuntu noble/universe amd64 tigervnc-standalone-server amd64 1.13.1+dfsg-2build2 [1142 kB]
-Get:312 http://archive.ubuntu.com/ubuntu noble/universe amd64 tigervnc-tools amd64 1.13.1+dfsg-2build2 [17.6 kB]
-Get:313 http://archive.ubuntu.com/ubuntu noble/universe amd64 websockify amd64 0.10.0+dfsg1-5build2 [24.3 kB]
-Get:314 http://archive.ubuntu.com/ubuntu noble/main amd64 x11-xserver-utils amd64 7.7+10build2 [169 kB]
-Get:315 http://archive.ubuntu.com/ubuntu noble/main amd64 xbitmaps all 1.1.1-2.2 [22.4 kB]
-Get:316 http://archive.ubuntu.com/ubuntu noble/main amd64 xdg-utils all 1.1.3-4.1ubuntu3 [62.0 kB]
-Get:317 http://archive.ubuntu.com/ubuntu noble/universe amd64 xfce4-appfinder amd64 4.18.0-1build2 [164 kB]
-Get:318 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 xfce4-panel amd64 4.18.4-1ubuntu0.1 [820 kB]
-Get:319 http://archive.ubuntu.com/ubuntu noble/universe amd64 xfce4-pulseaudio-plugin amd64 0.4.8-1build2 [98.8 kB]
-Get:320 http://archive.ubuntu.com/ubuntu noble/universe amd64 xfce4-helpers amd64 4.18.4-0ubuntu3 [23.7 kB]
-Get:321 http://archive.ubuntu.com/ubuntu noble/universe amd64 xfce4-settings amd64 4.18.4-0ubuntu3 [869 kB]
-Get:322 http://archive.ubuntu.com/ubuntu noble/universe amd64 xfce4-session amd64 4.18.3-1build2 [333 kB]
-Get:323 http://archive.ubuntu.com/ubuntu noble/universe amd64 xfdesktop4-data all 4.18.1-1build3 [1067 kB]
-Get:324 http://archive.ubuntu.com/ubuntu noble/universe amd64 xfdesktop4 amd64 4.18.1-1build3 [173 kB]
-Get:325 http://archive.ubuntu.com/ubuntu noble/universe amd64 xfwm4 amd64 4.18.0-1build3 [472 kB]
-Get:326 http://archive.ubuntu.com/ubuntu noble/universe amd64 xfce4 all 4.18 [4570 B]
-Get:327 http://archive.ubuntu.com/ubuntu noble/universe amd64 xfce4-terminal amd64 1.1.3-1build1 [421 kB]
-Get:328 http://archive.ubuntu.com/ubuntu noble/universe amd64 xterm amd64 390-1ubuntu3 [883 kB]
+Get:293 http://archive.ubuntu.com/ubuntu noble/main amd64 libxcb-shape0 amd64 1.15-1ubuntu2 [6100 B]
+Get:294 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 libxfce4panel-2.0-4 amd64 4.18.4-1ubuntu0.1 [37.0 kB]
+Get:295 http://archive.ubuntu.com/ubuntu noble/universe amd64 libxfce4ui-utils amd64 4.18.4-1build4 [70.2 kB]
+Get:296 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libxfont2 amd64 1:2.0.6-1+deb13u1build0.24.04.2 [94.0 kB]
+Get:297 http://archive.ubuntu.com/ubuntu noble/main amd64 libxft2 amd64 2.3.6-1build1 [45.3 kB]
+Get:298 http://archive.ubuntu.com/ubuntu noble/main amd64 libxkbfile1 amd64 1:1.1.0-1build4 [70.0 kB]
+Get:299 http://archive.ubuntu.com/ubuntu noble/main amd64 x11-xkb-utils amd64 7.7+8build2 [170 kB]
+Get:300 http://archive.ubuntu.com/ubuntu noble/main amd64 libxklavier16 amd64 5.4-5build2 [43.2 kB]
+Get:301 http://archive.ubuntu.com/ubuntu noble/universe amd64 libxpresent1 amd64 1.0.0-2build2 [7380 B]
+Get:302 http://archive.ubuntu.com/ubuntu noble/main amd64 libxv1 amd64 2:1.0.11-1.1build1 [10.7 kB]
+Get:303 http://archive.ubuntu.com/ubuntu noble/main amd64 libxxf86dga1 amd64 2:1.1.5-1build1 [11.6 kB]
+Get:304 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 python3-cryptography amd64 41.0.7-4ubuntu0.4 [815 kB]
+Get:305 http://archive.ubuntu.com/ubuntu noble/main amd64 python3-wrapt amd64 1.15.0-2build3 [34.8 kB]
+Get:306 http://archive.ubuntu.com/ubuntu noble/universe amd64 python3-deprecated all 1.2.14-1 [10.5 kB]
+Get:307 http://archive.ubuntu.com/ubuntu noble/main amd64 python3-typing-extensions all 4.10.0-1 [60.7 kB]
+Get:308 http://archive.ubuntu.com/ubuntu noble/universe amd64 python3-jwcrypto all 1.5.4-1 [31.9 kB]
+Get:309 http://archive.ubuntu.com/ubuntu noble/main amd64 python3-numpy amd64 1:1.26.4+ds-6ubuntu1 [4437 kB]
+Get:310 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 python3-urllib3 all 2.0.7-1ubuntu0.7 [95.4 kB]
+Get:311 http://archive.ubuntu.com/ubuntu noble/main amd64 python3-websockify amd64 0.10.0+dfsg1-5build2 [42.2 kB]
+Get:312 http://archive.ubuntu.com/ubuntu noble/universe amd64 thunar amd64 4.18.8-1build3 [338 kB]
+Get:313 http://archive.ubuntu.com/ubuntu noble/universe amd64 tigervnc-common amd64 1.13.1+dfsg-2build2 [84.4 kB]
+Get:314 http://archive.ubuntu.com/ubuntu noble/universe amd64 tigervnc-standalone-server amd64 1.13.1+dfsg-2build2 [1142 kB]
+Get:315 http://archive.ubuntu.com/ubuntu noble/universe amd64 tigervnc-tools amd64 1.13.1+dfsg-2build2 [17.6 kB]
+Get:316 http://archive.ubuntu.com/ubuntu noble/universe amd64 websockify amd64 0.10.0+dfsg1-5build2 [24.3 kB]
+Get:317 http://archive.ubuntu.com/ubuntu noble/universe amd64 wmctrl amd64 1.07-7ubuntu3 [19.8 kB]
+Get:318 http://archive.ubuntu.com/ubuntu noble/main amd64 x11-utils amd64 7.7+6build2 [189 kB]
+Get:319 http://archive.ubuntu.com/ubuntu noble/main amd64 x11-xserver-utils amd64 7.7+10build2 [169 kB]
+Get:320 http://archive.ubuntu.com/ubuntu noble/main amd64 xbitmaps all 1.1.1-2.2 [22.4 kB]
+Get:321 http://archive.ubuntu.com/ubuntu noble/main amd64 xdg-utils all 1.1.3-4.1ubuntu3 [62.0 kB]
+Get:322 http://archive.ubuntu.com/ubuntu noble/universe amd64 xfce4-appfinder amd64 4.18.0-1build2 [164 kB]
+Get:323 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 xfce4-panel amd64 4.18.4-1ubuntu0.1 [820 kB]
+Get:324 http://archive.ubuntu.com/ubuntu noble/universe amd64 xfce4-pulseaudio-plugin amd64 0.4.8-1build2 [98.8 kB]
+Get:325 http://archive.ubuntu.com/ubuntu noble/universe amd64 xfce4-helpers amd64 4.18.4-0ubuntu3 [23.7 kB]
+Get:326 http://archive.ubuntu.com/ubuntu noble/universe amd64 xfce4-settings amd64 4.18.4-0ubuntu3 [869 kB]
+Get:327 http://archive.ubuntu.com/ubuntu noble/universe amd64 xfce4-session amd64 4.18.3-1build2 [333 kB]
+Get:328 http://archive.ubuntu.com/ubuntu noble/universe amd64 xfdesktop4-data all 4.18.1-1build3 [1067 kB]
+Get:329 http://archive.ubuntu.com/ubuntu noble/universe amd64 xfdesktop4 amd64 4.18.1-1build3 [173 kB]
+Get:330 http://archive.ubuntu.com/ubuntu noble/universe amd64 xfwm4 amd64 4.18.0-1build3 [472 kB]
+Get:331 http://archive.ubuntu.com/ubuntu noble/universe amd64 xfce4 all 4.18 [4570 B]
+Get:332 http://archive.ubuntu.com/ubuntu noble/universe amd64 xfce4-terminal amd64 1.1.3-1build1 [421 kB]
+Get:333 http://archive.ubuntu.com/ubuntu noble/universe amd64 xterm amd64 390-1ubuntu3 [883 kB]
 debconf: delaying package configuration, since apt-utils is not installed
-Fetched 184 MB in 13s (14.2 MB/s)
+Fetched 185 MB in 14s (13.3 MB/s)
 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 4381 files and directories currently installed.)
 Preparing to unpack .../perl-base_5.38.2-3.2ubuntu0.6_amd64.deb ...
 Unpacking perl-base (5.38.2-3.2ubuntu0.6) over (5.38.2-3.2ubuntu0.4) ...

@@ -93,7 +93,16 @@ extract_chatoss() {
     return $rc
 }
 
-if [ -x "$CHATOSS_APP_DIR/AppRun" ] && [ -f "$CHATOSS_APP_DIR/.complete" ]; then
+# Prefer the ChatOSS .deb baked into the image (zero runtime install);
+# fall back to the per-user extracted AppImage — which also serves as the
+# version-override path when CHATOSS_VERSION is newer than the image.
+# CHATOSS_RUN = what we exec, CHATOSS_BIN = ELF used for the ldd check.
+if command -v chat-oss >/dev/null 2>&1; then
+    CHATOSS_RUN="$(command -v chat-oss)"
+    CHATOSS_BIN="$CHATOSS_RUN"
+    echo "$(date): using image-provided ChatOSS ($CHATOSS_RUN)"
+elif [ -x "$CHATOSS_APP_DIR/AppRun" ] && [ -f "$CHATOSS_APP_DIR/.complete" ]; then
+    CHATOSS_RUN="$CHATOSS_APP_DIR/AppRun"
     echo "$(date): reusing existing ChatOSS $CHATOSS_VERSION ($CHATOSS_APP_DIR)"
 else
     rm -rf "$CHATOSS_APP_DIR"   # drop any incomplete/partial extraction only
@@ -114,9 +123,10 @@ else
     fi
     extract_chatoss "$SRC" \
         || fail "AppImage extraction failed for $SRC — corrupt or incompatible file?"
+    CHATOSS_RUN="$CHATOSS_APP_DIR/AppRun"
 fi
 
-[ -x "$CHATOSS_APP_DIR/AppRun" ] || fail "AppRun missing after install at $CHATOSS_APP_DIR"
+[ -x "$CHATOSS_RUN" ] || fail "ChatOSS executable missing: $CHATOSS_RUN"
 
 # Verify the extracted binary's shared-library deps resolve inside the
 # container before we ever try to launch it on the desktop.
@@ -124,7 +134,8 @@ MISSING="$(ldd "$CHATOSS_BIN" 2>/dev/null | awk '/not found/{print $1}' | sort -
 if [ -n "$MISSING" ]; then
     fail "ChatOSS dependencies missing inside ${CHATOSS_IMAGE:-container}: $MISSING — rebuild the image with these libraries."
 fi
-echo "$(date): dependency check OK — chat-oss libs resolved"
+echo "$(date): dependency check OK — $CHATOSS_BIN libs resolved"
+
 
 # ---------------------------------------------------------------------------
 # Persistent user environment (survives sessions; lives in $HOME).
@@ -162,7 +173,7 @@ export WEBKIT_DISABLE_DMABUF_RENDERER=1
 if [ -z "\${DISPLAY:-}" ]; then
     echo "ERROR: DISPLAY not set — desktop not ready"; exit 1
 fi
-exec "$CHATOSS_APP_DIR/AppRun"
+exec "$CHATOSS_RUN"
 LAUNCHEOF
 chmod +x "$PWD/chatoss-launch.sh"
 export CHATOSS_LAUNCHER="$PWD/chatoss-launch.sh"

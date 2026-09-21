@@ -16,17 +16,43 @@ if [[ "$VERSION_ID" < "9" ]]; then
   xfwm4 --compositor=off --daemon --sm-client-disable
   xsetroot -solid "#D3D3D3"
   xfsettingsd --sm-client-disable
-  xfce4-panel --sm-client-disable &
 else
   xfwm4 --compositor=off --sm-client-disable &
   xsetroot -solid "#D3D3D3"
   xfsettingsd --sm-client-disable &
-  xfce4-panel --sm-client-disable &
 fi
+
+# Kiosk lockdown: no xfce4-panel/xfdesktop/appfinder — the app IS the
+# session; when it exits the session ends. Remove shortcuts that could
+# launch other applications (Alt+F2 appfinder, terminal bindings).
+(
+  sleep 4
+  xfconf-query -c xfce4-keyboard-shortcuts -l -v 2>/dev/null \
+    | awk '/\/custom\// && $2 ~ /xfce4-popup|terminal|xterm|appfinder|exo-open/ {print $1}' \
+    | while read -r prop; do
+        xfconf-query -c xfce4-keyboard-shortcuts -p "$prop" -r -R 2>/dev/null
+      done
+) &
 
 # MATLAB preferences and R2025a executable inside the Singularity container
 source /usr/local/software/matlab/matlab-prefdir.sh
 export PATH="$PATH:/usr/local/software/matlab/R2025a/bin"
 
-# Launch MATLAB
-matlab -desktop
+# Launch MATLAB maximized — the watchdog maximizes each real window once
+# (>=400px wide, so dialogs stay floating). App exit ends the session.
+matlab -desktop &
+APP_PID=$!
+(
+  declare -A SEEN
+  while kill -0 "$APP_PID" 2>/dev/null; do
+    while read -r wid _desk _x _y w _rest; do
+      case "$w" in ''|*[!0-9]*) continue;; esac
+      [ "$w" -lt 400 ] && continue
+      [ -n "${SEEN[$wid]:-}" ] && continue
+      SEEN[$wid]=1
+      wmctrl -i -r "$wid" -b add,maximized_vert,maximized_horz 2>/dev/null
+    done < <(wmctrl -lG 2>/dev/null)
+    sleep 1
+  done
+) &
+wait "$APP_PID"

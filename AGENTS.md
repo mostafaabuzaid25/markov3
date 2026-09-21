@@ -312,6 +312,8 @@ ChatOSS (Tauri/WebKitGTK desktop AI chat client) as an OOD **VNC desktop** app �
 - **Binds:** `$HOME,/run,/scratch,/mnt/vstor,/var/lib/sss/pipes,/etc/pam.d/system-auth,$TMPDIR,$TMPDIR/log:/var/log` + Slurm binds (desktop terminal `squeue`/`sbatch`). **No `/usr/local`** — it would shadow the Ubuntu image's newer libs, defeating the whole point of the image.
 - **Startup:** `before.sh` fixes a symlinked `~/.vnc`; `script.sh` logs diagnostics (node/image/glibc), gates on glibc ≥2.35, verifies `ldd` deps of `chat-oss`, writes a launcher, and `desktops/ubuntu24-xfce.sh` autostarts it via `~/.config/autostart/chatoss.desktop` once XFCE/DBus are up.
 - **CPU-only** by default (it's a desktop client); form follows the standard resource pattern.
+- **Kiosk:** like all single-app desktops (matlab, mathematica, paraview, relion, ansys_workbench) it runs `xfwm4`+`xfsettingsd` only — no panel/desktop/appfinder; a `wmctrl` watchdog keeps the app maximized; app exit ends the session. See `rule.md` §Kiosk.
+- **Deb vs AppImage:** the image bakes `ChatOSS_<ver>_amd64.deb` (native Ubuntu package — the RPM can't help since RHEL 9's glibc is the blocker). If the image lacks it, `script.sh` falls back to the per-user AppImage extraction, which is also the version-override path.
 - Dependency resolution for new apps follows the hierarchy in `rule.md` (module → mamba → venv → pip-in-env → image).
 
 ---
