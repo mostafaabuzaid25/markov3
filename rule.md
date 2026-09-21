@@ -88,3 +88,14 @@ changed. Normal launches reuse the existing environment.
 FUSE mounts are not permitted on Markov3 compute nodes — AppImages must be
 extracted (`--appimage-extract`) and run from `squashfs-root/AppRun`, never
 executed directly. See `chatoss/template/script.sh.erb` for the pattern.
+
+### Kiosk rule for single-app desktops
+
+GUI apps whose tile is the whole product (matlab, mathematica, paraview,
+relion, ansys_workbench, chatoss) run **kiosked**: `xfwm4` + `xfsettingsd`
+only — **no `xfce4-panel`, `xfdesktop`, or `xfce4-session`** (panel menus,
+desktop right-click, and the appfinder are escape vectors). A `wmctrl`
+watchdog maximizes each real window once (≥400px wide, so dialogs stay
+floating), and `xfce4-keyboard-shortcuts` custom bindings are cleared so
+Alt+F2/terminal keys can't spawn other apps. The app runs under `wait` —
+closing it ends the session.
