@@ -198,6 +198,12 @@ user_pref("browser.aboutwelcome.enabled", false);
 user_pref("browser.sessionstore.resume_from_crash", false);
 user_pref("datareporting.policy.dataSubmissionEnabled", false);
 user_pref("toolkit.telemetry.reportingpolicy.firstRun", false);
+// Software rendering: on GPU nodes (--nv binds /dev/dri) Firefox probes
+// the NVIDIA card and renders a black kiosk window — force software
+// WebRender/canvas. Same fix class as ChatOSS's LIBGL_ALWAYS_SOFTWARE.
+user_pref("gfx.webrender.software", true);
+user_pref("gfx.canvas.accelerated", false);
+user_pref("layers.acceleration.disabled", true);
 // Kiosk lock-in: route ALL web traffic through a dead proxy so external
 // links can never navigate away from the app. Exempt only localhost and
 // the model registries (ollama.com, huggingface.co) so the catalog can
@@ -213,6 +219,8 @@ user_pref("network.proxy.socks_version", 5);
 user_pref("network.proxy.share_proxy_settings", true);
 user_pref("network.proxy.no_proxies_on", "localhost, 127.0.0.1, ::1, ollama.com, .ollama.com, huggingface.co, .huggingface.co, hf.co, .hf.co, cas-bridge.xethub.hf.co, .xethub.hf.co, cdn-lfs.huggingface.co, .cdn-lfs.huggingface.co");
 PREFS
+[ -z "\${DISPLAY:-}" ] && { echo "ERROR: DISPLAY not set — desktop not ready"; exit 1; }
+export LIBGL_ALWAYS_SOFTWARE=1
 exec firefox --kiosk --profile "\$PROFILE" "file://$PWD/loading.html"
 KIOSKEOF
 chmod +x "$PWD/kiosk.sh"

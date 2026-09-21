@@ -71,7 +71,7 @@ export RELION_SCRIPT_DIRECTORY=/opt/relion/share/relion
 relion_schemegui prep &
 APP_PID=$!
 (
-  while kill -0 "$APP_PID" 2>/dev/null; do
+  while true; do  # session-lifetime: wrapper scripts can exec/fork, killing $APP_PID
     while read -r wid _desk _x _y w _rest; do
       case "$w" in ''|*[!0-9]*) continue;; esac
       [ "$w" -lt 400 ] && continue
