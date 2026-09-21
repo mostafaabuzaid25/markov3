@@ -310,28 +310,32 @@ See `openwebui/submit.yml.erb` for the exact pattern.
 **Never install packages globally on compute nodes.** When your app needs a
 runtime, library, or CLI, resolve in this order (full policy in `rule.md`):
 
-1. **Module** — `module spider <pkg>`; `module load` the needed version.
-2. **Mamba/Micromamba** — persistent env at `~/.local/share/ondemand/<app>/env`
+1. **Existing module/runtime** — `module spider <pkg>`, `command -v <bin>`;
+   `module load` the needed version.
+2. **Container-provided dependency** — if the app's `.sif` already ships it
+   (e.g. `rhel9-ollama.sif` → Ollama + `/opt/webui-venv`), use that copy.
+3. **Micromamba/Mamba** — persistent env at `~/.local/share/ondemand/<app>/env`
    (use `/scratch` for large trees — `$HOME` quota is small).
-3. **Python venv** — `python -m venv` from a module-provided Python.
-4. **pip inside that env only** — `"$ENV_DIR/bin/python" -m pip install`.
+4. **Python venv + pip** — `python -m venv`, then `"$ENV/bin/pip"`.
    Never `sudo pip` / system Python / `/usr` / `/usr/local` / `pip --user`.
-5. **Container image** — native/system libs (WebKitGTK, GTK, GLib…) go in the
-   app's `.sif`. No runtime `apt`/`dnf`/`yum`/`sudo`.
+5. **Fail clearly** — there is no OS-modification fallback. Package installs
+   belong to container image builds only.
 
 Installs must be **idempotent**: keep a marker under
 `~/.local/share/ondemand/<app>/` and reinstall only when the env is missing,
-the executable is absent, or the version changed — see
-`chatoss/template/script.sh.erb` for the reference implementation
-(versioned `app/<ver>/` dirs + atomic `.tmp`→rename extraction + `.complete`
-marker).
+the executable is absent, or the version changed; guard first-launch races
+with `flock` — see `chatoss/template/script.sh.erb` (`.environment-version`
+marker + flock-guarded env and model pull) and `openwebui/`.
 
 **No FUSE:** AppImages must be extracted (`--appimage-extract`) and run via
-`squashfs-root/AppRun` — never mounted. See `chatoss/`.
+`squashfs-root/AppRun` — never mounted. Prefer a containerized service
+architecture over AppImages entirely (this is why `chatoss` serves the
+Ollama `juliusai/chatoss` model via Open WebUI rather than packaging the
+ChatOSS desktop binary).
 
-For a **desktop GUI app** (not a web service), use pattern C (`vnc`) and copy
-`chatoss/`: a fixed-image submit wrapper, an autostart `.desktop` entry, and
-the `desktops/<desktop>.sh` launcher script.
+For a **desktop GUI app** (not a web service), use pattern C (`vnc`) and
+copy `openwebui/` or `chatoss/`: a fixed-image submit wrapper, an autostart
+`.desktop` entry, and the `desktops/<desktop>.sh` launcher script.
 
 ---
 

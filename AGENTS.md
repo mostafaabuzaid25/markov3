@@ -303,18 +303,14 @@ Verified in-container: ollama 0.34.0 on the session port, code-server login → 
 
 Location: `/home/mxa1026/ondemand/dev/markov3/chatoss`
 
-ChatOSS (Tauri/WebKitGTK desktop AI chat client) as an OOD **VNC desktop** app — it is a GUI, not a web service, so it uses `template: "vnc"` and autostarts inside XFCE rather than serving a port.
+ChatOSS is the **Ollama model family** `juliusai/chatoss` (latest/0.5b/1.1b/20b) served through the same Open WebUI + per-session Ollama architecture as `openwebui/` — the app is a clone of that stack pinned to ChatOSS models. The earlier desktop-package approach (AppImage/RPM) was abandoned: it hit GLIBC_2.35/GLIBCXX_3.4.30 + FUSE limits on RHEL 9 and is not needed — the Ollama model is the product.
 
-- **Why a separate image:** ChatOSS ≥1.26.5 requires `GLIBC_2.35`/`GLIBCXX_3.4.30`; RHEL 9 has 2.34/3.4.29. It runs in `ubuntu24-xfce.sif` (glibc 2.39), built from `containers/ubuntu24-xfce/ubuntu24-xfce.def` via `sbatch containers/ubuntu24-xfce/build.slurm`. **Never** upgrade host glibc/libstdc++ or use `LD_LIBRARY_PATH` hacks.
-- **No FUSE:** AppImages can't mount on compute nodes. `script.sh.erb` extracts once per version with `--appimage-extract` into `~/.local/share/ondemand/chatoss/` (a symlink to `/scratch/markov3/users/$USER/chatoss` — $HOME quota is small). Layout: `app/<ver>/` (extracted `squashfs-root`, `.complete` marker), `downloads/` (AppImage), `data|config|cache/` (XDG dirs), `logs/`.
-- **Install order:** reuse `app/<ver>/` → local AppImage in `downloads/` → `~/.local/bin/ChatOSS` → download `github.com/pagecow/chat-oss-releases/releases/download/v<ver>/ChatOSS_<ver>_amd64.AppImage` → fail clearly. Extraction is atomic (`.tmp` → rename); bump `CHATOSS_VERSION` in `script.sh.erb` to roll out a new release.
-- **Persistence:** Tauri honours `XDG_*` — pointed at `chatoss/{data,config,cache}` so app state survives sessions and is separated from `$HOME`. Pre-existing `~/.local/share/com.chatoss.desktop` data is migrated in once.
-- **Binds:** `$HOME,/run,/scratch,/mnt/vstor,/var/lib/sss/pipes,/etc/pam.d/system-auth,$TMPDIR,$TMPDIR/log:/var/log` + Slurm binds (desktop terminal `squeue`/`sbatch`). **No `/usr/local`** — it would shadow the Ubuntu image's newer libs, defeating the whole point of the image.
-- **Startup:** `before.sh` fixes a symlinked `~/.vnc`; `script.sh` logs diagnostics (node/image/glibc), gates on glibc ≥2.35, verifies `ldd` deps of `chat-oss`, writes a launcher, and `desktops/ubuntu24-xfce.sh` autostarts it via `~/.config/autostart/chatoss.desktop` once XFCE/DBus are up.
-- **CPU-only** by default (it's a desktop client); form follows the standard resource pattern.
-- **Kiosk:** like all single-app desktops (matlab, mathematica, paraview, relion, ansys_workbench) it runs `xfwm4`+`xfsettingsd` only — no panel/desktop/appfinder; a `wmctrl` watchdog keeps the app maximized; app exit ends the session. See `rule.md` §Kiosk.
-- **Deb vs AppImage:** the image bakes `ChatOSS_<ver>_amd64.deb` (native Ubuntu package — the RPM can't help since RHEL 9's glibc is the blocker). If the image lacks it, `script.sh` falls back to the per-user AppImage extraction, which is also the version-override path.
-- Dependency resolution for new apps follows the hierarchy in `rule.md` (module → mamba → venv → pip-in-env → image).
+- **Image:** `rhel9-ollama.sif` (XFCE + TurboVNC + Firefox + Open WebUI + Ollama preinstalled — dependency Priority 2, nothing is reinstalled per session).
+- **Flow:** `template: "vnc"` → `before.sh` allocates `WEBUI_PORT`/`OLLAMA_LOCAL_PORT` via `find_port` → `script.sh` syncs `webui.db` to the session port, `ollama serve &`, bounded `/api/version` wait (fails the session if Ollama dies), `flock`-guarded `ollama pull` of the selected ChatOSS tag only if missing, model warm-up (`keep_alive=-1`, non-fatal), `open-webui serve`, bounded port check, then Firefox `--kiosk` on a loading page that auto-navigates.
+- **Persistence:** `~/.local/share/ondemand/chatoss/{data,static,env,cache,state,logs,firefox-profile,bin,lib}` — separate from `ollama-webui` except the shared `/scratch/.../ollama-runtime` staging links and `OLLAMA_MODELS=/scratch/.../ollama/models` (content-addressed, shared by design). If the image ever lacked `/opt/webui-venv`, a flock-guarded micromamba env is created once at `chatoss/env` (marker `.environment-version`) — normally unused.
+- **Form:** model select (latest/0.5b/1.1b/20b, no free-form), `markov_gpu` only, 1 GPU, 7 cores, 8 GB, 2 h. The 20b tag (~14 GB) warns it needs substantially more GPU memory.
+- **Do not** reintroduce the AppImage/RPM desktop packaging, `llama3.2` bootstrap pulls, or a hardcoded `11434` port.
+- Dependency resolution for new apps follows the hierarchy in `rule.md`.
 
 ---
 

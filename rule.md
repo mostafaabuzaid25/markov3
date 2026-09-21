@@ -48,7 +48,7 @@ only provides Slurm, the Singularity runtime, and bind mounts.
 - Proxy app: `cops/submit.yml.erb`
 - Service-in-container: `openwebui`, `codeserver`
 - VNC desktop: `openwebui/submit.yml.erb` (`template: "vnc"`)
-- Desktop app in container: `chatoss/` (Ubuntu 24 image — newer glibc than RHEL 9)
+- Desktop app in container: `chatoss/` (`rhel9-ollama.sif` — Open WebUI + Ollama serving `juliusai/chatoss`)
 
 ## Dependency Resolution Rule
 
@@ -56,23 +56,43 @@ OOD apps must not install packages globally on Markov3 compute nodes.
 When an app needs a runtime, library, compiler, Python package, CLI, or
 supporting dependency, resolve it in this order:
 
-1. **Existing environment module** — check `module spider` / `module avail`
-   first; `module load` the version the app needs. Define the version once,
-   don't hardcode it in multiple files.
-2. **Mamba/Micromamba** — prefer a cluster-provided module; otherwise use
-   `~/.local/bin/micromamba` into a persistent env at
-   `~/.local/share/ondemand/<app>/env` (or `/scratch` when large).
-3. **Python venv** — `python -m venv "$ENV_DIR"` when a suitable Python
-   module/runtime exists and Conda isn't needed.
-4. **pip inside that environment only** — `"$ENV_DIR/bin/python" -m pip
-   install ...`. Never `sudo pip`, system Python, `/usr`, `/usr/local`,
-   or `pip --user` for app-managed dependencies.
-5. **Container image** — native/system libraries that can't come from the
-   above (e.g. WebKitGTK, GTK, GLib for ChatOSS) belong in the app's SIF.
+1. **Existing module/runtime** — `module spider <pkg>`, `module avail`,
+   `command -v <bin>`. If a supported module already provides the
+   dependency, `module load` it. Module commands must be explicit and
+   reproducible — never depend on whatever the submitting user's
+   interactive shell happened to load.
+2. **Existing application/container runtime** — if the app's SIF already
+   provides the dependency, use that copy (e.g. `rhel9-ollama.sif`
+   provides Ollama + the Open WebUI venv at `/opt/webui-venv`). Do not
+   reinstall per session what the image already ships.
+3. **Micromamba/Mamba** — persistent user-owned env at
+   `~/.local/share/ondemand/<app>/env` (or `/scratch` when large),
+   created once under `flock` with a version marker, reused between
+   sessions. Pinned Python (3.11 where the existing apps prove it).
+   Never touch the user's base conda or write init into
+   `~/.bashrc`/`~/.bash_profile`/`~/.profile`.
+4. **Python venv + pip** — `python -m venv` under the app dir, then
+   `"$ENV/bin/python" -m pip install ...` with pinned versions. Never
+   `sudo pip`, system Python, `/usr`, `/usr/local`, or uncontrolled
+   `pip --user`.
+5. **Fail with a clear message** — if none of the above can provide the
+   dependency, stop the session and say exactly what is unresolved.
+
+There is **no sixth level**: nothing below may modify the host OS.
+Prohibited at OOD runtime: `sudo`, `su`, `dnf`/`yum`/`apt`/`rpm -i`,
+system `pip`, writes into `/usr`, `/usr/local`, `/lib`, `/lib64`, `/etc`,
+and any replacement of system glibc or libstdc++. Package installs are
+allowed only inside controlled container image builds.
 
 ```
-module → mamba/micromamba env → python venv → pip-in-env → container image
+module/runtime → container-provided dep → micromamba env → venv+pip → fail clearly
 ```
+
+**ABI compatibility:** user-space envs may be bind-mounted into the app
+container, but must be ABI-compatible with the runtime that created them.
+If a persistent env will run inside a container, create it inside that
+same container image — never build it under an incompatible host
+userspace and blindly mount it in.
 
 Never mutate the compute-node OS: no `dnf`/`yum`/`apt`/`sudo` at runtime.
 
@@ -87,7 +107,9 @@ changed. Normal launches reuse the existing environment.
 
 FUSE mounts are not permitted on Markov3 compute nodes — AppImages must be
 extracted (`--appimage-extract`) and run from `squashfs-root/AppRun`, never
-executed directly. See `chatoss/template/script.sh.erb` for the pattern.
+executed directly. Prefer containerized/service-based packaging over
+AppImages entirely (the `chatoss` desktop AppImage was abandoned for the
+Ollama model + Open WebUI service architecture).
 
 ### Kiosk rule for single-app desktops
 

@@ -3,8 +3,16 @@
 # Export the module function if it exists
 [[ $(type -t module) == "function" ]] && export -f module
 
-# TigerVNC/TurboVNC refuse a symlinked ~/.vnc ("Wrong type or access
-# mode") - some installs link it to ~/.config/tigervnc. Fix in place.
+# Allocate ports for the in-session services. Firefox on this node talks
+# to them over localhost, so no OOD reverse-proxy URL is needed.
+export WEBUI_PORT=$(find_port "$(hostname)")
+export OLLAMA_LOCAL_PORT=$(find_port "$(hostname)")
+while [ "$OLLAMA_LOCAL_PORT" = "$WEBUI_PORT" ]; do
+    export OLLAMA_LOCAL_PORT=$(find_port "$(hostname)")
+done
+
+# TurboVNC refuses a symlinked ~/.vnc ("Wrong type or access mode") -
+# TigerVNC-era installs often link it to ~/.config/tigervnc. Fix in place.
 if [ -L "$HOME/.vnc" ]; then
     tgt=$(readlink -f "$HOME/.vnc")
     rm -f "$HOME/.vnc"

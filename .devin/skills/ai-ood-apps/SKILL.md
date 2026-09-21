@@ -231,6 +231,32 @@ If the service only understands `127.0.0.1`, use `0.0.0.0` instead so the OOD re
 
 ---
 
+## 4.5 Dependency Resolution Rule (mandatory)
+
+Every new OOD app resolves dependencies in this order (authoritative copy:
+`rule.md` → "Dependency Resolution Rule"):
+
+1. **Existing module/runtime** — `module spider <pkg>`, `module avail`,
+   `command -v <bin>`; `module load` what the app needs explicitly.
+2. **Existing container dependency** — if the app's `.sif` already ships it
+   (e.g. `rhel9-ollama.sif` → Ollama + `/opt/webui-venv`), use that copy;
+   never reinstall per session.
+3. **Micromamba/Mamba** — persistent env at
+   `~/.local/share/ondemand/<app>/env`, created once under `flock` with a
+   version marker, reused across sessions.
+4. **Python venv + pip** — `python -m venv` under the app dir, then
+   `"$ENV/bin/python" -m pip install` with pinned versions.
+5. **Fail with a clear message** — no sixth fallback.
+
+Prohibited at runtime: `sudo`/`su`, `dnf`/`yum`/`apt`/`rpm -i`, system
+`pip`, `pip --user` as an uncontrolled fallback, writes to `/usr`,
+`/usr/local`, `/lib64`, `/etc`, and any replacement of glibc/libstdc++.
+Package installs happen only inside container image builds.
+
+Envs that will run inside a container must be created **inside that same
+container image** (ABI-compatible) — never build under the host userspace
+and blindly mount it in.
+
 ## 5. User-configurable form fields
 
 If you want the user to select cores, memory, time, etc., create a full `form.yml.erb` like `ollama/form.yml.erb`:

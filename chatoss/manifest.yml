@@ -4,6 +4,6 @@ category: Interactive Apps
 subcategory: AI
 role: batch_connect
 description: |
-  The ChatOSS AI assistant as a dedicated desktop application, running in
-  a remote Linux desktop in your browser. Your chats and settings are kept
-  in your home directory and persist between sessions.
+  ChatOSS open-weight models served through a private ChatGPT-style web
+  UI. Runs on cluster GPUs via Ollama — conversations never leave the
+  cluster.

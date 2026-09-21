@@ -1,187 +1,291 @@
 #!/usr/bin/env bash
 
-# Runs INSIDE the ubuntu24-xfce container (see submit.yml.erb script_wrapper).
+# Runs INSIDE rhel9-ollama.sif (see submit.yml.erb script_wrapper).
 #
-# ChatOSS is a Tauri/WebKitGTK desktop app distributed as an AppImage.
-# It needs glibc >= 2.35 and GLIBCXX >= 3.4.30 — newer than RHEL 9's — which
-# is why this app runs on the Ubuntu 24.04 image and never on the host.
-# The AppImage is extracted (--appimage-extract) once per version into a
-# persistent per-user directory; FUSE mounting is not used and not needed.
+# ChatOSS = Open WebUI frontend + per-session Ollama + the juliusai/chatoss
+# model family. The image provides the whole stack (/opt/webui-venv,
+# /opt/ollama) — Priority 2 of the repo dependency rule (existing
+# container runtime); a per-user micromamba env only exists as fallback
+# for images lacking it.
 
 set -uo pipefail
 
-# ---------------------------------------------------------------------------
-# Version/paths — bump CHATOSS_VERSION here to roll out a new release.
-# ---------------------------------------------------------------------------
-CHATOSS_VERSION="1.26.5"
-# Persistent root — the canonical path stays under $HOME, but the payload
-# (extracted AppImage ~300MB, thousands of files, WebKit caches) lands on
-# /scratch: $HOME quota is small and this repo already keeps bulk data on
-# scratch (e.g. OLLAMA_MODELS). chatoss/ is a symlink, so every path below
-# transparently resolves to scratch.
-CHATOSS_ROOT="$HOME/.local/share/ondemand/chatoss"
-CHATOSS_STORE="/scratch/markov3/users/${USER}/chatoss"
-if [ -d /scratch/markov3/users ] && [ ! -L "$CHATOSS_ROOT" ]; then
-    if [ -d "$CHATOSS_ROOT" ]; then
-        mkdir -p "$CHATOSS_STORE"
-        cp -a "$CHATOSS_ROOT/." "$CHATOSS_STORE/" 2>/dev/null
-        rm -rf "$CHATOSS_ROOT"
-    else
-        mkdir -p "$CHATOSS_STORE" "$(dirname "$CHATOSS_ROOT")"
-    fi
-    ln -sfn "$CHATOSS_STORE" "$CHATOSS_ROOT"
-fi
-CHATOSS_APP_DIR="$CHATOSS_ROOT/app/$CHATOSS_VERSION"
-CHATOSS_APPIMAGE="$CHATOSS_ROOT/downloads/ChatOSS_${CHATOSS_VERSION}_amd64.AppImage"
-CHATOSS_URL="https://github.com/pagecow/chat-oss-releases/releases/download/v${CHATOSS_VERSION}/ChatOSS_${CHATOSS_VERSION}_amd64.AppImage"
-CHATOSS_LOGS="$CHATOSS_ROOT/logs"
-CHATOSS_BIN="$CHATOSS_APP_DIR/usr/bin/chat-oss"
-
-mkdir -p "$CHATOSS_ROOT/app" "$CHATOSS_ROOT/downloads" \
-         "$CHATOSS_ROOT/cache" "$CHATOSS_ROOT/config" \
-         "$CHATOSS_ROOT/data" "$CHATOSS_LOGS"
-
 fail() {
-    echo ""
-    echo "ERROR: $*" >&2
-    echo "ChatOSS cannot start. See output above for details." >&2
+    echo "[ChatOSS] ERROR: $*" >&2
     exit 1
 }
 
-# ---------------------------------------------------------------------------
-# Diagnostics
-# ---------------------------------------------------------------------------
-echo "=== ChatOSS session ==="
-echo "Compute node : $(hostname)"
-echo "Image        : ${CHATOSS_IMAGE:-unknown}"
-echo "ChatOSS ver  : $CHATOSS_VERSION"
-echo "Install root : $CHATOSS_ROOT"
-echo "Container glibc: $(ldd --version 2>/dev/null | head -1)"
+CHATOSS_ROOT="$HOME/.local/share/ondemand/chatoss"
+ENV_DIR="$CHATOSS_ROOT/env"
+ENV_MARKER="$CHATOSS_ROOT/.environment-version"
+mkdir -p "$CHATOSS_ROOT/data" "$CHATOSS_ROOT/cache" "$CHATOSS_ROOT/state" "$CHATOSS_ROOT/logs"
 
-# Compatibility gate: ChatOSS needs glibc >= 2.35 (RHEL 9 has 2.34).
-GLIBC_VER="$(ldd --version 2>/dev/null | awk 'NR==1{print $NF}')"
-if [ -z "$GLIBC_VER" ] || \
-   [ "$(printf '%s\n%s\n' "2.35" "$GLIBC_VER" | sort -V | head -1)" != "2.35" ]; then
-    fail "container glibc ${GLIBC_VER:-unknown} is older than 2.35 — wrong image? Expected ${CHATOSS_IMAGE:-ubuntu24-xfce.sif}"
+CHATOSS_MODEL="${CHATOSS_MODEL:-juliusai/chatoss:latest}"
+
+# --- Ollama + Open WebUI services (pre-installed in the image) ---
+# The /usr/local host bind masks the image's /usr/local/bin/ollama, so a
+# copy is extracted to the bound $HOME dir below and put first on PATH.
+export PATH="$CHATOSS_ROOT/bin:/opt/webui-venv/bin:/opt/ollama/bin:/usr/local/bin:$PATH"
+export DATA_DIR="$CHATOSS_ROOT/data"
+
+# Older images lack ollama outside the masked /usr/local — link in the
+# shared runtime staged on scratch when this user has no copy yet.
+if ! command -v ollama >/dev/null 2>&1 && [ ! -x "$CHATOSS_ROOT/bin/ollama" ] && [ -d /scratch/markov3/users/ollama-runtime ]; then
+    mkdir -p "$CHATOSS_ROOT/bin" "$CHATOSS_ROOT/lib"
+    ln -sfn /scratch/markov3/users/ollama-runtime/bin/ollama "$CHATOSS_ROOT/bin/ollama"
+    ln -sfn /scratch/markov3/users/ollama-runtime/lib/ollama "$CHATOSS_ROOT/lib/ollama"
 fi
 
-# ---------------------------------------------------------------------------
-# Idempotent install: reuse -> local AppImage -> download -> extract.
-# Extraction is atomic (tmp dir -> rename) so a failed update never breaks
-# the working copy.
-# ---------------------------------------------------------------------------
-is_appimage() {
-    # Type-2 AppImages carry the 'AI\x02' magic at byte offset 8.
-    [ -f "$1" ] && [ "$(dd if="$1" bs=1 skip=8 count=3 2>/dev/null | tr -d '\0' | head -c2)" = "AI" ]
-}
-
-extract_chatoss() {
-    local src="$1" tmp="$CHATOSS_ROOT/app/.extract.$$"
-    echo "$(date): extracting $src ..."
-    mkdir -p "$tmp" || return 1
-    ( cd "$tmp" && chmod +x "$src" && "$src" --appimage-extract >/dev/null 2>&1 )
-    if [ ! -x "$tmp/squashfs-root/AppRun" ]; then
-        rm -rf "$tmp"
-        return 1
-    fi
-    rm -rf "$CHATOSS_APP_DIR.tmp"
-    mv "$tmp/squashfs-root" "$CHATOSS_APP_DIR.tmp" \
-        && mv "$CHATOSS_APP_DIR.tmp" "$CHATOSS_APP_DIR" \
-        && touch "$CHATOSS_APP_DIR/.complete"
-    local rc=$?
-    rm -rf "$tmp"
-    return $rc
-}
-
-# Prefer the ChatOSS .deb baked into the image (zero runtime install);
-# fall back to the per-user extracted AppImage — which also serves as the
-# version-override path when CHATOSS_VERSION is newer than the image.
-# CHATOSS_RUN = what we exec, CHATOSS_BIN = ELF used for the ldd check.
-if command -v chat-oss >/dev/null 2>&1; then
-    CHATOSS_RUN="$(command -v chat-oss)"
-    CHATOSS_BIN="$CHATOSS_RUN"
-    echo "$(date): using image-provided ChatOSS ($CHATOSS_RUN)"
-elif [ -x "$CHATOSS_APP_DIR/AppRun" ] && [ -f "$CHATOSS_APP_DIR/.complete" ]; then
-    CHATOSS_RUN="$CHATOSS_APP_DIR/AppRun"
-    echo "$(date): reusing existing ChatOSS $CHATOSS_VERSION ($CHATOSS_APP_DIR)"
-else
-    rm -rf "$CHATOSS_APP_DIR"   # drop any incomplete/partial extraction only
-    SRC=""
-    for cand in "$CHATOSS_APPIMAGE" "$HOME/.local/bin/ChatOSS"; do
-        if is_appimage "$cand"; then SRC="$cand"; break; fi
-    done
-    if [ -z "$SRC" ]; then
-        echo "$(date): no local AppImage — downloading $CHATOSS_URL"
-        if curl -fsSL -o "$CHATOSS_APPIMAGE.part" "$CHATOSS_URL"; then
-            chmod +x "$CHATOSS_APPIMAGE.part"
-            mv "$CHATOSS_APPIMAGE.part" "$CHATOSS_APPIMAGE"
-            SRC="$CHATOSS_APPIMAGE"
-        else
-            rm -f "$CHATOSS_APPIMAGE.part"
-            fail "no ChatOSS AppImage available and download failed (no internet on the compute node?). Place ChatOSS_${CHATOSS_VERSION}_amd64.AppImage in $CHATOSS_ROOT/downloads/ and retry."
+# --- Environment resolution (dependency rule Priority 2 -> 3) -----------
+# Preferred: the image's preinstalled Open WebUI env. Fallback: a
+# persistent micromamba env under chatoss/env, created once under flock
+# and keyed by .environment-version so it is never rebuilt per launch.
+ENV_MODE="preinstalled"
+if [ ! -x /opt/webui-venv/bin/open-webui ]; then
+    ENV_MODE="micromamba"
+    (
+        flock -w 600 9 || exit 97
+        if [ ! -x "$ENV_DIR/bin/open-webui" ]; then
+            echo "$(date): building micromamba env at $ENV_DIR (one-time)"
+            "$HOME/.local/bin/micromamba" create -y -p "$ENV_DIR" \
+                python=3.11 pip setuptools -c conda-forge || exit 98
+            "$ENV_DIR/bin/pip" install --no-warn-script-location open-webui || exit 99
+            date +%s > "$ENV_MARKER"
         fi
+    ) 9>"$CHATOSS_ROOT/.env.lock"
+    rc=$?
+    [ $rc -eq 0 ] || fail "ChatOSS Python environment setup failed (rc=$rc) — see output above"
+    export PATH="$ENV_DIR/bin:$PATH"
+fi
+
+# No login layer: each session's DATA_DIR is per-user anyway, so WebUI
+# runs authless and the single local profile effectively IS the user.
+export WEBUI_AUTH=false
+# Display name for the auto-provisioned system user (GECOS, else $USER).
+export WEBUI_SYSTEM_USER_NAME="$(getent passwd "$USER" | cut -d: -f5 | cut -d, -f1)"
+export WEBUI_SYSTEM_USER_NAME="${WEBUI_SYSTEM_USER_NAME:-$USER}"
+# SIF is read-only; give WebUI a writable static dir (repopulated per launch).
+export STATIC_DIR="$CHATOSS_ROOT/static"
+mkdir -p "$DATA_DIR" "$STATIC_DIR"
+
+# Models live on scratch (multi-GB, per-user) rather than $HOME.
+export OLLAMA_MODELS="/scratch/markov3/users/${USER}/ollama/models"
+mkdir -p "$OLLAMA_MODELS"
+
+# Seed the user's model store with the image's pre-pulled models.
+# cp -as creates real dirs + symlinked blob/manifest files: instant, no
+# data copy, and new pulls still work (new files land in the real dirs).
+# Runs once per user via a marker file.
+if [ ! -f "$OLLAMA_MODELS/.preseeded" ] && [ -d /opt/ollama/models ]; then
+    cp -asn /opt/ollama/models/. "$OLLAMA_MODELS/" 2>/dev/null
+    touch "$OLLAMA_MODELS/.preseeded"
+fi
+
+# Always run a local Ollama server on a per-session random port
+# (allocated by OOD's find_port in before.sh, same as the session port).
+export OLLAMA_HOST="127.0.0.1:${OLLAMA_LOCAL_PORT:-11434}"
+export OLLAMA_BASE_URL="http://${OLLAMA_HOST}"
+# OLLAMA_BASE_URLS is parsed as a ;-separated list of plain URLs — never
+# JSON-encode it or the literal "[\"http://...\"]" string becomes a URL.
+export OLLAMA_BASE_URLS="${OLLAMA_BASE_URL}"
+
+# WebUI persists its Ollama connection URL in webui.db (key/value `config`
+# table), and the stored value overrides the env vars — so sync it to this
+# session's dynamic port before WebUI opens the DB.
+if [ -f "$DATA_DIR/webui.db" ]; then
+    /opt/webui-venv/bin/python - <<'PYEOF' || true
+import json, os, sqlite3
+try:
+    db = sqlite3.connect(os.path.join(os.environ['DATA_DIR'], 'webui.db'), timeout=10)
+    url = os.environ['OLLAMA_BASE_URL']
+    db.execute(
+        "insert into config (key, value, updated_at) values ('ollama.base_urls', ?, 0) "
+        "on conflict(key) do update set value=excluded.value",
+        (json.dumps([url]),))
+    row = db.execute("select value from config where key='ollama.api_configs'").fetchone()
+    cfgs = json.loads(row[0]) if row else {}
+    cfg0 = cfgs.get('0') or {}
+    cfg0.update({'enable': True, 'connection_type': 'local'})
+    db.execute(
+        "insert into config (key, value, updated_at) values ('ollama.api_configs', ?, 0) "
+        "on conflict(key) do update set value=excluded.value",
+        (json.dumps({'0': cfg0}),))
+    db.execute(
+        "insert into config (key, value, updated_at) values ('ollama.enable', 'true', 0) "
+        "on conflict(key) do nothing")
+
+    # WEBUI_AUTH=false: WebUI only auto-creates admin@localhost when the DB
+    # has zero users; if any exist, signin 400s and the splash hangs. Seed
+    # the system user ourselves — rebinding a lone existing account keeps
+    # its name/history; otherwise create one named after the Linux user.
+    if os.environ.get('WEBUI_AUTH', '').lower() == 'false':
+        admin_email = 'admin@localhost'
+        if not db.execute("select 1 from auth where email=?", (admin_email,)).fetchone():
+            import bcrypt
+            pw = bcrypt.hashpw(b'admin', bcrypt.gensalt(12)).decode()
+            users = db.execute("select id,email from user").fetchall()
+            if len(users) == 1:
+                # Rebind the lone account: signin verifies password 'admin'.
+                uid = users[0][0]
+                db.execute("update user set email=? where id=?", (admin_email, uid))
+                db.execute("update auth set email=?, password=? where id=?", (admin_email, pw, uid))
+            else:
+                import uuid, time
+                uid = str(uuid.uuid4())
+                ts = int(time.time())
+                name = os.environ.get('WEBUI_SYSTEM_USER_NAME', 'User')
+                db.execute(
+                    "insert into auth (id,email,password,active) values (?,?,?,1)",
+                    (uid, admin_email, pw))
+                db.execute(
+                    "insert into user (id,name,email,role,profile_image_url,"
+                    "last_active_at,updated_at,created_at) values (?,?,?,?,?,?,?,?)",
+                    (uid, name, admin_email, 'admin', '/user.png', ts, ts, ts))
+            print("webui.db admin@localhost system user ready")
+        # Keep the display name in sync with the Linux account's real name
+        # (GECOS first+last) on every launch, however the user was created.
+        db.execute(
+            "update user set name=? where email=?",
+            (os.environ.get('WEBUI_SYSTEM_USER_NAME', 'User'), admin_email))
+
+    db.commit()
+    db.close()
+    print("webui.db ollama config synced to", url)
+except Exception as e:
+    print("webui.db ollama config sync skipped:", e)
+PYEOF
+fi
+
+# --- Startup logging ---------------------------------------------------
+echo "=== ChatOSS session ==="
+echo "[ChatOSS] hostname        : $(hostname)"
+echo "[ChatOSS] slurm job       : ${SLURM_JOB_ID:-unknown}"
+echo "[ChatOSS] image           : rhel9-ollama.sif"
+echo "[ChatOSS] model           : $CHATOSS_MODEL"
+echo "[ChatOSS] GPUs            : ${NUM_GPU:-0}"
+echo "[ChatOSS] OLLAMA_MODELS   : $OLLAMA_MODELS"
+echo "[ChatOSS] Ollama port     : ${OLLAMA_LOCAL_PORT}"
+echo "[ChatOSS] WebUI port      : ${WEBUI_PORT}"
+echo "[ChatOSS] env path        : $ENV_DIR"
+echo "[ChatOSS] env mode        : $ENV_MODE"
+
+# --- Per-session Ollama server -----------------------------------------
+ollama serve &
+OLLAMA_PID=$!
+
+echo "[ChatOSS] Waiting for Ollama..."
+ollama_ready=0
+for i in $(seq 1 60); do
+    if curl -sf "http://${OLLAMA_HOST}/api/version" >/dev/null 2>&1; then
+        ollama_ready=1
+        break
     fi
-    extract_chatoss "$SRC" \
-        || fail "AppImage extraction failed for $SRC — corrupt or incompatible file?"
-    CHATOSS_RUN="$CHATOSS_APP_DIR/AppRun"
-fi
+    sleep 2
+done
+[ "$ollama_ready" = 1 ] || fail "Ollama did not become ready on ${OLLAMA_HOST} — terminating instead of launching an unusable WebUI"
+echo "[ChatOSS] Ollama ready ($(curl -sf "http://${OLLAMA_HOST}/api/version" | grep -oE '"version":"[^"]*"' | cut -d'"' -f4))"
 
-[ -x "$CHATOSS_RUN" ] || fail "ChatOSS executable missing: $CHATOSS_RUN"
+# --- Selected ChatOSS model: pull once, reuse after --------------------
+# flock on the shared model store: two sessions must not pull the same
+# model into the same blob dir concurrently.
+(
+    flock -w 1200 9 || exit 97
+    if ollama list 2>/dev/null | awk 'NR>1 {print $1}' | grep -qx "$CHATOSS_MODEL"; then
+        echo "[ChatOSS] Model $CHATOSS_MODEL already available (cache hit)"
+    else
+        echo "[ChatOSS] Model $CHATOSS_MODEL missing — pulling (cache miss)"
+        ollama pull "$CHATOSS_MODEL" || exit 98
+    fi
+) 9>"$OLLAMA_MODELS/.pull.lock"
+rc=$?
+case $rc in
+    0)  ;;
+    97) fail "another session held the model-store lock for 20 minutes — retry" ;;
+    *)  fail "Requested ChatOSS model $CHATOSS_MODEL could not be downloaded." ;;
+esac
 
-# Verify the extracted binary's shared-library deps resolve inside the
-# container before we ever try to launch it on the desktop.
-MISSING="$(ldd "$CHATOSS_BIN" 2>/dev/null | awk '/not found/{print $1}' | sort -u | tr '\n' ' ')"
-if [ -n "$MISSING" ]; then
-    fail "ChatOSS dependencies missing inside ${CHATOSS_IMAGE:-container}: $MISSING — rebuild the image with these libraries."
-fi
-echo "$(date): dependency check OK — $CHATOSS_BIN libs resolved"
+# Warm the selected model into VRAM so the first chat isn't a cold load.
+# Non-fatal: Ollama is healthy, worst case is a slow first response.
+curl -sf "http://${OLLAMA_HOST}/api/generate" \
+    -d "{\"model\":\"${CHATOSS_MODEL}\",\"prompt\":\"\",\"keep_alive\":-1}" \
+    >/dev/null 2>&1 && echo "[ChatOSS] Model warmed" || echo "[ChatOSS] model warm-up skipped/failed (non-fatal)"
 
+# --- Open WebUI ---------------------------------------------------------
+echo "[ChatOSS] Starting Open WebUI..."
+open-webui serve --host 127.0.0.1 --port "$WEBUI_PORT" &
 
-# ---------------------------------------------------------------------------
-# Persistent user environment (survives sessions; lives in $HOME).
-# Tauri/ChatOSS honours XDG_* — redirect them under the app root so config,
-# data and cache are separated from the rest of the home directory.
-# ---------------------------------------------------------------------------
-export XDG_DATA_HOME="$CHATOSS_ROOT/data"
-export XDG_CONFIG_HOME="$CHATOSS_ROOT/config"
-export XDG_CACHE_HOME="$CHATOSS_ROOT/cache"
+webui_ready=0
+for i in $(seq 1 90); do
+    if curl -sf -o /dev/null "http://127.0.0.1:${WEBUI_PORT}/"; then
+        webui_ready=1
+        break
+    fi
+    sleep 2
+done
+[ "$webui_ready" = 1 ] || fail "Open WebUI did not start on port ${WEBUI_PORT}"
+echo "[ChatOSS] Open WebUI ready"
 
-# One-time migration: adopt data created by a non-OOD install
-# (Tauri stores it at ~/.local/share/com.chatoss.desktop).
-if [ -d "$HOME/.local/share/com.chatoss.desktop" ] && \
-   [ ! -e "$XDG_DATA_HOME/com.chatoss.desktop" ]; then
-    mv "$HOME/.local/share/com.chatoss.desktop" "$XDG_DATA_HOME/"
-    echo "$(date): migrated existing ChatOSS data into $XDG_DATA_HOME"
-fi
+# Loading page: opens instantly so the desktop isn't empty while Open
+# WebUI boots; it polls the backend and auto-navigates when ready.
+cat > "$PWD/loading.html" <<LOADEOF
+<!doctype html>
+<meta charset="utf-8">
+<title>Starting ChatOSS…</title>
+<style>
+  body{background:#0d1117;color:#e6edf3;font-family:sans-serif;display:flex;
+       flex-direction:column;align-items:center;justify-content:center;height:100vh;margin:0}
+  .spin{width:48px;height:48px;border:4px solid #30363d;border-top-color:#58a6ff;
+        border-radius:50%;animation:s 1s linear infinite;margin-bottom:24px}
+  @keyframes s{to{transform:rotate(360deg)}}
+</style>
+<div class="spin"></div>
+<h2>Starting ChatOSS…</h2>
+<p>The backend is still coming up on this compute node.<br>This page will continue automatically.</p>
+<script>
+  const url = "http://127.0.0.1:${WEBUI_PORT}/";
+  async function waitForWebUI() {
+    for (;;) {
+      try { await fetch(url, {cache: "no-store", mode: "no-cors"}); location.replace(url); return; }
+      catch (e) { await new Promise(r => setTimeout(r, 2000)); }
+    }
+  }
+  waitForWebUI();
+</script>
+LOADEOF
 
-# ---------------------------------------------------------------------------
-# Autostart launcher — runs once XFCE (and DBus) is up, via the desktop
-# script's autostart entry. Re-exports XDG so it doesn't depend on env
-# inheritance from this script.
-# ---------------------------------------------------------------------------
-cat > "$PWD/chatoss-launch.sh" <<LAUNCHEOF
+# Kiosk launcher, run by XFCE autostart once the session is up. The WebUI
+# port is baked in now; HOME/PROFILE stay deferred so they expand at launch.
+cat > "$PWD/kiosk.sh" <<KIOSKEOF
 #!/bin/bash
-LOG="$CHATOSS_LOGS/chatoss.log"
-exec >>"\$LOG" 2>&1
-echo "=== \$(date) ChatOSS $CHATOSS_VERSION launch ==="
-export XDG_DATA_HOME="$XDG_DATA_HOME"
-export XDG_CONFIG_HOME="$XDG_CONFIG_HOME"
-export XDG_CACHE_HOME="$XDG_CACHE_HOME"
-# WebKitGTK's DMABUF renderer requires GPU/GL — under VNC/Xvfb there is
-# none and the webview crashes. Software rendering is the standard fix.
-export WEBKIT_DISABLE_DMABUF_RENDERER=1
-if [ -z "\${DISPLAY:-}" ]; then
-    echo "ERROR: DISPLAY not set — desktop not ready"; exit 1
-fi
-exec "$CHATOSS_RUN"
-LAUNCHEOF
-chmod +x "$PWD/chatoss-launch.sh"
-export CHATOSS_LAUNCHER="$PWD/chatoss-launch.sh"
-echo "$(date): ChatOSS will autostart via ${CHATOSS_LAUNCHER}"
+PROFILE="\$HOME/.local/share/ondemand/chatoss/firefox-profile"
+mkdir -p "\$PROFILE"
+cat > "\$PROFILE/user.js" <<'PREFS'
+user_pref("browser.shell.checkDefaultBrowser", false);
+user_pref("browser.aboutwelcome.enabled", false);
+user_pref("browser.sessionstore.resume_from_crash", false);
+user_pref("datareporting.policy.dataSubmissionEnabled", false);
+user_pref("toolkit.telemetry.reportingpolicy.firstRun", false);
+// Kiosk lock-in: route ALL web traffic through a dead proxy so external
+// links can never navigate away from the app. Exempt only localhost and
+// the model registries (ollama.com, huggingface.co) so the catalog can
+// be browsed; model pulls happen server-side and are unaffected.
+user_pref("network.proxy.type", 1);
+user_pref("network.proxy.http", "127.0.0.1");
+user_pref("network.proxy.http_port", 9);
+user_pref("network.proxy.ssl", "127.0.0.1");
+user_pref("network.proxy.ssl_port", 9);
+user_pref("network.proxy.socks", "127.0.0.1");
+user_pref("network.proxy.socks_port", 9);
+user_pref("network.proxy.socks_version", 5);
+user_pref("network.proxy.share_proxy_settings", true);
+user_pref("network.proxy.no_proxies_on", "localhost, 127.0.0.1, ::1, ollama.com, .ollama.com, huggingface.co, .huggingface.co, hf.co, .hf.co, cas-bridge.xethub.hf.co, .xethub.hf.co, cdn-lfs.huggingface.co, .cdn-lfs.huggingface.co");
+PREFS
+exec firefox --kiosk --profile "\$PROFILE" "file://$PWD/loading.html"
+KIOSKEOF
+chmod +x "$PWD/kiosk.sh"
+export KIOSK_SCRIPT="$PWD/kiosk.sh"
 
-# ---------------------------------------------------------------------------
-# XFCE desktop (same conventions as the desktop / Open WebUI apps)
-# ---------------------------------------------------------------------------
+# --- XFCE desktop ---
 cd "${HOME}"
 
 # Ensure that the user's configured login shell is used

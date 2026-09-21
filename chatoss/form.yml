@@ -2,39 +2,57 @@
 title: "ChatOSS"
 cluster: "markov3"
 description: |
-  ChatOSS as a desktop application inside a remote Linux desktop — a
-  dedicated AI chat client whose data stays in your home directory.
+  ChatOSS — an open-weight chat model served through a private,
+  ChatGPT-style web UI. The model runs on cluster GPUs via Ollama and
+  your conversations never leave the cluster.
 attributes:
   bc_account:
     label: "Slurm Group (Lab Group)"
     value: "arc_staff"
   desktop:
-    value: "ubuntu24-xfce"
+    value: "rhel9-xfce"
     widget: "hidden_field"
   type_partition:
     widget: select
-    value: "markov_cpu"
-    help: "ChatOSS is a desktop client — the CPU partition is sufficient."
+    value: "markov_gpu"
+    help: "AI apps run on the GPU partition only."
     options:
-      - [ "markov_cpu", "markov_cpu" ]
+      - [ "markov_gpu", "markov_gpu" ]
   bc_num_hours:
     label: "Session Duration (hours)"
     widget: "number_field"
-    value: 4
+    value: 2
     min: 1
     max: 60
   num_cores:
     label: "Number of CPU Cores"
     widget: "number_field"
-    value: 4
+    value: 7
     min: 1
     max: 128
   num_mem:
     label: "Memory (GB)"
     widget: "number_field"
     value: 8
-    min: 2
+    min: 1
     max: 256
+  num_gpu:
+    label: "GPUs (for Ollama backend)"
+    widget: "number_field"
+    value: 1
+    min: 1
+    max: 8
+  chatoss_model:
+    label: "ChatOSS Model"
+    widget: select
+    value: "juliusai/chatoss:latest"
+    help: "The 20B variant needs substantially more GPU memory than the
+      smaller variants — make sure your GPU allocation can hold it."
+    options:
+      - [ "ChatOSS Latest", "juliusai/chatoss:latest" ]
+      - [ "ChatOSS 0.5B — lightweight", "juliusai/chatoss:0.5b" ]
+      - [ "ChatOSS 1.1B — general", "juliusai/chatoss:1.1b" ]
+      - [ "ChatOSS 20B — large", "juliusai/chatoss:20b" ]
 form:
   - bc_vnc_idle
   - bc_account
@@ -43,6 +61,8 @@ form:
   - bc_num_hours
   - num_cores
   - num_mem
+  - num_gpu
+  - chatoss_model
   - bc_vnc_resolution
   - bc_email_on_started
 submit: "submit.yml.erb"

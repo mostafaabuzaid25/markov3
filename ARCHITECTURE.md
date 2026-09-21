@@ -140,7 +140,7 @@ Three settings were non-obvious and are load-bearing:
 
 ```mermaid
 flowchart TD
-    Q1{Needs a desktop GUI?} -->|yes| VNC["template: vnc + desktop container<br/>rhel9-ollama.sif (openwebui)<br/>ubuntu24-xfce.sif (chatoss — needs glibc>=2.35)"]
+    Q1{Needs a desktop GUI?} -->|yes| VNC["template: vnc + desktop container<br/>rhel9-ollama.sif (openwebui, chatoss)"]
     Q1 -->|no| Q2{Service already exists<br/>off-cluster?}
     Q2 -->|yes| PRX["proxy app<br/>container runs proxy.py only<br/>(cops)"]
     Q2 -->|no| SVC["service-in-container<br/>template: basic + script_wrapper<br/>(codeserver, ollama-webui)"]
@@ -168,9 +168,7 @@ whole class of problems. **Deleted**; codeserver is the IDE path.
 | GPU idle mid-chat, slow first token | 5-min keep_alive evicted model | `OLLAMA_KEEP_ALIVE=-1` |
 | vscodium webview blank | product.json pointed at stale CDN commit | `webviewEndpoint` patch → own static route |
 | vscodium Continue lagged | webview files via postMessage→EH | `/__wvres` HTTP route in proxy.py (moot now — app deleted) |
-| ChatOSS `GLIBC_2.35`/`GLIBCXX_3.4.30` missing | RHEL 9 has 2.34/3.4.29 | `ubuntu24-xfce.sif` (glibc 2.39) — never patch host libs |
-| AppImage `fusermount: Operation not permitted` | no FUSE on compute nodes | `--appimage-extract` → run `squashfs-root/AppRun` |
-| AppImage re-downloaded every session | — | versioned `app/<ver>/` + `.complete` marker under `~/.local/share/ondemand/chatoss` (→ scratch) |
+| ChatOSS desktop `GLIBC_2.35`/`GLIBCXX_3.4.30` missing | RHEL 9 has 2.34/3.4.29; AppImage also needs FUSE | abandoned the desktop package entirely — `chatoss` serves the Ollama `juliusai/chatoss` model via the openwebui stack |
 
 ##  Files that make an app
 
