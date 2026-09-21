@@ -1,13 +1,20 @@
 #!/usr/bin/env bash
 
-# Set the Markov module path
-export MODULEPATH=/usr/local/easybuild_5_2080all/2026_2/modules/all
+# Runs INSIDE rhel9-xfce.sif (see submit.yml.erb script_wrapper).
+# The R + CRAN-bundle dependency was resolved as modules on the host and
+# captured into module_env.sh; the EasyBuild tree is bind-mounted
+# read-only at the same absolute path.
 
-# Load R and the CRAN bundle with shiny
-module load R/4.5.2-gfbf-2025b
-module load R-bundle-CRAN/2025.11-foss-2025b
+echo "Starting main script..."
+echo "TTT - $(date)"
 
-module list
+if [ ! -f "$PWD/module_env.sh" ]; then
+    echo "ERROR: $PWD/module_env.sh missing — module env was not captured by the wrapper"
+    exit 1
+fi
+source "$PWD/module_env.sh"
+
+echo "Rscript    : $(command -v Rscript || echo MISSING)"
 
 # Launch the Shiny example app
 set -x

@@ -1,7 +1,7 @@
 ---
 name: "Label Studio"
 category: Interactive Apps
-subcategory: AI
+subcategory: Data Science
 role: batch_connect
 description: |
   Label Studio — multi-type data labeling and annotation workbench

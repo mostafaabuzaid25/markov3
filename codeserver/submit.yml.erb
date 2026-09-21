@@ -66,10 +66,10 @@ batch_connect:
     CTRSCRIPT
 
     # Basic paths we need to bind into the container for functionality.
-    # Same list as ollama: the /usr/local bind brings the host's
-    # /usr/local/software/code-server (and extbin tools) but masks the
-    # image's ollama -- script.sh stages ollama from scratch instead.
-    SINGULARITY_BIND="$HOME,/run,/usr/local,/scratch,/mnt/vstor,/var/lib/sss/pipes/,/etc/pam.d/system-auth,$TMPDIR,$TMPDIR/log:/var/log"
+    # Narrow bind only (rule.md): /usr/local/software/code-server is the
+    # IDE binary. A broad /usr/local bind would mask the image's own
+    # /usr/local/bin/{ollama,open-webui} runtimes.
+    SINGULARITY_BIND="$HOME,/run,/scratch,/mnt/vstor,/var/lib/sss/pipes/,/etc/pam.d/system-auth,$TMPDIR,$TMPDIR/log:/var/log,/usr/local/software/code-server"
 
     # The image has no git -- bind the host binary + helpers so Source
     # Control works (libpcre2/libz/libcrypto/ssh/curl all exist inside).

@@ -1,19 +1,78 @@
----
-batch_connect:
-  template: "basic"
-  conn_params:
-    - password
+<%
+    # Pack slurm args into array for easier enumeration in template
+    slurm_args = [ "-c", "#{num_cores}", "--mem", "#{num_mem}gb" ]
+    if num_gpu.to_i > 0
+        slurm_args += [ "--gpus-per-node", "#{num_gpu}" ]
+    end
+
+    # RHEL 9 image — ABI-matches the EasyBuild software tree that provides
+    # R + the CRAN bundle (resolved as host modules, bound read-only below).
+    image = "/usr/local/ha/containers/rhel9-xfce.sif"
+    nv_flag = num_gpu.to_i > 0 ? "--nv" : ""
+%>
+
 script:
   queue_name: <%= type_partition %>
   job_environment:
     SBATCH_EXPORT: "ALL"
   native:
-    - "-c"
-    - "<%= num_cores %>"
-    - "--mem"
-    - "<%= num_mem %>gb"
-    <%- if num_gpu.to_i > 0 -%>
-    - "--gpus-per-node"
-    - "<%= num_gpu %>"
-    <%- end -%>
+    <%- slurm_args.each do |arg| %>
+    - "<%= arg %>"
+    <%- end %>
     - "--time=0-<%= bc_num_hours.to_i %>"
+batch_connect:
+  template: "basic"
+  conn_params:
+    - password
+  script_wrapper: |
+    # Container-first (rule.md): the service runs inside the container.
+    # The module dependency is still the best source — resolve it on the
+    # host (module cmd is host infrastructure), capture the environment it
+    # produces, and reconstruct it inside the container from the bound
+    # EasyBuild tree. The service itself never runs on the host.
+    source /etc/profile.d/lmod.sh 2>/dev/null || true
+    module purge
+    export MODULEPATH=/usr/local/easybuild_5_2080all/2026_2/modules/all
+    if ! module load R/4.5.2-gfbf-2025b R-bundle-CRAN/2025.11-foss-2025b; then
+        echo "ERROR: required modules failed to load (R/4.5.2-gfbf-2025b, R-bundle-CRAN/2025.11-foss-2025b)"
+        exit 1
+    fi
+
+    # Capture every env var the modules could have touched — the resolved
+    # dependency is reproduced inside the container via module_env.sh.
+    env | grep -E '^((EBROOT|EBVERSION|EBDEVEL)[A-Z0-9_]*|PATH|LD_LIBRARY_PATH|LIBRARY_PATH|CPATH|PYTHONPATH|MANPATH|INFOPATH|PKG_CONFIG_PATH|CMAKE_PREFIX_PATH|XDG_DATA_DIRS|(R_HOME|R_LIBS|R_PROFILE|R_ENVIRON|R_INCLUDE|R_SHARE|R_DOC|RENV|RSTUDIO)[A-Z0-9_]*)=' \
+        | sed -E 's/^([^=]+)=(.*)$/export \1="\2"/' > "$PWD/module_env.sh"
+
+    cat << "CTRSCRIPT" > container.sh
+    # # # # # # # # # # # # #
+    #
+    # START: RUNS IN CONTAINER
+    # From here to the closing comment, these bash statements
+    # are run inside the container
+    #
+    export XDG_RUNTIME_DIR=$TMPDIR
+
+    # Unset these inside the container to make running singularity
+    # inside the container mimic running it on the native OS
+    unset SINGULARITY_BIND
+
+    mkdir -p $TMPDIR/.singularity/cache
+    export SINGULARITY_CACHEDIR=$TMPDIR/.singularity/cache
+    %s
+    #
+    # END: RUNS IN CONTAINER
+    # After this comment, the bash statements run on the host OS
+    #
+    # # # # # # # # # # # # # #
+    CTRSCRIPT
+
+    # Session dir + user data + ONLY the specific EasyBuild prefix the
+    # resolved modules need — never the broad /usr/local tree.
+    SINGULARITY_BIND="$PWD,$HOME,/run,/scratch,/mnt/vstor,/var/lib/sss/pipes/,/etc/pam.d/system-auth,$TMPDIR,/usr/local/easybuild_5_2080all"
+
+    # Without exporting this variable here, the SIngularity command
+    # below does not bind the file paths. We unset the variable
+    # in the script that runs inside the container.
+    export SINGULARITY_BIND
+
+    /usr/local/software/singularity/4.3.1/bin/singularity run <%= nv_flag %> <%= image %> /bin/bash container.sh

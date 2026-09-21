@@ -1,8 +1,8 @@
 ---
 name: "MLflow"
 category: Interactive Apps
-subcategory: AI
+subcategory: Machine Learning
 role: batch_connect
 description: |
   MLflow tracking server — experiment tracking, model registry, and
-  artifact browser served from a GPU compute node.
+  artifact browser served from a compute node.

@@ -1,7 +1,7 @@
 ---
 name: "Gradio"
 category: Interactive Apps
-subcategory: AI
+subcategory: Machine Learning
 role: batch_connect
 description: |
   Gradio — build and serve ML demo web apps from a GPU compute node.

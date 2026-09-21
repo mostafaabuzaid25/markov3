@@ -1,8 +1,8 @@
 ---
 name: "Streamlit"
 category: Interactive Apps
-subcategory: AI
+subcategory: Data Science
 role: batch_connect
 description: |
   Streamlit — turn Python data scripts into shareable web apps,
-  served from a GPU compute node. Runs your app, or a starter demo.
+  served from a compute node. Runs your app, or a starter demo.

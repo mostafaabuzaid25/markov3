@@ -1,7 +1,7 @@
 ---
 name: "Ray Dashboard"
 category: Interactive Apps
-subcategory: AI
+subcategory: AI Infrastructure
 role: batch_connect
 description: |
   Ray — distributed computing framework; starts a session-local Ray

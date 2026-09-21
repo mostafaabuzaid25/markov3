@@ -1,7 +1,7 @@
 ---
 name: "vLLM"
 category: Interactive Apps
-subcategory: AI
+subcategory: AI Infrastructure
 role: batch_connect
 description: |
   vLLM — high-throughput LLM inference server exposing an

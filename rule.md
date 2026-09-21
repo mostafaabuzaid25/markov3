@@ -132,9 +132,22 @@ allowed only inside controlled container image builds.
 module/runtime → container-provided dep → micromamba env → venv+pip → fail clearly
 ```
 
-**AI-subcategory apps additionally run GPU-only** — `markov_gpu`
-partition, `num_gpu ≥ 1`, `--nv` + NVIDIA binds — see the AI→Ollama rule
-below.
+**Ollama-backed AI assistants (`subcategory: AI`) additionally run
+GPU-only** — `markov_gpu` partition, `num_gpu ≥ 1`, `--nv` + NVIDIA
+binds — see the AI→Ollama rule below. Not every AI-adjacent app needs a
+GPU or a model backend: the dashboard splits AI-flavored apps into
+capability-based subcategories, and each has its own requirements:
+
+| Subcategory | Meaning | Ollama | GPU |
+|---|---|---|---|
+| `AI` | App's product IS chat-model inference (Open WebUI, ChatOSS, Code Server AI) | required | `markov_gpu`, `num_gpu ≥ 1` |
+| `AI Infrastructure` | Model/compute backends (vLLM, Ray) | forbidden — app is its own backend | required by vLLM; optional for Ray |
+| `Machine Learning` | ML tooling/frameworks (MLflow, Gradio, TensorBoard) | not required | CPU by default |
+| `Data Science` | Data apps/labeling (Label Studio, Streamlit) | not required | CPU by default |
+
+GPU is mandatory only where the workload requires it. An app that serves
+its own inference engine (vLLM) must never spawn Ollama; an ML/DS tool
+must not burn a GPU allocation on a session-local LLM it never uses.
 
 **ABI compatibility:** user-space envs may be bind-mounted into the app
 container, but must be ABI-compatible with the runtime that created them.
@@ -144,12 +157,19 @@ userspace and blindly mount it in.
 
 Never mutate the compute-node OS: no `dnf`/`yum`/`apt`/`sudo` at runtime.
 
-## AI-category apps must wire Ollama
+## Ollama-backed AI apps must wire Ollama into their service
 
 Every app in the dashboard's **AI** subcategory (manifest
-`subcategory: AI` / `Interactive Apps → AI`) must provision a
-session-local Ollama backend and point the app at it — users should never
-have to configure a model server by hand:
+`subcategory: AI` / `Interactive Apps → AI`) — apps whose product IS
+chat-model inference (Open WebUI, ChatOSS, Code Server AI Edition) —
+must provision a session-local Ollama backend and point the app at it;
+users should never have to configure a model server by hand.
+
+This does NOT apply to the sibling subcategories in the table above:
+`AI Infrastructure` apps are their own backends (vLLM must never launch
+Ollama; Ray is generic compute), and `Machine Learning`/`Data Science`
+apps do not consume a chat backend at all. Ollama wiring, GPU mandate,
+and `num_gpu ≥ 1` apply only where the capability table requires them:
 
 1. **Runtime** — the `/usr/local` host bind masks image-provided ollama
    installs; stage the shared runtime into the app dir first:
@@ -161,8 +181,11 @@ have to configure a model server by hand:
    sessions collide), `ollama serve` on `127.0.0.1:$OLLAMA_LOCAL_PORT`,
    wait on `GET /api/version` with bounded retries, fail the session if
    it never becomes ready.
-3. **GPU** — AI apps submit to `markov_gpu` with `num_gpu ≥ 1`, `--nv`,
-   and the NVIDIA lib/bin binds (see `openwebui/submit.yml.erb`).
+3. **GPU** — Ollama-backed AI apps submit to `markov_gpu` with
+   `num_gpu ≥ 1`, `--nv`, and the NVIDIA lib/bin binds (see
+   `openwebui/submit.yml.erb`). Other subcategories request GPU only
+   where the workload needs it (vLLM yes; MLflow/Label Studio/
+   Streamlit/Gradio/TensorBoard no; Ray optional).
 4. **Models on scratch** — `OLLAMA_MODELS=/scratch/markov3/users/$USER/ollama/models`,
    pre-seeded once from the shared runtime's `models/` via `cp -asn`;
    pull missing models under `flock` on the model store (concurrent

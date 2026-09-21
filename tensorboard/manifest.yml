@@ -1,7 +1,7 @@
 ---
 name: "TensorBoard"
 category: Interactive Apps
-subcategory: AI
+subcategory: Machine Learning
 role: batch_connect
 description: |
   TensorBoard in your browser — visualize training metrics, model graphs, and embeddings from your machine-learning runs.

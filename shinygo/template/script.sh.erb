@@ -10,6 +10,9 @@ export MODULEPATH=/usr/local/easybuild_5_2080all/2026_2/modules/all
 type module >/dev/null 2>&1 || source /usr/local/lmod/lmod/init/bash
 module purge
 module load GCC/14.3.0
+# R package installs compile from source — make is not in the
+# base image; load it from the bound EasyBuild tree.
+module load make/4.4.1-GCCcore-14.3.0
 module load R/4.5.2-gfbf-2025b
 module load R-bundle-CRAN/2025.11-foss-2025b
 module load R-bundle-Bioconductor/3.22-foss-2025b-R-4.5.2
@@ -45,6 +48,7 @@ fi
 RLIB="$APP_HOME/rlib-4.5"
 mkdir -p "$RLIB"
 export R_LIBS_USER="$RLIB"
+export APP_RLIB="$RLIB"
 if [ ! -f "$APP_HOME/.pkgs-v1" ]; then
     echo "$(date): first launch — installing ShinyGO package deps into $RLIB"
     Rscript - <<'RSCRIPT'
@@ -52,7 +56,7 @@ options(repos = c(CRAN = "https://cloud.r-project.org"))
 options(warn = 2)
 pkgs <- c("RSQLite", "ggplot2", "gridExtra", "plotly", "reshape2",
           "visNetwork", "DT", "dendextend", "igraph", "dplyr")
-install.packages(pkgs, lib = Sys.getenv("R_LIBS_USER"),
+install.packages(pkgs, lib = Sys.getenv("APP_RLIB"),
                  Ncpus = max(1L, min(8L, parallel::detectCores())))
 RSCRIPT
     touch "$APP_HOME/.pkgs-v1"

@@ -63,7 +63,10 @@ batch_connect:
     CTRSCRIPT
 
     # Basic paths we need to bind into the container for functionality
-    SINGULARITY_BIND="$HOME,/run,/usr/local,/scratch,/mnt/vstor,/var/lib/sss/pipes/,/etc/pam.d/system-auth,$TMPDIR,$TMPDIR/log:/var/log"
+    # Bind ONLY the specific host paths needed — firefox for the kiosk
+    # lives in /usr/local/ha/extbin. Never the broad /usr/local tree: it
+    # masks the image's own /usr/local/bin/{ollama,open-webui} (rule.md).
+    SINGULARITY_BIND="$HOME,/run,/scratch,/mnt/vstor,/var/lib/sss/pipes/,/etc/pam.d/system-auth,$TMPDIR,$TMPDIR/log:/var/log,/usr/local/ha/extbin"
     # The SIF is read-only, but dbus/xfconf need a valid
     # /etc/machine-id inside the container — generate a
     # per-session one on the host and bind-mount it in.

@@ -8,7 +8,7 @@ attributes:
   type_partition:
     widget: select
     value: "markov_gpu"
-    help: "AI-category apps run on the GPU partition only."
+    help: "vLLM model inference requires a GPU."
     options:
       - [ "markov_gpu", "markov_gpu" ]
   bc_num_hours:

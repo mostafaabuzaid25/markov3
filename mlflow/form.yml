@@ -7,9 +7,10 @@ attributes:
     label: "Slurm Group (Lab Group)"
   type_partition:
     widget: select
-    value: "markov_gpu"
-    help: "AI-category apps run on the GPU partition only."
+    value: "markov_cpu"
+    help: "Runs on the CPU partition; select markov_gpu only if the workload needs a GPU."
     options:
+      - [ "markov_cpu", "markov_cpu" ]
       - [ "markov_gpu", "markov_gpu" ]
   bc_num_hours:
     label: "Session Duration"
@@ -32,8 +33,8 @@ attributes:
   num_gpu:
     label: "Number of GPU Devices"
     widget: "number_field"
-    value: 1
-    min: 1
+    value: 0
+    min: 0
     max: 8
     hide_by_default: true
 form:

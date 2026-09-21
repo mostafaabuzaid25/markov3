@@ -1,20 +1,24 @@
 #!/usr/bin/env bash
 
+# Runs INSIDE rhel9-xfce.sif (see submit.yml.erb script_wrapper).
+# The Spark + JupyterLab dependency was resolved as modules on the host
+# and captured into module_env.sh; the EasyBuild tree is bind-mounted
+# read-only at the same absolute path.
+
 echo "Starting main script..."
 echo "TTT - $(date)"
 
-# Set the Markov module path
-export MODULEPATH=/usr/local/easybuild_5_2080all/2026_2/modules/all
-
-# Load Spark and JupyterLab
-module purge
-module load Spark/4.0.1-foss-2024a-Java-21
-module load JupyterLab/4.4.9-GCCcore-14.3.0
+if [ ! -f "$PWD/module_env.sh" ]; then
+    echo "ERROR: $PWD/module_env.sh missing — module env was not captured by the wrapper"
+    exit 1
+fi
+source "$PWD/module_env.sh"
 
 # Make pyspark importable in JupyterLab
-export PYTHONPATH="${SPARK_HOME}/python:${PYTHONPATH}"
+export PYTHONPATH="${SPARK_HOME}/python:${PYTHONPATH:-}"
 
-module list
+echo "Spark home : ${SPARK_HOME:-unknown}"
+echo "Jupyter    : $(command -v jupyter || echo MISSING)"
 
 # Set working directory to notebook root directory
 cd "${NOTEBOOK_ROOT}"

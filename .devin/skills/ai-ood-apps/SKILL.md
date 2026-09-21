@@ -268,20 +268,27 @@ Envs that will run inside a container must be created **inside that same
 container image** (ABI-compatible) — never build under the host userspace
 and blindly mount it in.
 
-### 4.6 AI-category apps wire Ollama
+### 4.6 Ollama-backed AI apps wire Ollama
 
-Any app in the AI subcategory must provision a session-local Ollama
-backend and point the app at it (full rule: `rule.md` → "AI-category
-apps must wire Ollama"). Checklist:
+Apps whose product IS chat-model inference (`subcategory: AI` —
+Open WebUI, ChatOSS, Code Server AI) must provision a session-local
+Ollama backend and point the app at it (full rule: `rule.md` →
+"Ollama-backed AI apps must wire Ollama"). The sibling subcategories
+differ: `AI Infrastructure` apps are their own backends (vLLM must NOT
+launch Ollama), and `Machine Learning`/`Data Science` apps don't consume
+a chat backend — GPU is mandatory only where the workload requires it.
+Checklist for Ollama-backed apps:
 
 - `markov_gpu` partition + `num_gpu ≥ 1` + `--nv` + NVIDIA lib/bin binds.
 - `OLLAMA_LOCAL_PORT` from `find_port` in `before.sh` (never hard-code
   11434); `ollama serve` on `127.0.0.1:$OLLAMA_LOCAL_PORT`; bounded
   `/api/version` wait.
 - Stage `/scratch/markov3/users/ollama-runtime` into the app's home dir
-  (the `/usr/local` bind masks image copies); `OLLAMA_MODELS` on
-  `/scratch`; `flock`-guarded pull-if-missing; non-fatal `/api/generate`
-  warm-up.
+  (never bind broad `/usr/local` — it masks image-provided ollama and
+  webui binaries under the image's own `/usr/local`; bind only the
+  narrow paths needed, e.g. `/usr/local/ha/extbin` for firefox);
+  `OLLAMA_MODELS` on `/scratch`; `flock`-guarded pull-if-missing;
+  non-fatal `/api/generate` warm-up.
 - Write the app's backend config to the session URL before the UI
   starts (ChatOSS pattern: `launch-ollama-host.json`,
   `custom-providers.json` for the `/v1` OpenAI endpoint, localStorage

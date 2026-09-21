@@ -5,7 +5,7 @@ mkdir -p "$APP_DIR"
 # Stage the Shiny app files
 umask 077
 cat > "$APP_DIR/app.R" << 'RSCRIPT'
-<%= File.read("/var/www/ood/apps/sys/example_shiny/template/app/app.R") %>
+<%= File.read(session.staged_root.join("app", "app.R")) %>
 RSCRIPT
 
 cat > "$PWD/launcher.R" << 'EOF'
