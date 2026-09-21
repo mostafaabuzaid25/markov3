@@ -96,6 +96,43 @@ userspace and blindly mount it in.
 
 Never mutate the compute-node OS: no `dnf`/`yum`/`apt`/`sudo` at runtime.
 
+## AI-category apps must wire Ollama
+
+Every app in the dashboard's **AI** subcategory (manifest
+`subcategory: AI` / `Interactive Apps → AI`) must provision a
+session-local Ollama backend and point the app at it — users should never
+have to configure a model server by hand:
+
+1. **Runtime** — the `/usr/local` host bind masks image-provided ollama
+   installs; stage the shared runtime into the app dir first:
+   `~/.local/share/ondemand/<app>/bin/ollama` → symlink to
+   `/scratch/markov3/users/ollama-runtime/bin/ollama` (+ `lib/ollama`).
+   See `chatoss/template/script.sh.erb` and `openwebui/template/script.sh.erb`.
+2. **Per-session server** — allocate `OLLAMA_LOCAL_PORT` with
+   `find_port` in `before.sh` (never hard-code 11434 — concurrent
+   sessions collide), `ollama serve` on `127.0.0.1:$OLLAMA_LOCAL_PORT`,
+   wait on `GET /api/version` with bounded retries, fail the session if
+   it never becomes ready.
+3. **GPU** — AI apps submit to `markov_gpu` with `num_gpu ≥ 1`, `--nv`,
+   and the NVIDIA lib/bin binds (see `openwebui/submit.yml.erb`).
+4. **Models on scratch** — `OLLAMA_MODELS=/scratch/markov3/users/$USER/ollama/models`,
+   pre-seeded once from the shared runtime's `models/` via `cp -asn`;
+   pull missing models under `flock` on the model store (concurrent
+   first launches share it); warm the selected model via `/api/generate`,
+   non-fatally. `OLLAMA_KEEP_ALIVE=-1` keeps it resident.
+5. **Wire the app** — write the app's config to the session URL before
+   the UI starts (e.g. ChatOSS: `launch-ollama-host.json`,
+   `chatoss.settings.v1.ollamaHost`, `custom-providers.json` for the
+   OpenAI-compatible `/v1` endpoint). Re-seed every launch so dynamic
+   ports stay correct.
+
+### In-container shells need a real PS1
+
+Singularity leaks `PS1="Singularity> "` into the container env; any
+shell the app or user spawns shows a bare `Singularity>` prompt. Export a
+real prompt early in `script.sh` (`export PS1='[\u@\h \W]\$ '`) so all
+session children inherit it — see `chatoss/template/script.sh.erb`.
+
 ### Runtime installs must be idempotent
 
 Do not blindly `pip install` on every launch. Keep a marker (version file,

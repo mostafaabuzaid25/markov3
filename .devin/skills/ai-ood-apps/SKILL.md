@@ -257,6 +257,27 @@ Envs that will run inside a container must be created **inside that same
 container image** (ABI-compatible) — never build under the host userspace
 and blindly mount it in.
 
+### 4.6 AI-category apps wire Ollama
+
+Any app in the AI subcategory must provision a session-local Ollama
+backend and point the app at it (full rule: `rule.md` → "AI-category
+apps must wire Ollama"). Checklist:
+
+- `markov_gpu` partition + `num_gpu ≥ 1` + `--nv` + NVIDIA lib/bin binds.
+- `OLLAMA_LOCAL_PORT` from `find_port` in `before.sh` (never hard-code
+  11434); `ollama serve` on `127.0.0.1:$OLLAMA_LOCAL_PORT`; bounded
+  `/api/version` wait.
+- Stage `/scratch/markov3/users/ollama-runtime` into the app's home dir
+  (the `/usr/local` bind masks image copies); `OLLAMA_MODELS` on
+  `/scratch`; `flock`-guarded pull-if-missing; non-fatal `/api/generate`
+  warm-up.
+- Write the app's backend config to the session URL before the UI
+  starts (ChatOSS pattern: `launch-ollama-host.json`,
+  `custom-providers.json` for the `/v1` OpenAI endpoint, localStorage
+  `chatoss.settings.v1.ollamaHost` via python3+sqlite3).
+- Export `PS1='[\u@\h \W]\$ '` early in `script.sh` — otherwise
+  in-app/in-desktop shells show the leaked `Singularity>` prompt.
+
 ## 5. User-configurable form fields
 
 If you want the user to select cores, memory, time, etc., create a full `form.yml.erb` like `ollama/form.yml.erb`:

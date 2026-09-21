@@ -69,8 +69,7 @@ elif [ -x "$HOME/.local/bin/micromamba" ]; then
 else
     fail "no 'module' and no micromamba — cannot provide Node.js"
 fi
-[ "$ENV_MODE" = "micromamba"* ] && export PATH="$ENV_DIR/bin:$PATH"
-export PATH="$ENV_DIR/bin:$PATH"   # prefix-installed n8n lands here either way
+export PATH="$ENV_DIR/bin:$PATH"   # n8n prefix + micromamba node land here
 command -v node >/dev/null || fail "node not on PATH"
 echo "[n8n] node          : $(node --version) via $ENV_MODE"
 

@@ -5,14 +5,11 @@
  <%= hidden_field_tag(:path, "rnode/#{connect.host}/#{connect.websocket}/websockify") %>
  <%= hidden_field_tag(:resize, "remote") %>
 
- <div class="row">
-  <div class="col-sm-6">
-   <%= f.number_field(:compression, class: 'custom-range', type: 'range', min: 1, max: 9, value: Configuration.novnc_default_compression, label: "Compression", help: "1 (low) to 9 (high)") %>
-  </div>
-  <div class="col-sm-6">
-   <%= f.number_field(:quality, class: 'custom-range', type: 'range', min: 0, max: 9, value: Configuration.novnc_default_quality, label: "Image Quality", help: "0 (low) to 9 (high)") %>
-  </div>
- </div>
+ <%# Fixed medium picture profile — no sliders. The hidden fields keep the
+     compression/quality params in the noVNC URL (picked up by the JS below)
+     at the site defaults (compression 6 = mid of 1-9). %>
+ <%= hidden_field_tag(:compression, Configuration.novnc_default_compression) %>
+ <%= hidden_field_tag(:quality, Configuration.novnc_default_quality) %>
 
   <%= javascript_tag nonce: true do -%>
     // Functions defined in batch_connect_sessions.js
