@@ -61,6 +61,11 @@ batch_connect:
 
     # Basic paths we need to bind into the container for functionality
     SINGULARITY_BIND="$HOME,/run,/usr/local,/scratch,/mnt/vstor,/var/lib/sss/pipes/,/etc/pam.d/system-auth,$TMPDIR,$TMPDIR/log:/var/log"
+    # The SIF is read-only, but dbus/xfconf need a valid
+    # /etc/machine-id inside the container — generate a
+    # per-session one on the host and bind-mount it in.
+    tr -d '-' < /proc/sys/kernel/random/uuid > "$PWD/machine-id"
+    SINGULARITY_BIND="$SINGULARITY_BIND,$PWD/machine-id:/etc/machine-id"
 
     # chimerax conda env — created once from conda-forge into scratch and
     # used at its real path (its prefix) inside
