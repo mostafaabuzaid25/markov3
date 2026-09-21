@@ -324,18 +324,17 @@ runtime, library, or CLI, resolve in this order (full policy in `rule.md`):
 Installs must be **idempotent**: keep a marker under
 `~/.local/share/ondemand/<app>/` and reinstall only when the env is missing,
 the executable is absent, or the version changed; guard first-launch races
-with `flock` — see `chatoss/template/script.sh.erb` (`.environment-version`
-marker + flock-guarded env and model pull) and `openwebui/`.
+with `flock` — see `chatoss/template/script.sh.erb` (versioned
+`versions/<v>/root/` payload + `.complete` marker + flock-guarded
+sha256-verified extraction) and `openwebui/`.
 
 **No FUSE:** AppImages must be extracted (`--appimage-extract`) and run via
-`squashfs-root/AppRun` — never mounted. Prefer a containerized service
-architecture over AppImages entirely (this is why `chatoss` serves the
-Ollama `juliusai/chatoss` model via Open WebUI rather than packaging the
-ChatOSS desktop binary).
+`squashfs-root/AppRun` — never mounted. RPM payloads likewise extract with
+`rpm2cpio | cpio`, not `rpm -i`. See `chatoss/`.
 
 For a **desktop GUI app** (not a web service), use pattern C (`vnc`) and
-copy `openwebui/` or `chatoss/`: a fixed-image submit wrapper, an autostart
-`.desktop` entry, and the `desktops/<desktop>.sh` launcher script.
+copy `chatoss/`: a fixed-image submit wrapper, kiosk `xfwm4`-only desktop
+with a `wmctrl` maximize watchdog, and the app as the foreground process.
 
 ---
 

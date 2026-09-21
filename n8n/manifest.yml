@@ -1,0 +1,8 @@
+---
+name: "n8n"
+category: Interactive Apps
+subcategory: AI
+role: batch_connect
+description: |
+  Self-hosted n8n workflow automation — build workflows, agents and
+  integrations on a compute node; data never leaves the cluster.

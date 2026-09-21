@@ -1,18 +1,13 @@
 <%
-    # Pack slurm args into array for easier enumeration in template
+    # Pack slurm args into array for easier enumeration in template.
+    # ChatOSS is a desktop client — CPU-only, no --nv / GPU binds.
     slurm_args = [ "-c", "#{num_cores}", "--mem", "#{num_mem}gb" ]
-    if Integer(num_gpu) > 0
-        slurm_args += [ "--gpus-per-node", "#{num_gpu}" ]
-    end
 
-    # Pre-provisioned image with XFCE, TurboVNC, Firefox, Open WebUI, Ollama
-    image = "/usr/local/ha/containers/rhel9-ollama.sif"
-
-    # Set --nv flag depending on request of GPUs
-    nv_flag = ""
-    if Integer(num_gpu) > 0
-        nv_flag = "--nv"
-    end
+    # Fedora 42 image with XFCE + TurboVNC + WebKitGTK 4.1 and the ChatOSS
+    # RPM payload baked in at build time. (RHEL 9 repos carry no
+    # webkit2gtk-4.1 — verified — so the RPM cannot run in a RHEL image.)
+    # Build it with containers/fedora42-xfce/build.slurm.
+    image = "/usr/local/ha/containers/fedora42-xfce.sif"
 %>
 
 script:
@@ -28,6 +23,13 @@ batch_connect:
   template: "vnc"
   websockify_cmd: '/usr/bin/websockify'
   script_wrapper: |
+    if [ ! -f "<%= image %>" ]; then
+        echo "ERROR: required container image not found: <%= image %>"
+        echo "Build and deploy it first:"
+        echo "  sbatch containers/fedora42-xfce/build.slurm"
+        exit 1
+    fi
+
     cat << "CTRSCRIPT" > container.sh
     # # # # # # # # # # # # #
     #
@@ -35,7 +37,7 @@ batch_connect:
     # From here to the closing comment, these bash statements
     # are run inside the container
     #
-    export PATH="$PATH:/opt/TurboVNC/bin:/usr/local/ha/extbin"
+    export PATH="$PATH:/usr/sbin:/opt/TurboVNC/bin:/usr/local/ha/extbin"
     export XDG_RUNTIME_DIR=$TMPDIR
     export LD_LIBRARY_PATH="$LD_LIBRARY_PATH:/opt/libjpeg-turbo/lib64"
 
@@ -51,10 +53,7 @@ batch_connect:
     echo "slurm:x:975" >> /etc/group
     echo "slurm:x:975:975::/etc/slurm:/bin/false" >> /etc/passwd
 
-    export WEBUI_PORT="${WEBUI_PORT}"
-    export OLLAMA_LOCAL_PORT="${OLLAMA_LOCAL_PORT}"
-    export NUM_GPU="<%= num_gpu %>"
-    export CHATOSS_MODEL="<%= chatoss_model %>"
+    export CHATOSS_IMAGE="<%= image %>"
     %s
     #
     # END: RUNS IN CONTAINER
@@ -72,13 +71,6 @@ batch_connect:
     SLURM_LIBS=`find /usr/lib64/ -type f -name "libreadline*" -or -name "libhistory*" -or -name "libtinfo*" -or -name "libmunge*" | tr '\n' ','`
     SINGULARITY_BIND="$SINGULARITY_BIND,$SLURM_DIRS,$SLURM_COMMANDS,$SLURM_LIBS"
 
-    # Libraries and commands we need to bind into container to support GPU/Nvidia functionality
-    <% if Integer(num_gpu) > 0 %>
-    NVIDIA_DRIVERS=`find  /usr/lib64/ -type f -name "libnv*" -or -name "libcuda*" | tr '\n' ','`
-    NVIDIA_COMMANDS=`find /usr/bin/ -type f -name "nvidia*" | tr '\n' ','`
-    SINGULARITY_BIND="$SINGULARITY_BIND,$NVIDIA_DRIVERS,$NVIDIA_COMMANDS"
-    <% end %>
-
     # Without exporting this variable here, the SIngularity command
     # below does not bind the file paths. We unset the variable
     # in the script that runs inside the container.
@@ -87,4 +79,4 @@ batch_connect:
     # Create the log directoy we will bind
     mkdir -p $TMPDIR/log
 
-    /usr/local/software/singularity/4.3.1/bin/singularity run <%= nv_flag %> <%= image %> /bin/bash container.sh
+    /usr/local/software/singularity/4.3.1/bin/singularity run <%= image %> /bin/bash container.sh

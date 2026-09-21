@@ -48,7 +48,7 @@ only provides Slurm, the Singularity runtime, and bind mounts.
 - Proxy app: `cops/submit.yml.erb`
 - Service-in-container: `openwebui`, `codeserver`
 - VNC desktop: `openwebui/submit.yml.erb` (`template: "vnc"`)
-- Desktop app in container: `chatoss/` (`rhel9-ollama.sif` — Open WebUI + Ollama serving `juliusai/chatoss`)
+- Desktop app in container: `chatoss/` (`fedora42-xfce.sif` — XFCE kiosk + WebKitGTK 4.1 + checksum-verified ChatOSS RPM payload)
 
 ## Dependency Resolution Rule
 
@@ -107,9 +107,8 @@ changed. Normal launches reuse the existing environment.
 
 FUSE mounts are not permitted on Markov3 compute nodes — AppImages must be
 extracted (`--appimage-extract`) and run from `squashfs-root/AppRun`, never
-executed directly. Prefer containerized/service-based packaging over
-AppImages entirely (the `chatoss` desktop AppImage was abandoned for the
-Ollama model + Open WebUI service architecture).
+executed directly. (ChatOSS sidesteps this entirely: its RPM payload is
+extracted with `rpm2cpio|cpio`, no FUSE involved.)
 
 ### Kiosk rule for single-app desktops
 

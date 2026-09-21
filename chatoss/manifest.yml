@@ -4,6 +4,5 @@ category: Interactive Apps
 subcategory: AI
 role: batch_connect
 description: |
-  ChatOSS open-weight models served through a private ChatGPT-style web
-  UI. Runs on cluster GPUs via Ollama — conversations never leave the
-  cluster.
+  The ChatOSS desktop AI chat client in a remote desktop session —
+  maximized, kiosk-style. Your conversations and data stay on the cluster.

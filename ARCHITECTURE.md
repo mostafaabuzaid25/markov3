@@ -140,7 +140,7 @@ Three settings were non-obvious and are load-bearing:
 
 ```mermaid
 flowchart TD
-    Q1{Needs a desktop GUI?} -->|yes| VNC["template: vnc + desktop container<br/>rhel9-ollama.sif (openwebui, chatoss)"]
+    Q1{Needs a desktop GUI?} -->|yes| VNC["template: vnc + desktop container<br/>rhel9-ollama.sif (openwebui)<br/>fedora42-xfce.sif (chatoss — WebKitGTK4.1 doesn't exist for RHEL9)"]
     Q1 -->|no| Q2{Service already exists<br/>off-cluster?}
     Q2 -->|yes| PRX["proxy app<br/>container runs proxy.py only<br/>(cops)"]
     Q2 -->|no| SVC["service-in-container<br/>template: basic + script_wrapper<br/>(codeserver, ollama-webui)"]
@@ -168,7 +168,10 @@ whole class of problems. **Deleted**; codeserver is the IDE path.
 | GPU idle mid-chat, slow first token | 5-min keep_alive evicted model | `OLLAMA_KEEP_ALIVE=-1` |
 | vscodium webview blank | product.json pointed at stale CDN commit | `webviewEndpoint` patch → own static route |
 | vscodium Continue lagged | webview files via postMessage→EH | `/__wvres` HTTP route in proxy.py (moot now — app deleted) |
-| ChatOSS desktop `GLIBC_2.35`/`GLIBCXX_3.4.30` missing | RHEL 9 has 2.34/3.4.29; AppImage also needs FUSE | abandoned the desktop package entirely — `chatoss` serves the Ollama `juliusai/chatoss` model via the openwebui stack |
+| ChatOSS AppImage `GLIBC_2.35`/`GLIBCXX_3.4.30` missing | AppImage bundles Ubuntu-built libs; also needs FUSE | use the **RPM** instead — binary needs only GLIBC_2.34 (RHEL 9-native) |
+| ChatOSS RPM `libwebkit2gtk-4.1` missing | thin package links system WebKitGTK 4.1; RHEL9 ships only webkit2gtk3 (4.0) — not in AppStream/CRB/EPEL | `fedora42-xfce.sif` (Fedora has `webkit2gtk4.1` natively) |
+| `dnf group install Xfce` "nothing provides libnotify…" | UBI public repos lack desktop libs | CWRU Satellite `register.sh` activation key unlocks real RHEL9 repos (needed for RHEL-based defs) |
+| `--fakeroot` build "Error unpacking rpm" | build TMPDIR on /scratch (network FS) | build in Slurm's node-local `$TMPDIR` |
 
 ##  Files that make an app
 

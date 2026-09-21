@@ -1,0 +1,43 @@
+---
+title: "n8n"
+cluster: "markov3"
+description: |
+  n8n workflow automation — a private, self-hosted instance in your
+  browser. Build workflows, agents and integrations on a Markov3 compute
+  node; your data never leaves the cluster.
+attributes:
+  bc_account:
+    label: "Slurm Group (Lab Group)"
+    value: "arc_staff"
+  type_partition:
+    widget: select
+    value: "markov_cpu"
+    help: "n8n is CPU-only."
+    options:
+      - [ "markov_cpu", "markov_cpu" ]
+  bc_num_hours:
+    label: "Session Duration (hours)"
+    widget: "number_field"
+    value: 2
+    min: 1
+    max: 60
+  num_cores:
+    label: "Number of CPU Cores"
+    widget: "number_field"
+    value: 4
+    min: 1
+    max: 128
+  num_mem:
+    label: "Memory (GB)"
+    widget: "number_field"
+    value: 8
+    min: 2
+    max: 256
+form:
+  - bc_account
+  - type_partition
+  - bc_num_hours
+  - num_cores
+  - num_mem
+  - bc_email_on_started
+submit: "submit.yml.erb"
