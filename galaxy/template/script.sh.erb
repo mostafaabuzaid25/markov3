@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# --- Galaxy inside rhel9-ollama.sif ---
+# Python 3.11 from the image's /opt/webui-venv; galaxy-app installs once
+# into a per-user venv on scratch, then is reused every launch. All
+# Galaxy state (db, files, tool-data, jobs) lives on scratch.
+
+export PATH="/opt/webui-venv/bin:/usr/local/bin:$PATH"
+
+APP_HOME="$HOME/.local/share/ondemand/galaxy"
+APP_STORE="/scratch/markov3/users/${USER}/galaxy"
+if [ -d /scratch/markov3/users ] && [ ! -L "$APP_HOME" ]; then
+    if [ -d "$APP_HOME" ]; then
+        mkdir -p "$APP_STORE"
+        cp -a "$APP_HOME/." "$APP_STORE/" 2>/dev/null || true
+        rm -rf "$APP_HOME"
+    else
+        mkdir -p "$APP_STORE" "$(dirname "$APP_HOME")"
+    fi
+    ln -sfn "$APP_STORE" "$APP_HOME"
+fi
+mkdir -p "$APP_HOME"
+
+VENV="$APP_HOME/venv"
+exec 9>"$APP_HOME/.install.lock"
+flock -w 3600 9
+if [ ! -x "$VENV/bin/python" ]; then
+    echo "$(date): first launch — creating venv in $VENV"
+    /opt/webui-venv/bin/python -m venv "$VENV"
+    "$VENV/bin/python" -m pip install --quiet --upgrade pip
+fi
+if [ ! -f "$APP_HOME/.pkgs-v1" ]; then
+    echo "$(date): installing galaxy-app (large — can take 10+ min)"
+    "$VENV/bin/python" -m pip install --quiet galaxy-app
+    touch "$APP_HOME/.pkgs-v1"
+fi
+flock -u 9
+
+# Minimal self-contained galaxy.yml — sqlite + per-user scratch paths,
+# gravity-managed gunicorn on the allocated port.
+mkdir -p "$APP_HOME"/{config,data,files,tool-data,job-working,tmp}
+cat > "$APP_HOME/config/galaxy.yml" <<YML
+gravity:
+  gunicorn:
+    bind: "0.0.0.0:${port}"
+    workers: 2
+    timeout: 300
+galaxy:
+  database_connection: "sqlite:///$APP_HOME/data/galaxy.sqlite"
+  file_path: "$APP_HOME/files"
+  tool_data_path: "$APP_HOME/tool-data"
+  job_working_directory: "$APP_HOME/job-working"
+  new_file_path: "$APP_HOME/tmp"
+  builds_file_path: "$APP_HOME/tool-data/shared/ucsc/builds.txt"
+  len_file_path: "$APP_HOME/tool-data/shared/ucsc/chrom"
+  data_manager_config_file: "$APP_HOME/config/data_manager_conf.xml"
+  shed_tool_config_file: "$APP_HOME/config/shed_tool_conf.xml"
+  shed_tool_data_path: "$APP_HOME/tool-data"
+  tool_config_file: "$APP_HOME/config/tool_conf.xml"
+  manage_dependency_relationships: false
+  allow_user_creation: true
+  allow_user_dataset_purge: true
+  enable_tool_shed_check: false
+  require_login: false
+  session_duration: 0
+YML
+for f in tool_conf.xml shed_tool_conf.xml data_manager_conf.xml; do
+  [ -f "$APP_HOME/config/$f" ] || cat > "$APP_HOME/config/$f" <<XML
+<?xml version="1.0"?>
+<toolbox tool_path="$APP_HOME/tools">
+</toolbox>
+XML
+done
+
+export GALAXY_CONFIG_FILE="$APP_HOME/config/galaxy.yml"
+export GALAXY_VIRTUAL_ENV="$VENV"
+export PATH="$VENV/bin:$PATH"
+
+echo "$(date): Galaxy on 0.0.0.0:${port} — config: $GALAXY_CONFIG_FILE"
+echo "$(date): NOTE first start migrates the database and can take several minutes."
+set -x
+
+cd "$APP_HOME"
+exec "$VENV/bin/galaxy"

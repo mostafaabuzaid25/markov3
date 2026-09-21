@@ -1,0 +1,31 @@
+Bootstrap: docker
+From: rockylinux:9
+
+# vllm.sif — dedicated GPU image: /opt/envs/vllm with vllm + torch/cuda
+# wheels baked in (multi-GB; avoids the huge runtime pip download).
+
+%post
+dnf -y install -q wget bzip2 tar which && dnf clean all
+wget -qO- https://micro.mamba.pm/api/micromamba/linux-64/latest | \
+    tar -xj -C /usr/local/bin --strip-components=1 bin/micromamba
+export MAMBA_ROOT_PREFIX=/opt/mamba
+
+micromamba create -y -p /opt/py311 -c conda-forge \
+    python=3.11 pip setuptools wheel || {
+        echo "FATAL: base python env failed" >&2; exit 1; }
+
+/opt/py311/bin/python -m venv /opt/envs/vllm
+/opt/envs/vllm/bin/python -m pip install --quiet --upgrade pip
+/opt/envs/vllm/bin/python -m pip install --quiet vllm || {
+    echo "FATAL: vllm install failed" >&2; exit 1; }
+
+micromamba clean -afy
+/opt/envs/vllm/bin/python -c "import vllm; print('vllm', vllm.__version__)" || \
+    echo "WARN: vllm import check failed at build time"
+
+%environment
+export PATH=/opt/py311/bin:$PATH
+
+%labels
+App vllm
+Purpose GPU vLLM OpenAI-compatible server for Markov3 OOD

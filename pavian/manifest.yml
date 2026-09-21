@@ -1,0 +1,8 @@
+---
+name: "Pavian"
+category: Interactive Apps
+subcategory: Bioinformatics
+role: batch_connect
+description: |
+  Pavian — interactive exploration of metagenomics classification results
+  (Kraken, Centrifuge, MetaPhlAn reports), served from the cluster.

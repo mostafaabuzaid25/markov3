@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# --- iDEP (idepGolem) inside rhel9-xfce.sif ---
+# App source lives in the shared /scratch/markov3/users/idep-runtime
+# store (pinned clone of gexijin/idepGolem). The golem package is
+# installed into a per-user R library; its databases download to the
+# writable per-user app dir on first use.
+
+export MODULEPATH=/usr/local/easybuild_5_2080all/2026_2/modules/all
+type module >/dev/null 2>&1 || source /usr/local/lmod/lmod/init/bash
+module purge
+module load GCC/14.3.0
+module load R/4.5.2-gfbf-2025b
+module load R-bundle-CRAN/2025.11-foss-2025b
+module load R-bundle-Bioconductor/3.22-foss-2025b-R-4.5.2
+module list
+
+APP_HOME="$HOME/.local/share/ondemand/idep"
+export APP_HOME
+APP_STORE="/scratch/markov3/users/${USER}/idep"
+REPO_SRC="/scratch/markov3/users/idep-runtime/repo"
+if [ -d /scratch/markov3/users ] && [ ! -L "$APP_HOME" ]; then
+    if [ -d "$APP_HOME" ]; then
+        mkdir -p "$APP_STORE"
+        cp -a "$APP_HOME/." "$APP_STORE/" 2>/dev/null || true
+        rm -rf "$APP_HOME"
+    else
+        mkdir -p "$APP_STORE" "$(dirname "$APP_HOME")"
+    fi
+    ln -sfn "$APP_STORE" "$APP_HOME"
+fi
+mkdir -p "$APP_HOME"
+
+exec 9>"$APP_HOME/.install.lock"
+flock -w 3600 9
+if [ ! -f "$APP_HOME/app/app.R" ]; then
+    if [ ! -d "$REPO_SRC" ]; then
+        echo "ERROR: iDEP source missing at $REPO_SRC" >&2
+        exit 1
+    fi
+    echo "$(date): staging iDEP source into $APP_HOME/app"
+    mkdir -p "$APP_HOME/app"
+    cp -a "$REPO_SRC/." "$APP_HOME/app/"
+fi
+RLIB="$APP_HOME/rlib-4.5"
+mkdir -p "$RLIB"
+export R_LIBS_USER="$RLIB"
+if [ ! -f "$APP_HOME/.pkgs-v1" ]; then
+    echo "$(date): first launch — installing idepGolem + deps into $RLIB"
+    echo "$(date): NOTE this is a large dependency tree and can take 30+ minutes."
+    Rscript - <<'RSCRIPT'
+options(repos = BiocManager::repositories())
+options(warn = 1)
+remotes::install_local(file.path(Sys.getenv("APP_HOME"), "app"),
+                       lib = Sys.getenv("R_LIBS_USER"),
+                       dependencies = TRUE, upgrade = "never",
+                       Ncpus = max(1L, min(8L, parallel::detectCores())))
+RSCRIPT
+    touch "$APP_HOME/.pkgs-v1"
+fi
+flock -u 9
+
+cd "$APP_HOME/app"
+echo "$(date): launching iDEP on 0.0.0.0:${port}"
+set -x
+exec Rscript - <<'RSCRIPT'
+port <- as.integer(Sys.getenv("port"))
+options(shiny.port = port, shiny.host = "0.0.0.0")
+options(golem.app.prod = TRUE)
+idepGolem::run_app()
+RSCRIPT

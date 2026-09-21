@@ -1,0 +1,8 @@
+---
+name: "shinyMethyl"
+category: Interactive Apps
+subcategory: Bioinformatics
+role: batch_connect
+description: |
+  shinyMethyl (Bioconductor) — interactive visualization of Illumina
+  methylation array data (450k/EPIC), served from the cluster.

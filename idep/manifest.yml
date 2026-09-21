@@ -1,0 +1,8 @@
+---
+name: "iDEP"
+category: Interactive Apps
+subcategory: Bioinformatics
+role: batch_connect
+description: |
+  iDEP — integrated Differential Expression and Pathway analysis
+  (Ge lab, SDSU) — RNA-seq differential expression + pathway analysis.

@@ -1,0 +1,8 @@
+---
+name: "Galaxy"
+category: Interactive Apps
+subcategory: Bioinformatics
+role: batch_connect
+description: |
+  Galaxy — open, web-based platform for accessible, reproducible
+  computational biomedical research, served from the cluster.

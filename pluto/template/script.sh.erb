@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# --- Pluto.jl inside rhel9-ollama.sif ---
+# Julia runs from a shared conda-forge env provisioned into scratch.
+# The Pluto package installs once into a per-user JULIA_DEPOT_PATH on
+# scratch (flock-guarded), then is reused every launch.
+
+JULIA_ROOT="/scratch/markov3/users/pluto-runtime"
+export PATH="$JULIA_ROOT/bin:$PATH"
+
+APP_HOME="$HOME/.local/share/ondemand/pluto"
+APP_STORE="/scratch/markov3/users/${USER}/pluto"
+if [ -d /scratch/markov3/users ] && [ ! -L "$APP_HOME" ]; then
+    if [ -d "$APP_HOME" ]; then
+        mkdir -p "$APP_STORE"
+        cp -a "$APP_HOME/." "$APP_STORE/" 2>/dev/null || true
+        rm -rf "$APP_HOME"
+    else
+        mkdir -p "$APP_STORE" "$(dirname "$APP_HOME")"
+    fi
+    ln -sfn "$APP_STORE" "$APP_HOME"
+fi
+mkdir -p "$APP_HOME"
+
+[ -x "$JULIA_ROOT/bin/julia" ] || {
+  echo "ERROR: Julia runtime missing — $JULIA_ROOT/bin/julia not found." >&2
+  exit 1
+}
+
+# Per-user Julia depot on scratch — package installs go here, never $HOME
+export JULIA_DEPOT_PATH="$APP_HOME/julia-depot"
+mkdir -p "$JULIA_DEPOT_PATH"
+# Scratch isn't in Julia's default depot; keep it first and writable
+export JULIA_PKG_OFFLINE=false
+
+exec 9>"$APP_HOME/.install.lock"
+flock -w 3600 9
+if [ ! -f "$APP_HOME/.pluto-v1" ]; then
+    echo "$(date): first launch — Pkg.add(\"Pluto\") into $JULIA_DEPOT_PATH"
+    "$JULIA_ROOT/bin/julia" -e 'using Pkg; Pkg.add("Pluto")'
+    touch "$APP_HOME/.pluto-v1"
+fi
+flock -u 9
+
+cd "${HOME}"
+echo "$(date): launching Pluto.jl on 0.0.0.0:${port}"
+echo "$(date): NOTE — Pluto's ?secret= token is disabled; access is gated by OOD login"
+set -x
+
+# Secrets off (require_secret_for_access/open_links=false): the
+# OOD-authenticated /rnode/ URL is the gate — same trust model as the
+# other apps' endpoints.
+exec "$JULIA_ROOT/bin/julia" -e "
+using Pluto
+Pluto.run(host = \"0.0.0.0\",
+          port = parse(Int, ENV[\"port\"]),
+          launch_browser = false,
+          require_secret_for_open_links = false,
+          require_secret_for_access = false)
+"

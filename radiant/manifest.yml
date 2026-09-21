@@ -1,0 +1,8 @@
+---
+name: "Radiant"
+category: Interactive Apps
+subcategory: Data Science
+role: batch_connect
+description: |
+  Radiant (radiant-rstats) — browser-based business analytics in R:
+  data exploration, visualization, and modeling served from the cluster.

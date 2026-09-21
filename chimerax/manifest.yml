@@ -1,0 +1,8 @@
+---
+name: "UCSF ChimeraX"
+category: Interactive Apps
+subcategory: Scientific Imaging
+role: batch_connect
+description: |
+  UCSF ChimeraX — interactive molecular visualization and analysis,
+  in a remote desktop session on the cluster.

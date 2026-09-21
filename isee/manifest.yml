@@ -1,0 +1,8 @@
+---
+name: "iSEE"
+category: Interactive Apps
+subcategory: Bioinformatics
+role: batch_connect
+description: |
+  iSEE (Bioconductor) — interactive SummarizedExperiment explorer for
+  single-cell and bulk 'omics data, served from the cluster.

@@ -1,0 +1,8 @@
+---
+name: "shinyHeatmaply"
+category: Interactive Apps
+subcategory: Data Science
+role: batch_connect
+description: |
+  shinyHeatmaply (talgalili) — interactive heatmaps for matrices and
+  correlation tables powered by heatmaply + plotly, served from the cluster.

@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+
+# Clean the environment
+module purge
+
+# Set working directory to home directory
+cd "${HOME}"
+
+#
+# Launch Xfce Window Manager and Panel
+#
+(
+  export SEND_256_COLORS_TO_REMOTE=1
+  export XDG_CONFIG_HOME="<%= session.staged_root.join("config") %>"
+  export XDG_DATA_HOME="<%= session.staged_root.join("share") %>"
+  export XDG_CACHE_HOME="$(mktemp -d)"
+  module restore
+  set -x
+  xfwm4 --compositor=off --daemon --sm-client-disable
+  xsetroot -solid "#D3D3D3"
+  xfsettingsd --sm-client-disable
+) &
+
+# Kiosk session: no xfce4-panel/xfdesktop/appfinder — the app IS the
+# session; when it exits the session ends. Remove shortcuts that could
+# launch other applications (Alt+F2 appfinder, terminal bindings).
+(
+  sleep 4
+  xfconf-query -c xfce4-keyboard-shortcuts -l -v 2>/dev/null \
+    | awk '/\/custom\// && $2 ~ /xfce4-popup|terminal|xterm|appfinder|exo-open/ {print $1}' \
+    | while read -r prop; do
+        xfconf-query -c xfce4-keyboard-shortcuts -p "$prop" -r -R 2>/dev/null
+      done
+) &
+
+#
+# Start CellProfiler
+#
+set -x
+
+# CellProfiler runs from a conda env (python 3.11 + wxPython + OpenJDK
+# from conda-forge, cellprofiler itself from pip) provisioned into the
+# shared scratch store; its prefix IS the scratch path.
+export CP_ROOT="/scratch/markov3/users/cellprofiler-runtime"
+export PATH="$CP_ROOT/bin:$PATH"
+export LIBGL_ALWAYS_SOFTWARE=1
+export JAVA_HOME="$CP_ROOT"
+export JDK_HOME="$CP_ROOT"
+
+[ -x "$CP_ROOT/bin/cellprofiler" ] || {
+  echo "ERROR: CellProfiler env missing — $CP_ROOT/bin/cellprofiler not found." >&2
+  exit 1
+}
+
+# Launch CellProfiler maximized — the watchdog keeps every real window
+# maximized (>=400px wide, so dialogs stay floating). App exit ends session.
+cellprofiler &
+APP_PID=$!
+(
+  while true; do  # session-lifetime: wrapper scripts can exec/fork, killing $APP_PID
+    pgrep -x xfwm4 >/dev/null 2>&1 || xfwm4 --compositor=off >/dev/null 2>&1 &
+    while read -r wid _desk _x _y w _rest; do
+      case "$w" in ''|*[!0-9]*) continue;; esac
+      [ "$w" -lt 400 ] && continue
+      wmctrl -i -r "$wid" -b add,maximized_vert,maximized_horz 2>/dev/null
+    done < <(wmctrl -lG 2>/dev/null)
+    sleep 1
+  done
+) &
+wait "$APP_PID"

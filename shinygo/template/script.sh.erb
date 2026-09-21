@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# --- ShinyGO inside rhel9-xfce.sif ---
+# App source lives in the shared /scratch/markov3/users/shinygo-runtime
+# store (pinned clone of gexijin/shinygo). It is copied into the per-user
+# app dir so the app can write/download its databases at runtime.
+
+export MODULEPATH=/usr/local/easybuild_5_2080all/2026_2/modules/all
+type module >/dev/null 2>&1 || source /usr/local/lmod/lmod/init/bash
+module purge
+module load GCC/14.3.0
+module load R/4.5.2-gfbf-2025b
+module load R-bundle-CRAN/2025.11-foss-2025b
+module load R-bundle-Bioconductor/3.22-foss-2025b-R-4.5.2
+module list
+
+APP_HOME="$HOME/.local/share/ondemand/shinygo"
+APP_STORE="/scratch/markov3/users/${USER}/shinygo"
+REPO_SRC="/scratch/markov3/users/shinygo-runtime/repo"
+if [ -d /scratch/markov3/users ] && [ ! -L "$APP_HOME" ]; then
+    if [ -d "$APP_HOME" ]; then
+        mkdir -p "$APP_STORE"
+        cp -a "$APP_HOME/." "$APP_STORE/" 2>/dev/null || true
+        rm -rf "$APP_HOME"
+    else
+        mkdir -p "$APP_STORE" "$(dirname "$APP_HOME")"
+    fi
+    ln -sfn "$APP_STORE" "$APP_HOME"
+fi
+mkdir -p "$APP_HOME"
+
+# Sync the pinned app source into the per-user writable copy
+exec 9>"$APP_HOME/.install.lock"
+flock -w 3600 9
+if [ ! -f "$APP_HOME/app/server.R" ]; then
+    if [ ! -d "$REPO_SRC" ]; then
+        echo "ERROR: ShinyGO source missing at $REPO_SRC" >&2
+        exit 1
+    fi
+    echo "$(date): staging ShinyGO source into $APP_HOME/app"
+    mkdir -p "$APP_HOME/app"
+    cp -a "$REPO_SRC/." "$APP_HOME/app/"
+fi
+RLIB="$APP_HOME/rlib-4.5"
+mkdir -p "$RLIB"
+export R_LIBS_USER="$RLIB"
+if [ ! -f "$APP_HOME/.pkgs-v1" ]; then
+    echo "$(date): first launch — installing ShinyGO package deps into $RLIB"
+    Rscript - <<'RSCRIPT'
+options(repos = c(CRAN = "https://cloud.r-project.org"))
+options(warn = 2)
+pkgs <- c("RSQLite", "ggplot2", "gridExtra", "plotly", "reshape2",
+          "visNetwork", "DT", "dendextend", "igraph", "dplyr")
+install.packages(pkgs, lib = Sys.getenv("R_LIBS_USER"),
+                 Ncpus = max(1L, min(8L, parallel::detectCores())))
+RSCRIPT
+    touch "$APP_HOME/.pkgs-v1"
+fi
+flock -u 9
+
+cd "$APP_HOME/app"
+echo "$(date): launching ShinyGO on 0.0.0.0:${port}"
+set -x
+exec Rscript - <<'RSCRIPT'
+shiny::runApp(".", port = as.integer(Sys.getenv("port")),
+            host = "0.0.0.0", launch.browser = FALSE)
+RSCRIPT

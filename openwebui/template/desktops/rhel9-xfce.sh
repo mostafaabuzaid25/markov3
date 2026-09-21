@@ -28,6 +28,17 @@ done
 eval "$(dbus-launch --sh-syntax)" 2>/dev/null || true
 xfsettingsd &
 
+# Restore normal xfwm4 behaviour — a previous lockdown wrote empty
+# button_layout/borderless_maximize into the persistent xfconf.
+(
+  sleep 2
+  xfconf-query -c xfwm4 -p /general/button_layout -s "O|SHMC" 2>/dev/null \
+    || xfconf-query -c xfwm4 -p /general/button_layout -n -t string -s "O|SHMC" 2>/dev/null
+  xfconf-query -c xfwm4 -p /general/borderless_maximize -s false 2>/dev/null
+  xfconf-query -c xfwm4 -p /general/easy_click -s "Alt" 2>/dev/null
+  xfconf-query -c xfwm4 -p /general/workspace_count -s 4 2>/dev/null
+) &
+
 # Window manager (needed for any windows to be managed/decorated)
 xfwm4 &
 sleep 1
@@ -38,7 +49,7 @@ sleep 1
 (
   while true; do
     pgrep -x xfwm4 >/dev/null 2>&1 || xfwm4 --compositor=off >/dev/null 2>&1 &
-    while read -r wid _x _y w _h _rest; do
+    while read -r wid _desk _x _y w _h _rest; do
       [ -z "$wid" ] && continue
       [ "${w:-0}" -lt 400 ] && continue
       wmctrl -i -r "$wid" -b add,maximized_vert,maximized_horz 2>/dev/null

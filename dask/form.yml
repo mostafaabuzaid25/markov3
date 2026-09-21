@@ -1,0 +1,47 @@
+---
+title: "Dask"
+cluster: "markov3"
+description: "Launch a session-local Dask cluster with the live dashboard."
+attributes:
+  bc_account:
+    label: "Slurm Group (Lab Group)"
+  type_partition:
+    widget: select
+    options:
+      - [ "markov_cpu", "markov_cpu", data-set-num-gpu: 0]
+  bc_num_hours:
+    label: "Session Duration"
+    widget: "number_field"
+    value: 4
+    min: 1
+    max: 60
+  num_cores:
+    label: "Number of CPU Cores"
+    widget: "number_field"
+    value: 4
+    min: 2
+    max: 64
+  num_mem:
+    label: "Memory (GB)"
+    widget: "number_field"
+    value: 16
+    min: 4
+    max: 256
+  num_gpu:
+    widget: "hidden_field"
+    value: 0
+  working_dir:
+    widget: "path_selector"
+    label: "Working Directory"
+    data-target-file-type: dirs
+    readonly: false
+    help: "Directory with your data files; defaults to $HOME"
+form:
+  - bc_account
+  - type_partition
+  - bc_num_hours
+  - num_cores
+  - num_mem
+  - working_dir
+  - bc_email_on_started
+submit: "submit.yml.erb"

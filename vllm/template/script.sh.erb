@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# --- vLLM OpenAI-compatible server inside rhel9-ollama.sif (--nv) ---
+# Python 3.11 from the image's /opt/webui-venv; vllm installs once into
+# a per-user venv on scratch (~10GB with CUDA wheels), then is reused.
+# Hugging Face/model caches live on scratch, not $HOME.
+
+export PATH="/opt/webui-venv/bin:/usr/local/bin:$PATH"
+
+APP_HOME="$HOME/.local/share/ondemand/vllm"
+APP_STORE="/scratch/markov3/users/${USER}/vllm"
+if [ -d /scratch/markov3/users ] && [ ! -L "$APP_HOME" ]; then
+    if [ -d "$APP_HOME" ]; then
+        mkdir -p "$APP_STORE"
+        cp -a "$APP_HOME/." "$APP_STORE/" 2>/dev/null || true
+        rm -rf "$APP_HOME"
+    else
+        mkdir -p "$APP_STORE" "$(dirname "$APP_HOME")"
+    fi
+    ln -sfn "$APP_STORE" "$APP_HOME"
+fi
+mkdir -p "$APP_HOME"
+
+VENV="$APP_HOME/venv"
+exec 9>"$APP_HOME/.install.lock"
+flock -w 3600 9
+if [ ! -x "$VENV/bin/python" ]; then
+    echo "$(date): first launch — creating venv in $VENV"
+    /opt/webui-venv/bin/python -m venv "$VENV"
+    "$VENV/bin/python" -m pip install --quiet --upgrade pip
+fi
+if [ ! -f "$APP_HOME/.pkgs-v1" ]; then
+    echo "$(date): installing vllm (large — CUDA wheels bundled)"
+    "$VENV/bin/python" -m pip install --quiet vllm
+    touch "$APP_HOME/.pkgs-v1"
+fi
+flock -u 9
+
+# Model + caches on scratch
+export HF_HOME="$APP_HOME/hf"
+export HF_HUB_CACHE="$APP_HOME/hf/hub"
+export HUGGINGFACE_HUB_CACHE="$APP_HOME/hf/hub"
+mkdir -p "$HF_HUB_CACHE"
+
+MODEL="<%= context.model.to_s.empty? ? 'Qwen/Qwen2.5-0.5B-Instruct' : context.model %>"
+echo "$(date): vLLM OpenAI-compatible server for $MODEL on 0.0.0.0:${port}"
+echo "$(date): endpoint: /v1  (api-key: EMPTY)  HF cache: $HF_HUB_CACHE"
+nvidia-smi 2>/dev/null | head -12 || echo "WARN: no nvidia-smi — GPU may not be allocated"
+set -x
+
+exec "$VENV/bin/vllm" serve "$MODEL" \
+    --host 0.0.0.0 \
+    --port "$port" \
+    --download-dir "$HF_HUB_CACHE" \
+    --api-key "EMPTY" \
+    --max-model-len 4096 \
+    --gpu-memory-utilization 0.85

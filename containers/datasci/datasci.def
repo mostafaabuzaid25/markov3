@@ -1,0 +1,43 @@
+Bootstrap: docker
+From: rockylinux:9
+
+# datasci.sif — Python webservice family image: per-app venvs at
+# /opt/envs/<app> for mlflow, gradio, streamlit, ray, labelstudio,
+# dask, galaxy. One base interpreter /opt/py311, isolated venv per app.
+
+%post
+dnf -y install -q wget bzip2 tar which && dnf clean all
+wget -qO- https://micro.mamba.pm/api/micromamba/linux-64/latest | \
+    tar -xj -C /usr/local/bin --strip-components=1 bin/micromamba
+export MAMBA_ROOT_PREFIX=/opt/mamba
+
+micromamba create -y -p /opt/py311 -c conda-forge \
+    python=3.11 pip setuptools wheel || {
+        echo "FATAL: base python env failed" >&2; exit 1; }
+
+mkdir -p /opt/envs
+for app in mlflow gradio streamlit ray labelstudio dask galaxy ; do
+    /opt/py311/bin/python -m venv "/opt/envs/$app" || {
+        echo "FATAL: venv $app" >&2; exit 1; }
+    "/opt/envs/$app/bin/python" -m pip install --quiet --upgrade pip
+done
+
+/opt/envs/mlflow/bin/python       -m pip install --quiet mlflow psycopg2-binary
+/opt/envs/gradio/bin/python       -m pip install --quiet gradio
+/opt/envs/streamlit/bin/python    -m pip install --quiet streamlit
+/opt/envs/ray/bin/python          -m pip install --quiet "ray[default]"
+/opt/envs/labelstudio/bin/python  -m pip install --quiet label-studio
+/opt/envs/dask/bin/python         -m pip install --quiet "dask[distributed]" bokeh
+/opt/envs/galaxy/bin/python       -m pip install --quiet "galaxy-app[sqlite]" || \
+    /opt/envs/galaxy/bin/python   -m pip install --quiet galaxy-app || \
+    echo "WARN: galaxy-app install failed — runtime fallback will retry"
+
+micromamba clean -afy
+echo "datasci envs: $(ls /opt/envs)"
+
+%environment
+export PATH=/opt/py311/bin:$PATH
+
+%labels
+App datasci
+Purpose Python webservice family image for Markov3 OOD apps

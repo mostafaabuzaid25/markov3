@@ -1,0 +1,8 @@
+---
+name: "esquisse"
+category: Interactive Apps
+subcategory: Data Science
+role: batch_connect
+description: |
+  esquisse (dreamRs) — drag-and-drop ggplot2 builder in your browser:
+  explore a dataset and export the generated R code, served from the cluster.

@@ -1,0 +1,8 @@
+---
+name: "Pluto.jl"
+category: Interactive Apps
+subcategory: Scientific Computing
+role: batch_connect
+description: |
+  Pluto.jl — reactive Julia notebooks; live-linked cells, no hidden
+  state, served from the cluster.

@@ -1,0 +1,8 @@
+---
+name: "Fiji"
+category: Interactive Apps
+subcategory: Scientific Imaging
+role: batch_connect
+description: |
+  Fiji (ImageJ) — batteries-included image processing and analysis,
+  in a remote desktop session on the cluster.

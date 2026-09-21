@@ -1,0 +1,8 @@
+---
+name: "Ray Dashboard"
+category: Interactive Apps
+subcategory: AI
+role: batch_connect
+description: |
+  Ray — distributed computing framework; starts a session-local Ray
+  head node and serves the Ray dashboard for jobs, actors, and metrics.

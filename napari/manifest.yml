@@ -1,0 +1,8 @@
+---
+name: "napari"
+category: Interactive Apps
+subcategory: Scientific Imaging
+role: batch_connect
+description: |
+  napari — fast, interactive multi-dimensional image viewer for Python,
+  in a remote desktop session on the cluster.

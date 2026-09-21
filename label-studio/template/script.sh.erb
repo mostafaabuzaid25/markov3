@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# --- Label Studio inside rhel9-ollama.sif ---
+# Python 3.11 from the image's /opt/webui-venv; label-studio installs
+# once into a per-user venv on scratch, then is reused every launch.
+# Projects/annotations persist in the app's scratch-backed data dir.
+
+export PATH="/opt/webui-venv/bin:/usr/local/bin:$PATH"
+
+APP_HOME="$HOME/.local/share/ondemand/label-studio"
+APP_STORE="/scratch/markov3/users/${USER}/label-studio"
+if [ -d /scratch/markov3/users ] && [ ! -L "$APP_HOME" ]; then
+    if [ -d "$APP_HOME" ]; then
+        mkdir -p "$APP_STORE"
+        cp -a "$APP_HOME/." "$APP_STORE/" 2>/dev/null || true
+        rm -rf "$APP_HOME"
+    else
+        mkdir -p "$APP_STORE" "$(dirname "$APP_HOME")"
+    fi
+    ln -sfn "$APP_STORE" "$APP_HOME"
+fi
+mkdir -p "$APP_HOME"
+
+VENV="$APP_HOME/venv"
+exec 9>"$APP_HOME/.install.lock"
+flock -w 3600 9
+if [ ! -x "$VENV/bin/python" ]; then
+    echo "$(date): first launch — creating venv in $VENV"
+    /opt/webui-venv/bin/python -m venv "$VENV"
+    "$VENV/bin/python" -m pip install --quiet --upgrade pip
+fi
+if [ ! -f "$APP_HOME/.pkgs-v1" ]; then
+    echo "$(date): installing label-studio"
+    "$VENV/bin/python" -m pip install --quiet label-studio
+    touch "$APP_HOME/.pkgs-v1"
+fi
+flock -u 9
+
+export LABEL_STUDIO_BASE_DATA_DIR="$APP_HOME/data"
+export LABEL_STUDIO_LOCAL_FILES_SERVING_ENABLED=true
+export LABEL_STUDIO_LOCAL_FILES_DOCUMENT_ROOT="$APP_HOME/files"
+mkdir -p "$LABEL_STUDIO_BASE_DATA_DIR" "$LABEL_STUDIO_LOCAL_FILES_DOCUMENT_ROOT"
+
+echo "$(date): Label Studio on 0.0.0.0:${port}"
+echo "$(date): data dir: $LABEL_STUDIO_BASE_DATA_DIR — sign up on first visit"
+set -x
+
+exec "$VENV/bin/label-studio" start \
+    --host 0.0.0.0 \
+    --port "$port" \
+    --data-dir "$LABEL_STUDIO_BASE_DATA_DIR" \
+    --no-browser

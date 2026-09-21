@@ -1,0 +1,8 @@
+---
+name: "CellProfiler"
+category: Interactive Apps
+subcategory: Scientific Imaging
+role: batch_connect
+description: |
+  CellProfiler — quantitative analysis of biological images
+  (Broad Institute), in a remote desktop session on the cluster.

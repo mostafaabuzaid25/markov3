@@ -1,0 +1,8 @@
+---
+name: "ShinyGO"
+category: Interactive Apps
+subcategory: Bioinformatics
+role: batch_connect
+description: |
+  ShinyGO — graphical gene-set enrichment analysis (Ge lab, SDSU);
+  GO/pathway enrichment for gene lists, served from the cluster.

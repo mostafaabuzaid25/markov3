@@ -1,0 +1,8 @@
+---
+name: "vLLM"
+category: Interactive Apps
+subcategory: AI
+role: batch_connect
+description: |
+  vLLM — high-throughput LLM inference server exposing an
+  OpenAI-compatible API (/v1) backed by a GPU allocation.

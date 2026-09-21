@@ -1,0 +1,8 @@
+---
+name: "Label Studio"
+category: Interactive Apps
+subcategory: AI
+role: batch_connect
+description: |
+  Label Studio — multi-type data labeling and annotation workbench
+  (HumanSignal), served from the cluster with persistent projects.

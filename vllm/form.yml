@@ -1,0 +1,53 @@
+---
+title: "vLLM"
+cluster: "markov3"
+description: "Launch a vLLM OpenAI-compatible inference server."
+attributes:
+  bc_account:
+    label: "Slurm Group (Lab Group)"
+  type_partition:
+    widget: select
+    value: "markov_gpu"
+    help: "AI-category apps run on the GPU partition only."
+    options:
+      - [ "markov_gpu", "markov_gpu" ]
+  bc_num_hours:
+    label: "Session Duration"
+    widget: "number_field"
+    value: 4
+    min: 1
+    max: 60
+  num_cores:
+    label: "Number of CPU Cores"
+    widget: "number_field"
+    value: 4
+    min: 2
+    max: 64
+  num_mem:
+    label: "Memory (GB)"
+    widget: "number_field"
+    value: 8
+    min: 4
+    max: 256
+  num_gpu:
+    label: "Number of GPU Devices"
+    widget: "number_field"
+    value: 1
+    min: 1
+    max: 8
+    hide_by_default: true
+  model:
+    label: "Hugging Face model"
+    widget: "text_field"
+    value: "Qwen/Qwen2.5-0.5B-Instruct"
+    help: "Model repo id to serve — downloaded once into your scratch HF cache. Gated models need HF_TOKEN in your env."
+form:
+  - bc_account
+  - type_partition
+  - bc_num_hours
+  - num_cores
+  - num_mem
+  - num_gpu
+  - model
+  - bc_email_on_started
+submit: "submit.yml.erb"

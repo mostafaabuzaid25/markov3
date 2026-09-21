@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# --- shinyMethyl inside rhel9-xfce.sif ---
+# R + Bioconductor 3.22 come from easybuild modules; shinyMethyl and its
+# TCGA demo dataset install once into a per-user R library on scratch.
+
+export MODULEPATH=/usr/local/easybuild_5_2080all/2026_2/modules/all
+type module >/dev/null 2>&1 || source /usr/local/lmod/lmod/init/bash
+module purge
+module load GCC/14.3.0
+module load R/4.5.2-gfbf-2025b
+module load R-bundle-CRAN/2025.11-foss-2025b
+module load R-bundle-Bioconductor/3.22-foss-2025b-R-4.5.2
+module list
+
+APP_HOME="$HOME/.local/share/ondemand/shinymethyl"
+APP_STORE="/scratch/markov3/users/${USER}/shinymethyl"
+if [ -d /scratch/markov3/users ] && [ ! -L "$APP_HOME" ]; then
+    if [ -d "$APP_HOME" ]; then
+        mkdir -p "$APP_STORE"
+        cp -a "$APP_HOME/." "$APP_STORE/" 2>/dev/null || true
+        rm -rf "$APP_HOME"
+    else
+        mkdir -p "$APP_STORE" "$(dirname "$APP_HOME")"
+    fi
+    ln -sfn "$APP_STORE" "$APP_HOME"
+fi
+mkdir -p "$APP_HOME"
+RLIB="$APP_HOME/rlib-4.5"
+mkdir -p "$RLIB"
+export R_LIBS_USER="$RLIB"
+
+exec 9>"$APP_HOME/.install.lock"
+flock -w 3600 9
+if [ ! -f "$APP_HOME/.pkgs-v1" ]; then
+    echo "$(date): first launch — installing shinyMethyl + shinyMethylData into $RLIB"
+    Rscript - <<'RSCRIPT'
+options(repos = c(CRAN = "https://cloud.r-project.org"))
+options(warn = 2)
+BiocManager::install(c("shinyMethyl", "shinyMethylData"),
+                     lib = Sys.getenv("R_LIBS_USER"),
+                     update = FALSE, ask = FALSE)
+RSCRIPT
+    touch "$APP_HOME/.pkgs-v1"
+fi
+flock -u 9
+
+cd "$HOME"
+echo "$(date): launching shinyMethyl on 0.0.0.0:${port}"
+set -x
+
+# runShinyMethyl launches on the bundled TCGA HNSCC dataset
+# (raw + normalized shinyMethylSets from shinyMethylData).
+exec Rscript - <<'RSCRIPT'
+port <- as.integer(Sys.getenv("port"))
+options(shiny.port = port, shiny.host = "0.0.0.0")
+library(shinyMethyl)
+library(shinyMethylData)
+runShinyMethyl(summary.tcga.raw, summary.tcga.norm)
+RSCRIPT

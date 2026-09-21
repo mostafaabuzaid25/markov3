@@ -1,0 +1,8 @@
+---
+name: "Dask"
+category: Interactive Apps
+subcategory: Scientific Computing
+role: batch_connect
+description: |
+  Dask — parallel computing in Python; starts a session-local scheduler
+  with workers and serves the live Dask task dashboard.

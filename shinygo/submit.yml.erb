@@ -1,0 +1,41 @@
+<%
+    slurm_args = [ "-c", "#{num_cores}", "--mem", "#{num_mem}gb" ]
+    image = "/usr/local/ha/containers/rhel9-xfce.sif"
+%>
+---
+script:
+  queue_name: <%= type_partition %>
+  job_environment:
+    SBATCH_EXPORT: "ALL"
+  native:
+    <%- slurm_args.each do |arg| %>
+    - "<%= arg %>"
+    <%- end %>
+    - "--time=0-<%= bc_num_hours.blank? ? 1 : bc_num_hours.to_i %>"
+batch_connect:
+  template: "basic"
+  script_wrapper: |
+    cat << "CTRSCRIPT" > container.sh
+    # # # # # # # # # # # # #
+    #
+    # START: RUNS IN CONTAINER
+    #
+    export XDG_RUNTIME_DIR=$TMPDIR
+    export host="${host}"
+    export port="${port}"
+    export PORT="${port}"
+
+    # Unset inside the container so nested singularity calls behave
+    unset SINGULARITY_BIND
+    %s
+    #
+    # END: RUNS IN CONTAINER
+    # # # # # # # # # # # # #
+    CTRSCRIPT
+
+    # Session dir + home + scratch store + /usr/local (easybuild/Lmod
+    # modules — the R runtime loads inside the container)
+    SINGULARITY_BIND="$PWD,$HOME,/usr/local,/scratch,/mnt/vstor,/run,$TMPDIR"
+    export SINGULARITY_BIND
+
+    /usr/local/software/singularity/4.3.1/bin/singularity run <%= image %> /bin/bash container.sh

@@ -1,0 +1,20 @@
+<div class="card mt-3">
+  <div class="card-header">
+    <span>Session logs</span>
+  </div>
+  <div class="card-body">
+    <p><strong>Gradio</strong> — University Research Computing / Markov3.
+      Gradio is an open-source project (Hugging Face); this app runs it inside a
+      Singularity container. It serves the <code>app.py</code> in your chosen directory —
+      a starter demo is written if none exists. The first launch creates a Python
+      environment under <code>~/.local/share/ondemand/gradio</code> (scratch-backed).</p>
+    <details>
+      <summary>Session logs</summary>
+      <% if File.exist?(output_file) %>
+        <pre class="bg-light p-2 border" style="max-height: 300px; overflow: auto;"><%= File.read(output_file) %></pre>
+      <% else %>
+        <p class="text-muted">No output log available yet.</p>
+      <% end %>
+    </details>
+  </div>
+</div>

@@ -34,32 +34,45 @@ cd "${HOME}"
 ) &
 
 #
-# Start Relion
+# Start RELION (himena-relion GUI)
 #
 set -x
 
-# RELION runs from the bioconda env baked into relion.sif — extracted to
-# /scratch/markov3/users/relion-runtime and bound at its build prefix
-# /opt/relion (submit.yml.erb), so shebangs and $ORIGIN RPATHs resolve.
-# No `module load relion` — there is no such module.
-export PATH="/opt/relion/bin:$PATH"
+# RELION binaries come from the bioconda env bound at /opt/relion
+# (submit.yml.erb) — needed on PATH so the GUI can run relion_* jobs.
 # NOTE: no global LD_LIBRARY_PATH=/opt/relion/lib — conda libs could
 # shadow the desktop's. relion_* binaries carry $ORIGIN RPATHs already.
-# Scheme templates come from upstream relion 5.1.0 scripts/Schemes —
-# the bioconda package doesn't ship them; seeded into the store once.
-export RELION_SCRIPT_DIRECTORY=/opt/relion/share/relion
-[ -x /opt/relion/bin/relion_schemegui ] || {
+export PATH="/opt/relion/bin:$PATH"
+
+# The GUI is himena-relion (hanjinliu/himena-relion) — a himena Qt plugin
+# for RELION 5.x, running from its own scratch-provisioned env. It
+# replaces relion_schemegui, which bioconda ships as a scheme editor,
+# not the classic project GUI.
+export HIMENA_ROOT="/scratch/markov3/users/himena-relion-runtime"
+export PATH="$HIMENA_ROOT/bin:$PATH"
+export LIBGL_ALWAYS_SOFTWARE=1
+export QT_XKB_CONFIG_ROOT=/usr/share/X11/xkb
+# himena profiles live under XDG_CONFIG_HOME/himena — scratch-persisted
+# via the app's config redirect, so plugin registration survives sessions.
+HIMENA_BIN="$(command -v himena || true)"
+[ -n "$HIMENA_BIN" ] || {
+  echo "ERROR: himena env missing — $HIMENA_ROOT/bin/himena not found." >&2
+  exit 1
+}
+[ -x /opt/relion/bin/relion_refine ] || {
   echo "ERROR: RELION env missing — /opt/relion not bound or empty." >&2
   exit 1
 }
 
-# Launch RELION maximized — the watchdog keeps every real window maximized
-# (>=400px wide, so dialogs stay floating). App exit ends the session.
-# bioconda ships no classic `relion` maingui binary — relion_schemegui is
-# the RELION 5 GUI (schemes + pipeline). It takes a scheme name; `prep`
-# is the standard preprocessing scheme (copied to ./Schemes/ on first
-# launch, persistent in $HOME).
-relion_schemegui prep &
+# Register the "relion" himena profile + plugin (idempotent, cheap if
+# the profile already exists in the persisted config).
+himena --new relion 2>/dev/null || true
+himena relion --install himena-relion 2>/dev/null || true
+
+# Launch the RELION GUI maximized — the watchdog keeps every real window
+# maximized (>=400px wide, so dialogs stay floating). App exit ends the
+# session.
+himena relion &
 APP_PID=$!
 (
   while true; do  # session-lifetime: wrapper scripts can exec/fork, killing $APP_PID

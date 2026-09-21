@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# --- shinyHeatmaply inside rhel9-xfce.sif ---
+# R runtime comes from the easybuild modules (bound via /usr/local);
+# shinyHeatmaply installs once into a per-user R library on scratch.
+
+export MODULEPATH=/usr/local/easybuild_5_2080all/2026_2/modules/all
+type module >/dev/null 2>&1 || source /usr/local/lmod/lmod/init/bash
+module purge
+module load GCC/14.3.0
+module load R/4.5.2-gfbf-2025b
+module load R-bundle-CRAN/2025.11-foss-2025b
+module list
+
+APP_HOME="$HOME/.local/share/ondemand/shinyheatmaply"
+APP_STORE="/scratch/markov3/users/${USER}/shinyheatmaply"
+if [ -d /scratch/markov3/users ] && [ ! -L "$APP_HOME" ]; then
+    if [ -d "$APP_HOME" ]; then
+        mkdir -p "$APP_STORE"
+        cp -a "$APP_HOME/." "$APP_STORE/" 2>/dev/null || true
+        rm -rf "$APP_HOME"
+    else
+        mkdir -p "$APP_STORE" "$(dirname "$APP_HOME")"
+    fi
+    ln -sfn "$APP_STORE" "$APP_HOME"
+fi
+mkdir -p "$APP_HOME"
+RLIB="$APP_HOME/rlib-4.5"
+mkdir -p "$RLIB"
+export R_LIBS_USER="$RLIB"
+
+exec 9>"$APP_HOME/.install.lock"
+flock -w 3600 9
+if [ ! -f "$APP_HOME/.pkgs-v1" ]; then
+    echo "$(date): first launch — installing shinyHeatmaply into $RLIB"
+    Rscript - <<'RSCRIPT'
+options(repos = c(CRAN = "https://cloud.r-project.org"))
+options(warn = 2)
+install.packages("shinyHeatmaply", lib = Sys.getenv("R_LIBS_USER"),
+                 Ncpus = max(1L, min(8L, parallel::detectCores())))
+RSCRIPT
+    touch "$APP_HOME/.pkgs-v1"
+fi
+flock -u 9
+
+wd="<%= context.working_dir %>"
+[ -n "$wd" ] && [ -d "$wd" ] && cd "$wd" || cd "$HOME"
+echo "$(date): launching shinyHeatmaply on 0.0.0.0:${port} (cwd: $PWD)"
+set -x
+
+# shinyHeatmaply(data) launches the explorer on a demo matrix when the
+# user hasn't pointed it at anything; options() drives host/port for
+# signatures that don't expose them.
+exec Rscript - <<'RSCRIPT'
+port <- as.integer(Sys.getenv("port"))
+options(shiny.port = port, shiny.host = "0.0.0.0")
+fn <- shinyHeatmaply::shinyHeatmaply
+fmls <- names(formals(fn))
+args <- list()
+if ("data" %in% fmls || "..." %in% fmls) args$data <- as.matrix(mtcars)
+if ("port" %in% fmls) args$port <- port
+if ("host" %in% fmls) args$host <- "0.0.0.0"
+do.call(fn, args)
+RSCRIPT

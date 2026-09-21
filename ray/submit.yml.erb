@@ -1,0 +1,50 @@
+<%
+    slurm_args = [ "-c", "#{num_cores}", "--mem", "#{num_mem}gb" ]
+    if Integer(num_gpu) > 0
+        slurm_args += [ "--gpus-per-node", "#{num_gpu}" ]
+    end
+    image = "/usr/local/ha/containers/rhel9-ollama.sif"
+    nv_flag = Integer(num_gpu) > 0 ? "--nv" : ""
+%>
+---
+script:
+  queue_name: <%= type_partition %>
+  job_environment:
+    SBATCH_EXPORT: "ALL"
+  native:
+    <%- slurm_args.each do |arg| %>
+    - "<%= arg %>"
+    <%- end %>
+    - "--time=0-<%= bc_num_hours.blank? ? 1 : bc_num_hours.to_i %>"
+batch_connect:
+  template: "basic"
+  script_wrapper: |
+    cat << "CTRSCRIPT" > container.sh
+    # # # # # # # # # # # # #
+    #
+    # START: RUNS IN CONTAINER
+    #
+    export XDG_RUNTIME_DIR=$TMPDIR
+    export host="${host}"
+    export port="${port}"
+    export PORT="${port}"
+    %s
+    #
+    # END: RUNS IN CONTAINER
+    # # # # # # # # # # # # #
+    CTRSCRIPT
+
+    # Session dir + home + scratch + tmp for the persistent venv/data
+    SINGULARITY_BIND="$PWD,$HOME,/scratch,$TMPDIR"
+
+    # Libraries and commands to bind for GPU/Nvidia functionality
+    <% if Integer(num_gpu) > 0 %>
+    NVIDIA_DRIVERS=`find /usr/lib64/ -type f -name "libnv*" -or -name "libcuda*" | tr '\n' ','`
+    NVIDIA_COMMANDS=`find /usr/bin/ -type f -name "nvidia*" | tr '\n' ','`
+    SINGULARITY_BIND="$SINGULARITY_BIND,$NVIDIA_DRIVERS,$NVIDIA_COMMANDS"
+    <% end %>
+    export SINGULARITY_BIND
+
+    export SINGULARITYENV_SESSION_STAGED_DIR="$PWD"
+
+    /usr/local/software/singularity/4.3.1/bin/singularity run <%= nv_flag %> <%= image %> /bin/bash container.sh

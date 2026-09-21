@@ -1,0 +1,20 @@
+<div class="card mt-3">
+  <div class="card-header">
+    <span>Session logs</span>
+  </div>
+  <div class="card-body">
+    <p><strong>MLflow</strong> — University Research Computing / Markov3.
+      MLflow is an open-source project (Databricks / Linux Foundation); this app runs the
+      tracking server inside a Singularity container. Runs and artifacts persist in
+      <code>~/.local/share/ondemand/mlflow</code> (scratch-backed).
+      The first launch creates a Python environment and can take a few minutes.</p>
+    <details>
+      <summary>Session logs</summary>
+      <% if File.exist?(output_file) %>
+        <pre class="bg-light p-2 border" style="max-height: 300px; overflow: auto;"><%= File.read(output_file) %></pre>
+      <% else %>
+        <p class="text-muted">No output log available yet.</p>
+      <% end %>
+    </details>
+  </div>
+</div>

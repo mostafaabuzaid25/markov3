@@ -1,0 +1,8 @@
+---
+name: "QGIS"
+category: Interactive Apps
+subcategory: Scientific Computing
+role: batch_connect
+description: |
+  QGIS — professional geospatial analysis and cartography,
+  in a remote desktop session on the cluster.
