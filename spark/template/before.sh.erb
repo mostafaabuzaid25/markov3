@@ -27,7 +27,7 @@ export CONFIG_FILE="${PWD}/config.py"
 # Safari users hit this error https://github.com/jupyterlab/jupyterlab/issues/5486
 # so let's make a new workspace dir that's this job's PWD and copy the defult /lab
 # workspace over there so folks can update it.
-WORKSPACE_DIR="$HOME/.jupyter/lab/workspaces"
+WORKSPACE_DIR="/scratch/markov3/users/${USER}/jupyter/jupyter-data/lab/workspaces"
 FILES=$(ls $WORKSPACE_DIR)
 
 for FILE in ${FILES[@]}

@@ -25,7 +25,7 @@ set -x
 source /etc/os-release
 
 if [[ "$VERSION_ID" < "9" ]]; then
-  xfwm4 --compositor=off --daemon --sm-client-disable
+  xfwm4 --compositor=off --sm-client-disable &
   xsetroot -solid "#D3D3D3"
   xfsettingsd --sm-client-disable
 else
@@ -50,8 +50,8 @@ fi
 # Start ANSYS Workbench
 #
 
-# Load the required environment
-module load <%= "" %>
+# ANSYS 2024 R1 lives on the bound /mnt/vstor share — no module needed
+export PATH="/mnt/vstor/admin/mxa1026_ansys_inc/v241/Framework/bin/Linux64:/mnt/vstor/admin/mxa1026_ansys_inc/v241/ansys/bin:$PATH"
 
 <% if "" == 'external' %>
 # Attempting to use a 3rd party license server

@@ -30,6 +30,27 @@ This document describes the containerized OnDemand interactive applications bein
 
 All OOD interactive apps on Markov use Singularity/Apptainer. The interactive service itself runs inside the container; the compute node only needs Slurm and the Singularity runtime. **This is a hard rule — see `rule.md`.** No app service runs directly on the host.
 
+### 2.0 Per-user state: scratch, not $HOME
+
+Persistent app state (cache, config, data) lives on scratch, never NFS home.
+The uniform pattern in `template/script.sh.erb`:
+
+```sh
+APP_HOME="$HOME/.local/share/ondemand/<app>"            # stable legacy path
+APP_STORE="/scratch/markov3/users/${USER}/<app>"       # real data location
+# ... one-time migrate + symlink $APP_HOME -> $APP_STORE ...
+export XDG_CACHE_HOME="$APP_STORE/xdg-cache"
+export XDG_CONFIG_HOME="$APP_STORE/xdg-config"
+export XDG_DATA_HOME="$APP_STORE/xdg-data"
+```
+
+`/scratch/markov3/users` is mode 1777 — users' dirs are auto-created.
+Shared read-mostly runtimes also live there: `ollama-runtime`,
+`relion-runtime`, `cellprofiler-runtime`, `chimerax-runtime`, `fiji-runtime`,
+`vscodium-web-ext`. VNC/desktop apps instead use `mktemp`/session-staged
+XDG dirs (ephemeral by design). Exceptions that stay in `$HOME`: `~/.vnc`
+(TurboVNC hard-requires it) and `notebook_dir`/`cd $HOME` (user files).
+
 ### 2.1 Container images and definitions
 
 - Definition files: `/usr/local/ha/def/` (admin-owned) and `containers/` in this repo

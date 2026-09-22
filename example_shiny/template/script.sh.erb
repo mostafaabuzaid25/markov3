@@ -9,6 +9,13 @@ echo -e "T2_container_start\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 export PATH=/opt/rshiny/bin:$PATH
 export R_LIBS_SITE=/opt/rshiny/lib/R/library
 
+# XDG dirs -> scratch (persistent per-user; keeps $HOME clean)
+SCRATCH_USER="/scratch/markov3/users/${USER}/example_shiny"
+export XDG_CACHE_HOME="$SCRATCH_USER/xdg-cache"
+export XDG_CONFIG_HOME="$SCRATCH_USER/xdg-config"
+export XDG_DATA_HOME="$SCRATCH_USER/xdg-data"
+mkdir -p "$XDG_CACHE_HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME"
+
 echo "Starting main script..."
 echo "Rscript    : $(command -v Rscript || echo MISSING)"
 

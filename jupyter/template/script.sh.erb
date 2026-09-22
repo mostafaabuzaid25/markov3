@@ -8,6 +8,17 @@ if [[ $R_VERSION != "0" ]]; then
 fi
 
 # Launch the Jupyter Notebook Server
+# Jupyter state -> scratch (persistent per-user; keeps $HOME clean)
+SCRATCH_USER="/scratch/markov3/users/${USER}/jupyter"
+export JUPYTER_DATA_DIR="$SCRATCH_USER/jupyter-data"
+export JUPYTER_RUNTIME_DIR="$SCRATCH_USER/jupyter-runtime"
+export JUPYTER_CONFIG_DIR="$SCRATCH_USER/jupyter-config"
+export XDG_CACHE_HOME="$SCRATCH_USER/xdg-cache"
+export XDG_CONFIG_HOME="$SCRATCH_USER/xdg-config"
+export XDG_DATA_HOME="$SCRATCH_USER/xdg-data"
+mkdir -p "$JUPYTER_DATA_DIR" "$JUPYTER_RUNTIME_DIR" "$JUPYTER_CONFIG_DIR" \
+    "$XDG_CACHE_HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME"
+
 ts(){ date +%s%3N; }
 echo -e "T2_container_start	$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 ( for i in $(seq 1 480); do

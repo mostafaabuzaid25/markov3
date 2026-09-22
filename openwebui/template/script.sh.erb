@@ -22,6 +22,12 @@ if [ -d /scratch/markov3/users ] && [ ! -L "$OWUI_ROOT" ]; then
     ln -sfn "$OWUI_STORE" "$OWUI_ROOT"
 fi
 
+# XDG dirs -> scratch (persistent per-user; keeps $HOME clean)
+export XDG_CACHE_HOME="$OWUI_STORE/xdg-cache"
+export XDG_CONFIG_HOME="$OWUI_STORE/xdg-config"
+export XDG_DATA_HOME="$OWUI_STORE/xdg-data"
+mkdir -p "$XDG_CACHE_HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME"
+
 ts(){ date +%s%3N; }
 echo -e "T2_container_start\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 export PATH="$HOME/.local/share/ondemand/ollama-webui/bin:/opt/webui-venv/bin:/opt/ollama/bin:/usr/local/bin:$PATH"

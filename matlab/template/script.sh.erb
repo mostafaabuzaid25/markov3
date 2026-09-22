@@ -15,7 +15,7 @@ export $(dbus-launch)
 source /etc/os-release
 
 if [[ "$VERSION_ID" < "9" ]]; then
-  xfwm4 --compositor=off --daemon --sm-client-disable
+  xfwm4 --compositor=off --sm-client-disable &
   xsetroot -solid "#D3D3D3"
   xfsettingsd --sm-client-disable
 else

@@ -104,9 +104,9 @@ fi
 EXT_DIR="$CODE_SERVER_DATAROOT/extensions"
 mkdir -p "$EXT_DIR"
 # XDG dirs -> scratch (persistent per-user; keeps $HOME clean)
-export XDG_CACHE_HOME="$CODE_SERVER_STORE/xdg-cache"
-export XDG_CONFIG_HOME="$CODE_SERVER_STORE/xdg-config"
-export XDG_DATA_HOME="$CODE_SERVER_STORE/xdg-data"
+export XDG_CACHE_HOME="/scratch/markov3/users/${USER}/codeserver/xdg-cache"
+export XDG_CONFIG_HOME="/scratch/markov3/users/${USER}/codeserver/xdg-config"
+export XDG_DATA_HOME="/scratch/markov3/users/${USER}/codeserver/xdg-data"
 mkdir -p "$XDG_CACHE_HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME"
 
 
@@ -132,7 +132,20 @@ done
 # authenticated API proxy (api key = OOD session UUID). Cline 4.x stores
 # state as plain JSON in ~/.cline/data -- merge so we never clobber
 # per-user state (task history, workspace roots, toggles).
-mkdir -p "$HOME/.cline/data"
+# .cline (chat history/secrets) -> scratch via symlink, same migrate pattern
+CLINE_HOME="$HOME/.cline"
+CLINE_STORE="/scratch/markov3/users/${USER}/codeserver/cline"
+if [ -d /scratch/markov3/users ] && [ ! -L "$CLINE_HOME" ]; then
+    if [ -d "$CLINE_HOME" ]; then
+        mkdir -p "$CLINE_STORE"
+        cp -a "$CLINE_HOME/." "$CLINE_STORE/" 2>/dev/null
+        rm -rf "$CLINE_HOME"
+    else
+        mkdir -p "$CLINE_STORE" "$(dirname "$CLINE_HOME")"
+    fi
+    ln -sfn "$CLINE_STORE" "$CLINE_HOME"
+fi
+mkdir -p "$CLINE_HOME/data"
 python3 - <<'PYEOF'
 import json, os
 

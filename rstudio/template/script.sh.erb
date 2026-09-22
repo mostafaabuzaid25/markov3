@@ -2,6 +2,21 @@
 # Set working directory to home directory
 cd "${HOME}"
 
+# .rstudio (rsession wrapper + db) -> scratch via symlink
+RSTUDIO_HOME="$HOME/.rstudio"
+RSTUDIO_STORE="/scratch/markov3/users/${USER}/rstudio/.rstudio"
+if [ -d /scratch/markov3/users ] && [ ! -L "$RSTUDIO_HOME" ]; then
+    if [ -d "$RSTUDIO_HOME" ]; then
+        mkdir -p "$RSTUDIO_STORE"
+        cp -a "$RSTUDIO_HOME/." "$RSTUDIO_STORE/" 2>/dev/null
+        rm -rf "$RSTUDIO_HOME"
+    else
+        mkdir -p "$RSTUDIO_STORE"
+    fi
+    ln -sfn "$RSTUDIO_STORE" "$RSTUDIO_HOME"
+fi
+mkdir -p "$RSTUDIO_HOME"
+
 # If R was requested, load the module now
 if [[ $R_VERSION != "0" ]]; then
     echo "module load $R_VERSION" > .rstudio/loadmods.sh
