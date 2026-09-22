@@ -28,7 +28,7 @@ batch_connect:
     - csrftoken
   script_wrapper: |
     # STARTUP-PERF T0: job script begins on compute node
-    echo -e "T0_wrapper_start	$(date +%s%3N)" >> "$PWD/timing.tsv"
+    echo -e "T0_wrapper_start	$(date +%%s%%3N)" >> "$PWD/timing.tsv"
     cat << "CTRSCRIPT" > container.sh
     # # # # # # # # # # # # #
     #
@@ -98,5 +98,5 @@ batch_connect:
     mkdir -p $HOME/.rstudio/db
     echo "+:$USER:ALL" > $HOME/.rstudio/rstudio.access
 
-    echo -e "T1_singularity_invoke	$(date +%s%3N)" >> "$PWD/timing.tsv"
+    echo -e "T1_singularity_invoke	$(date +%%s%%3N)" >> "$PWD/timing.tsv"
     /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/bin/apptainer run <%= nv_flag %> <%= image %> /bin/bash container.sh 
