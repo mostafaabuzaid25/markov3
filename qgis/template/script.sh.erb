@@ -9,14 +9,22 @@ echo -e "T2_container_start\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 # Set working directory to home directory
 cd "${HOME}"
 
+# Per-user app state on scratch (GUI settings/profiles persist across
+# sessions; XDG sockets stay on $TMPDIR via OOD's earlier exports).
+APP_STORE="/scratch/markov3/users/${USER}/qgis"
+if mkdir -p "$APP_STORE/xdg-config" "$APP_STORE/xdg-data" "$APP_STORE/xdg-cache"; then
+  export XDG_CONFIG_HOME="$APP_STORE/xdg-config"
+  export XDG_DATA_HOME="$APP_STORE/xdg-data"
+  export XDG_CACHE_HOME="$APP_STORE/xdg-cache"
+else
+  echo "ERROR: cannot create scratch runtime $APP_STORE" >&2; exit 1
+fi
+
 #
 # Launch Xfce Window Manager and Panel
 #
 (
   export SEND_256_COLORS_TO_REMOTE=1
-  export XDG_CONFIG_HOME="<%= session.staged_root.join("config") %>"
-  export XDG_DATA_HOME="<%= session.staged_root.join("share") %>"
-  export XDG_CACHE_HOME="$(mktemp -d)"
   module restore
   set -x
   xfwm4 --compositor=off --sm-client-disable &

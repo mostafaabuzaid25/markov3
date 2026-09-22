@@ -53,7 +53,7 @@ mkdir -p "$HF_HUB_CACHE"
 
 # readiness probe (background): writes T4 when the HTTP port serves
 ( for i in $(seq 1 480); do
-    curl -fsS "http://127.0.0.1:${port}/v1/models" >/dev/null 2>&1 && \
+    curl -fsS -H "Authorization: Bearer EMPTY" "http://127.0.0.1:${port}/v1/models" >/dev/null 2>&1 && \
         { echo -e "T4_ready\t$(ts)" >> "$PWD/timing.tsv"; exit 0; }
     sleep 0.25
   done
