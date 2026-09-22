@@ -8,6 +8,15 @@ if [[ $R_VERSION != "0" ]]; then
 fi
 
 # Launch the Jupyter Notebook Server
+ts(){ date +%s%3N; }
+echo -e "T2_container_start	$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
+( for i in $(seq 1 480); do
+    curl -fsS "http://127.0.0.1:${port}/" >/dev/null 2>&1 && \
+        { echo -e "T4_ready	$(ts)" >> "$PWD/timing.tsv"; exit 0; }
+    sleep 0.25
+  done
+  echo -e "T4_timeout	$(ts)" >> "$PWD/timing.tsv" ) &
+echo -e "T3_app_launch	$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 set -x
 source /opt/jvenv/bin/activate
 jupyter ${SERVER_TYPE} --config="${CONFIG_FILE}" 

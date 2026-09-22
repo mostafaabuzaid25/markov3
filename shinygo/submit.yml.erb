@@ -1,6 +1,9 @@
 <%
     slurm_args = [ "-c", "#{num_cores}", "--mem", "#{num_mem}gb" ]
-    image = "/usr/local/ha/containers/rhel9-xfce.sif"
+    # STARTUP-PERF TEST IMAGE — production images live under
+    # /usr/local/ha/containers/ (rule.md); scratch override for
+    # dependency-complete startup benchmarking only.
+    image = "/scratch/markov3/users/mxa1026/containers/rshiny.sif"
 %>
 ---
 script:
@@ -15,6 +18,8 @@ script:
 batch_connect:
   template: "basic"
   script_wrapper: |
+    # STARTUP-PERF T0: job script begins on compute node
+    echo -e "T0_wrapper_start	$(date +%s%3N)" >> "$PWD/timing.tsv"
     cat << "CTRSCRIPT" > container.sh
     # # # # # # # # # # # # #
     #
@@ -33,9 +38,10 @@ batch_connect:
     # # # # # # # # # # # # #
     CTRSCRIPT
 
-    # Session dir + home + scratch store + /usr/local (easybuild/Lmod
-    # modules — the R runtime loads inside the container)
-    SINGULARITY_BIND="$PWD,$HOME,/usr/local,/scratch,/mnt/vstor,/run,$TMPDIR"
+    # Session dir + home + scratch store (R runtime is baked
+    # into rshiny.sif — no host /usr/local bind)
+    SINGULARITY_BIND="$PWD,$HOME,/scratch,/mnt/vstor,/run,$TMPDIR"
     export SINGULARITY_BIND
 
+    echo -e "T1_singularity_invoke	$(date +%s%3N)" >> "$PWD/timing.tsv"
     /usr/local/software/singularity/4.3.1/bin/singularity run <%= image %> /bin/bash container.sh

@@ -1,0 +1,6 @@
+/var/spool/slurm/job51172/slurm_script: line 33: hostname: command not found
+== build-local start: 2026-09-21T20:36:30-04:00 name=codeserver base=/usr/local/ha/containers/rhel9-ollama.sif node= ==
+INFO:    Mounting image with FUSE.
+fusermount3: mount failed: Operation not permitted
+WARNING: squashfuse mount failed, falling back to extraction: encountered error while trying to mount image "/tmp/job.51172.markov3/markov3-build-51172/base.sif" with FUSE at /tmp/job.51172.markov3/markov3-build-51172/tmp/rootfs-3775969184/root: exit status 1
+INFO:    Converting SIF file to temporary sandbox...

@@ -1,13 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# --- Pluto.jl inside rhel9-ollama.sif ---
-# Julia runs from a shared conda-forge env provisioned into scratch.
-# The Pluto package installs once into a per-user JULIA_DEPOT_PATH on
-# scratch (flock-guarded), then is reused every launch.
-
-JULIA_ROOT="/scratch/markov3/users/pluto-runtime"
-export PATH="$JULIA_ROOT/bin:$PATH"
+# --- Pluto.jl inside pluto.sif — STARTUP-PERF TEST image ---
+# Runtime baked (/opt/pluto julia + Pluto precompiled in /opt/pluto-depot). No env creation, no package installs at
+# launch. User state stays on scratch.
+ts(){ date +%s%3N; }
+echo -e "T2_container_start\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 
 APP_HOME="$HOME/.local/share/ondemand/pluto"
 APP_STORE="/scratch/markov3/users/${USER}/pluto"
@@ -23,25 +21,21 @@ if [ -d /scratch/markov3/users ] && [ ! -L "$APP_HOME" ]; then
 fi
 mkdir -p "$APP_HOME"
 
-[ -x "$JULIA_ROOT/bin/julia" ] || {
-  echo "ERROR: Julia runtime missing — $JULIA_ROOT/bin/julia not found." >&2
-  exit 1
-}
+# Baked depot first (precompiled Pluto), then per-user depot on scratch
+# for optional user packages — app runs without them.
+export JULIA_DEPOT_PATH="$APP_HOME/julia-depot:/opt/pluto-depot"
+mkdir -p "$APP_HOME/julia-depot"
+export PATH="/opt/pluto/bin:$PATH"
 
-# Per-user Julia depot on scratch — package installs go here, never $HOME
-export JULIA_DEPOT_PATH="$APP_HOME/julia-depot"
-mkdir -p "$JULIA_DEPOT_PATH"
-# Scratch isn't in Julia's default depot; keep it first and writable
-export JULIA_PKG_OFFLINE=false
+# readiness probe (background): writes T4 when the HTTP port serves
+( for i in $(seq 1 480); do
+    curl -fsS "http://127.0.0.1:${port}/" >/dev/null 2>&1 && \
+        { echo -e "T4_ready\t$(ts)" >> "$PWD/timing.tsv"; exit 0; }
+    sleep 0.25
+  done
+  echo -e "T4_timeout\t$(ts)" >> "$PWD/timing.tsv" ) &
 
-exec 9>"$APP_HOME/.install.lock"
-flock -w 3600 9
-if [ ! -f "$APP_HOME/.pluto-v1" ]; then
-    echo "$(date): first launch — Pkg.add(\"Pluto\") into $JULIA_DEPOT_PATH"
-    "$JULIA_ROOT/bin/julia" -e 'using Pkg; Pkg.add("Pluto")'
-    touch "$APP_HOME/.pluto-v1"
-fi
-flock -u 9
+echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 
 cd "${HOME}"
 echo "$(date): launching Pluto.jl on 0.0.0.0:${port}"
@@ -51,7 +45,7 @@ set -x
 # Secrets off (require_secret_for_access/open_links=false): the
 # OOD-authenticated /rnode/ URL is the gate — same trust model as the
 # other apps' endpoints.
-exec "$JULIA_ROOT/bin/julia" -e "
+exec /opt/pluto/bin/julia -e "
 using Pluto
 Pluto.run(host = \"0.0.0.0\",
           port = parse(Int, ENV[\"port\"]),

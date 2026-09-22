@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 
 # Clean the environment
-module purge
+module purge 2>/dev/null || true
+
+ts(){ date +%s%3N; }
+echo -e "T2_container_start\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 
 # Set working directory to home directory
 cd "${HOME}"
@@ -38,22 +41,24 @@ cd "${HOME}"
 #
 set -x
 
-# CellProfiler runs from a conda env (python 3.11 + wxPython + OpenJDK
-# from conda-forge, cellprofiler itself from pip) provisioned into the
-# shared scratch store; its prefix IS the scratch path.
-export CP_ROOT="/scratch/markov3/users/cellprofiler-runtime"
-export PATH="$CP_ROOT/bin:$PATH"
+export PATH=/opt/envs/cellprofiler/bin:$PATH
 export LIBGL_ALWAYS_SOFTWARE=1
-export JAVA_HOME="$CP_ROOT"
-export JDK_HOME="$CP_ROOT"
+# conda-forge openjdk baked in the env
+export JAVA_HOME=/opt/envs/cellprofiler
+export JDK_HOME=/opt/envs/cellprofiler
 
-[ -x "$CP_ROOT/bin/cellprofiler" ] || {
-  echo "ERROR: CellProfiler env missing — $CP_ROOT/bin/cellprofiler not found." >&2
-  exit 1
-}
 
 # Launch CellProfiler maximized — the watchdog keeps every real window
 # maximized (>=400px wide, so dialogs stay floating). App exit ends session.
+
+# GUI readiness: T4 when the main window is mapped (wmctrl)
+( for i in $(seq 1 480); do
+    wmctrl -l 2>/dev/null | grep -qiE "CellProfiler" && \
+        { echo -e "T4_ready\t$(ts)" >> "$PWD/timing.tsv"; exit 0; }
+    sleep 0.5
+  done
+  echo -e "T4_timeout\t$(ts)" >> "$PWD/timing.tsv" ) &
+echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 cellprofiler &
 APP_PID=$!
 (

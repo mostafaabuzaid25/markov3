@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+ts(){ date +%s%3N; }
+echo -e "T2_container_start\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 
 # Clean the environment
 module purge
@@ -48,7 +50,8 @@ export PATH="/opt/relion/bin:$PATH"
 # for RELION 5.x, running from its own scratch-provisioned env. It
 # replaces relion_schemegui, which bioconda ships as a scheme editor,
 # not the classic project GUI.
-export HIMENA_ROOT="/scratch/markov3/users/himena-relion-runtime"
+# himena + himena-relion baked in the image (STARTUP-PERF)
+export HIMENA_ROOT="/opt/envs/himena"
 export PATH="$HIMENA_ROOT/bin:$PATH"
 export LIBGL_ALWAYS_SOFTWARE=1
 export QT_XKB_CONFIG_ROOT=/usr/share/X11/xkb
@@ -72,6 +75,15 @@ himena relion --install himena-relion 2>/dev/null || true
 # Launch the RELION GUI maximized — the watchdog keeps every real window
 # maximized (>=400px wide, so dialogs stay floating). App exit ends the
 # session.
+
+# GUI readiness: T4 when the main window is mapped (wmctrl)
+( for i in $(seq 1 480); do
+    wmctrl -l 2>/dev/null | grep -qiE "RELION|relion|himena|Mozilla" && \
+        { echo -e "T4_ready\t$(ts)" >> "$PWD/timing.tsv"; exit 0; }
+    sleep 0.5
+  done
+  echo -e "T4_timeout\t$(ts)" >> "$PWD/timing.tsv" ) &
+echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 himena relion &
 APP_PID=$!
 (

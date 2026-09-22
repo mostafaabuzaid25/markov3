@@ -1,11 +1,38 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-# --- TensorBoard inside rhel9-ollama.sif ---
-# Uses the image's /opt/webui-venv python3.11; tensorboard itself installs
-# once into a persistent per-user dir on first launch, then is reused
-# (the "preloader": subsequent sessions start instantly).
+# --- TensorBoard inside datasci.sif — STARTUP-PERF TEST image ---
+# Python env baked at /opt/envs/tensorboard. No venv creation, no pip at
+# launch — env setup + exec only. User state stays on scratch.
+ts(){ date +%s%3N; }
+echo -e "T2_container_start\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
+# conda libstdc++ must win over /lib64 — anything loading the system
+# copy first (e.g. bundled wheels) breaks conda libicu CXXABI needs.
+export LD_PRELOAD="/opt/py311/lib/libstdc++.so.6${LD_PRELOAD:+:$LD_PRELOAD}"
 
-export PATH="/opt/webui-venv/bin:/usr/local/bin:$PATH"
+APP_HOME="$HOME/.local/share/ondemand/tensorboard"
+APP_STORE="/scratch/markov3/users/${USER}/tensorboard"
+if [ -d /scratch/markov3/users ] && [ ! -L "$APP_HOME" ]; then
+    if [ -d "$APP_HOME" ]; then
+        mkdir -p "$APP_STORE"
+        cp -a "$APP_HOME/." "$APP_STORE/" 2>/dev/null || true
+        rm -rf "$APP_HOME"
+    else
+        mkdir -p "$APP_STORE" "$(dirname "$APP_HOME")"
+    fi
+    ln -sfn "$APP_STORE" "$APP_HOME"
+fi
+mkdir -p "$APP_HOME"
+
+# readiness probe (background): writes T4 when the HTTP port serves
+( for i in $(seq 1 480); do
+    curl -fsS "http://127.0.0.1:${port}/" >/dev/null 2>&1 && \
+        { echo -e "T4_ready\t$(ts)" >> "$PWD/timing.tsv"; exit 0; }
+    sleep 0.25
+  done
+  echo -e "T4_timeout\t$(ts)" >> "$PWD/timing.tsv" ) &
+
+echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 
 # Resolve the log directory the user picked in the form.
 log_dir="<%= context.working_dir %>"
@@ -16,36 +43,11 @@ if [[ -f "$log_dir" ]]; then
     log_dir="$(dirname "$log_dir")"
 fi
 
-# Large persistent env lives on /scratch — $HOME quota is small and the
-# pip --target install is ~150MB+. The app dir is a scratch symlink.
-TB_ENV="$HOME/.local/share/ondemand/tensorboard"
-TB_STORE="/scratch/markov3/users/${USER}/tensorboard"
-if [ -d /scratch/markov3/users ] && [ ! -L "$TB_ENV" ]; then
-    if [ -d "$TB_ENV" ]; then
-        mkdir -p "$TB_STORE"
-        cp -a "$TB_ENV/." "$TB_STORE/" 2>/dev/null
-        rm -rf "$TB_ENV"
-    else
-        mkdir -p "$TB_STORE" "$(dirname "$TB_ENV")"
-    fi
-    ln -sfn "$TB_STORE" "$TB_ENV"
-fi
-if [ ! -f "$TB_ENV/bin/tensorboard" ]; then
-    mkdir -p "$TB_ENV"
-    echo "$(date): first launch -- installing tensorboard into $TB_ENV"
-    /opt/webui-venv/bin/pip install --quiet --no-cache-dir \
-        --target "$TB_ENV" tensorboard
-fi
-
 echo "$(date): Running on compute node $(hostname)"
 echo "$(date): TensorBoard logdir: $log_dir"
 
 set -x
-
-# The --target install puts the entry point in $TB_ENV/bin; PYTHONPATH
-# makes its packages importable by the venv python.
-export PYTHONPATH="$TB_ENV"
-exec /opt/webui-venv/bin/python3 "$TB_ENV/bin/tensorboard" \
+exec /opt/envs/tensorboard/bin/tensorboard \
     --logdir "$log_dir" \
     --host 0.0.0.0 \
     --port "$port"

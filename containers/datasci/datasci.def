@@ -16,7 +16,7 @@ micromamba create -y -p /opt/py311 -c conda-forge \
         echo "FATAL: base python env failed" >&2; exit 1; }
 
 mkdir -p /opt/envs
-for app in mlflow gradio streamlit ray labelstudio dask galaxy ; do
+for app in mlflow gradio streamlit ray labelstudio dask galaxy tensorboard ; do
     /opt/py311/bin/python -m venv "/opt/envs/$app" || {
         echo "FATAL: venv $app" >&2; exit 1; }
     "/opt/envs/$app/bin/python" -m pip install --quiet --upgrade pip
@@ -31,6 +31,7 @@ done
 /opt/envs/galaxy/bin/python       -m pip install --quiet "galaxy-app[sqlite]" || \
     /opt/envs/galaxy/bin/python   -m pip install --quiet galaxy-app || \
     echo "WARN: galaxy-app install failed — runtime fallback will retry"
+/opt/envs/tensorboard/bin/python -m pip install --quiet tensorboard
 
 micromamba clean -afy
 echo "datasci envs: $(ls /opt/envs)"

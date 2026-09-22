@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 
-# --- code-server + local Ollama + Cline (inside rhel9-ollama.sif) ---
-# Same environment as ollama: the /usr/local host bind brings the
-# host's tools and /usr/local/software/code-server -- but masks the
-# image's /usr/local/bin/ollama, so the shared scratch runtime is linked
-# into a home bin dir put first on PATH (same trick as ollama).
-export PATH="$HOME/.local/share/ondemand/ollama-webui/bin:/usr/local/software/code-server/bin:/opt/webui-venv/bin:/usr/local/bin:$PATH"
+# --- code-server + local Ollama + Cline (inside codeserver.sif) ---
+# STARTUP-PERF TEST image: code-server, git, ollama, webui-venv all
+# baked — no host binds, no installs. ollama still seeds models from
+# the shared scratch runtime when present.
+ts(){ date +%s%3N; }
+echo -e "T2_container_start	$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
+export PATH="$HOME/.local/share/ondemand/ollama-webui/bin:/opt/code-server/bin:/opt/webui-venv/bin:/usr/local/bin:$PATH"
 
 # If launched from a shell that already ran a VS Code server, leaked
 # VSCODE_IPC_HOOK_CLI makes code-server act as a CLI client and exit.
@@ -189,6 +190,15 @@ echo "$(date): Running on compute node $(hostname)"
 echo "$(date): Ollama backend: http://${OLLAMA_HOST}"
 echo "$(date): Started code-server"
 echo ""
+
+# readiness probe (background): code-server /healthz endpoint
+( for i in $(seq 1 480); do
+    curl -fsS "http://127.0.0.1:${port}/healthz" >/dev/null 2>&1 && \
+        { echo -e "T4_ready	$(ts)" >> "$PWD/timing.tsv"; exit 0; }
+    sleep 0.25
+  done
+  echo -e "T4_timeout	$(ts)" >> "$PWD/timing.tsv" ) &
+echo -e "T3_app_launch	$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 
 set -x
 

@@ -8,6 +8,7 @@ From: rockylinux:9
 
 %post
 dnf -y install -q wget bzip2 tar which fontconfig dejavu-sans-fonts \
+    gcc gcc-c++ gcc-gfortran make \
     libX11 libXext libXrender libICE libSM openssl-libs && \
 dnf clean all
 
@@ -17,10 +18,10 @@ wget -qO- https://micro.mamba.pm/api/micromamba/linux-64/latest | \
 export MAMBA_ROOT_PREFIX=/opt/mamba
 
 # --- core env: R 4.5 + verified app packages -------------------------
-micromamba create -y -p /opt/rshiny -c conda-forge \
+micromamba create -y -p /opt/rshiny -c conda-forge -c bioconda \
     r-base=4.5 r-shiny r-dt r-plotly r-ggplot2 r-dplyr r-tidyr \
     r-reshape2 r-rlang r-glue r-htmlwidgets r-remotes r-golem \
-    r-esquisse r-pavian r-shinyheatmaply r-heatmaply \
+    r-esquisse r-shinyheatmaply r-heatmaply \
     bioconductor-isee bioconductor-shinymethyl bioconductor-shinymethyldata \
     bioconductor-deseq2 bioconductor-edger bioconductor-limma \
     bioconductor-singlecellexperiment bioconductor-summarizedexperiment || {
@@ -40,8 +41,15 @@ for pkg in \
     bioconductor-biocparallel bioconductor-genomicranges \
     bioconductor-annotationdbi bioconductor-org.hs.eg.db \
     bioconductor-enrichplot bioconductor-clusterprofiler \
-    bioconductor-reactomepa bioconductor-dose ; do
-    micromamba install -y -p /opt/rshiny -c conda-forge "$pkg" \
+    bioconductor-reactomepa bioconductor-dose \
+    bioconductor-scater r-gridextra \
+    r-psych r-polycor r-ranger r-xgboost r-mnormt r-checkmate \
+    r-snowballc r-biclust r-htmltable r-fastcluster r-tidytext \
+    r-ggalt r-wgcna bioconductor-qubic bioconductor-pgsea \
+    bioconductor-impute bioconductor-preprocesscore \
+    r-rcolorbrewer r-pheatmap r-shinybs r-markdown r-scales \
+    r-readr r-colourpicker r-curl r-openssl r-httr r-xml2 ; do
+    micromamba install -y -p /opt/rshiny -c conda-forge -c bioconda "$pkg" \
         2>/dev/null || echo "SKIP $pkg (not on conda-forge)"
 done
 
@@ -49,7 +57,7 @@ done
 mkdir -p /opt/apps
 cd /opt/apps
 for spec in "shinygo https://github.com/gexijin/shinygo 95f1ddc" \
-            "start https://github.com/ge-jensen/start eecbccb" \
+            "start https://github.com/jminnier/STARTapp eecbccb" \
             "idep https://github.com/gexijin/idepGolem bb2d863" ; do
     set -- $spec
     name=$1 url=$2 commit=$3
@@ -64,6 +72,14 @@ done
     /opt/rshiny/bin/Rscript -e \
         'remotes::install_local("/opt/apps/idep", upgrade="never")' \
     || echo "WARN: idep package install skipped"
+
+# radiant is not on conda-forge — install at BUILD time from its
+# minicran (pure-R package; install happens here, never at launch).
+/opt/rshiny/bin/Rscript -e 'options(warn=1);
+    install.packages(c("radiant","pavian"),
+    repos=c(RSM="https://radiant-rstats.github.io/minicran",
+            CRAN="https://packagemanager.posit.co/cran/__linux__/jammy/latest"),
+    lib="/opt/rshiny/lib/R/library")' || echo "WARN: radiant/pavian install failed"
 
 micromamba clean -afy
 echo "rshiny image ready: $(/opt/rshiny/bin/R --version | head -1)"

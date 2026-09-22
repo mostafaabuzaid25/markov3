@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+ts(){ date +%s%3N; }
+echo -e "T2_container_start\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 
 # Runs INSIDE the fedora42-xfce.sif container (see submit.yml.erb
 # script_wrapper).
@@ -369,6 +371,14 @@ export LIBGL_ALWAYS_SOFTWARE=1
 if [ -z "\${DISPLAY:-}" ]; then
     echo "ERROR: DISPLAY not set — desktop not ready"; exit 1
 fi
+# GUI readiness: T4 when the ChatOSS window is mapped
+( for i in $(seq 1 480); do
+    wmctrl -l 2>/dev/null | grep -qi "chatoss\|ChatOSS" && \
+        { echo -e "T4_ready\t$(ts)" >> "$PWD/timing.tsv"; exit 0; }
+    sleep 0.5
+  done
+  echo -e "T4_timeout\t$(ts)" >> "$PWD/timing.tsv" ) &
+echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 exec "$CHATOSS_RUN"
 LAUNCHEOF
 chmod +x "$PWD/chatoss-launch.sh"

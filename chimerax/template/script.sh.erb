@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+ts(){ date +%s%3N; }
+echo -e "T2_container_start\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 
 # Clean the environment
 module purge
@@ -53,6 +55,15 @@ CHIMERAX_BIN="$(ls "$CX_ROOT/bin/ChimeraX" "$CX_ROOT/bin/chimerax" 2>/dev/null |
 
 # Launch ChimeraX maximized — the watchdog keeps every real window
 # maximized (>=400px wide, so dialogs stay floating). App exit ends session.
+
+# GUI readiness: T4 when the main window is mapped (wmctrl)
+( for i in $(seq 1 480); do
+    wmctrl -l 2>/dev/null | grep -qiE "ChimeraX" && \
+        { echo -e "T4_ready\t$(ts)" >> "$PWD/timing.tsv"; exit 0; }
+    sleep 0.5
+  done
+  echo -e "T4_timeout\t$(ts)" >> "$PWD/timing.tsv" ) &
+echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 "$CHIMERAX_BIN" &
 APP_PID=$!
 (

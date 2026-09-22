@@ -5,8 +5,11 @@
       slurm_args += [ "--gpus-per-node", "#{num_gpu}" ]
     end
 
-    # MATLAB runs in the rhel9-xfce desktop container
-    image = "/usr/local/ha/containers/rhel9-xfce.sif"
+    # RELION + himena GUI run in the relion-test container
+    # STARTUP-PERF TEST IMAGE — production images live under
+    # /usr/local/ha/containers/ (rule.md); scratch override for
+    # dependency-complete startup benchmarking only.
+    image = "/scratch/markov3/users/mxa1026/containers/relion-test.sif"
 
     # Set --nv flag depending on request of GPUs
     nv_flag = ""
@@ -29,6 +32,8 @@ batch_connect:
   template: "vnc"
   websockify_cmd: '/usr/bin/websockify'
   script_wrapper: |
+    # STARTUP-PERF T0: job script begins on compute node
+    echo -e "T0_wrapper_start	$(date +%s%3N)" >> "$PWD/timing.tsv"
     cat << "CTRSCRIPT" > container.sh
     # # # # # # # # # # # # #
     #
@@ -93,4 +98,5 @@ batch_connect:
     # Create the log directory we will bind
     mkdir $TMPDIR/log
 
+    echo -e "T1_singularity_invoke	$(date +%s%3N)" >> "$PWD/timing.tsv"
     /usr/local/software/singularity/4.3.1/bin/singularity run <%= nv_flag %> <%= image %> /bin/bash container.sh

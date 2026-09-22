@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 
 # Clean the environment
-module purge
+module purge 2>/dev/null || true
+
+ts(){ date +%s%3N; }
+echo -e "T2_container_start\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 
 # Set working directory to home directory
 cd "${HOME}"
@@ -38,21 +41,25 @@ cd "${HOME}"
 #
 set -x
 
-# napari runs from a conda-forge env provisioned into the shared scratch
-# store; its prefix IS the scratch path so shebangs/RPATHs resolve.
-export NAPARI_ROOT="/scratch/markov3/users/napari-runtime"
-export PATH="$NAPARI_ROOT/bin:$PATH"
+export PATH=/opt/envs/napari/bin:$PATH
+# Software GL under VNC — --nv exposes /dev/dri but llvmpipe is reliable
+export LIBGL_ALWAYS_SOFTWARE=1
 # Software GL under VNC — --nv exposes /dev/dri but llvmpipe is reliable
 export LIBGL_ALWAYS_SOFTWARE=1
 export QT_XKB_CONFIG_ROOT=/usr/share/X11/xkb
 
-[ -x "$NAPARI_ROOT/bin/napari" ] || {
-  echo "ERROR: napari env missing — $NAPARI_ROOT/bin/napari not found." >&2
-  exit 1
-}
 
 # Launch napari maximized — the watchdog keeps every real window maximized
 # (>=400px wide, so dialogs stay floating). App exit ends the session.
+
+# GUI readiness: T4 when the main window is mapped (wmctrl)
+( for i in $(seq 1 480); do
+    wmctrl -l 2>/dev/null | grep -qiE "napari" && \
+        { echo -e "T4_ready\t$(ts)" >> "$PWD/timing.tsv"; exit 0; }
+    sleep 0.5
+  done
+  echo -e "T4_timeout\t$(ts)" >> "$PWD/timing.tsv" ) &
+echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 napari &
 APP_PID=$!
 (

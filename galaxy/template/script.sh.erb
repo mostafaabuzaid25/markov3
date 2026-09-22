@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# --- Galaxy inside rhel9-ollama.sif ---
-# Python 3.11 from the image's /opt/webui-venv; galaxy-app installs once
-# into a per-user venv on scratch, then is reused every launch. All
-# Galaxy state (db, files, tool-data, jobs) lives on scratch.
-
-export PATH="/opt/webui-venv/bin:/usr/local/bin:$PATH"
+# --- Galaxy inside datasci.sif — STARTUP-PERF TEST image ---
+# Runtime baked (/opt/envs/galaxy (pip galaxy-app)). No env creation, no package installs at
+# launch. User state stays on scratch.
+ts(){ date +%s%3N; }
+echo -e "T2_container_start\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
+# conda libstdc++ must win over /lib64 — anything loading the system
+# copy first (e.g. bundled wheels) breaks conda libicu CXXABI needs.
+export LD_PRELOAD="/opt/py311/lib/libstdc++.so.6${LD_PRELOAD:+:$LD_PRELOAD}"
 
 APP_HOME="$HOME/.local/share/ondemand/galaxy"
 APP_STORE="/scratch/markov3/users/${USER}/galaxy"
@@ -21,21 +23,6 @@ if [ -d /scratch/markov3/users ] && [ ! -L "$APP_HOME" ]; then
     ln -sfn "$APP_STORE" "$APP_HOME"
 fi
 mkdir -p "$APP_HOME"
-
-VENV="$APP_HOME/venv"
-exec 9>"$APP_HOME/.install.lock"
-flock -w 3600 9
-if [ ! -x "$VENV/bin/python" ]; then
-    echo "$(date): first launch — creating venv in $VENV"
-    /opt/webui-venv/bin/python -m venv "$VENV"
-    "$VENV/bin/python" -m pip install --quiet --upgrade pip
-fi
-if [ ! -f "$APP_HOME/.pkgs-v1" ]; then
-    echo "$(date): installing galaxy-app (large — can take 10+ min)"
-    "$VENV/bin/python" -m pip install --quiet galaxy-app
-    touch "$APP_HOME/.pkgs-v1"
-fi
-flock -u 9
 
 # Minimal self-contained galaxy.yml — sqlite + per-user scratch paths,
 # gravity-managed gunicorn on the allocated port.
@@ -74,12 +61,22 @@ XML
 done
 
 export GALAXY_CONFIG_FILE="$APP_HOME/config/galaxy.yml"
-export GALAXY_VIRTUAL_ENV="$VENV"
-export PATH="$VENV/bin:$PATH"
+export GALAXY_VIRTUAL_ENV="/opt/envs/galaxy"
+export PATH="/opt/envs/galaxy/bin:$PATH"
+
+# readiness probe (background): writes T4 when the HTTP port serves
+( for i in $(seq 1 480); do
+    curl -fsS "http://127.0.0.1:${port}/" >/dev/null 2>&1 && \
+        { echo -e "T4_ready\t$(ts)" >> "$PWD/timing.tsv"; exit 0; }
+    sleep 0.25
+  done
+  echo -e "T4_timeout\t$(ts)" >> "$PWD/timing.tsv" ) &
+
+echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 
 echo "$(date): Galaxy on 0.0.0.0:${port} — config: $GALAXY_CONFIG_FILE"
 echo "$(date): NOTE first start migrates the database and can take several minutes."
 set -x
 
 cd "$APP_HOME"
-exec "$VENV/bin/galaxy"
+exec /opt/envs/galaxy/bin/galaxy

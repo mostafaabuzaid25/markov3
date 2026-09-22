@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 
 # Clean the environment
-module purge
+module purge 2>/dev/null || true
+
+ts(){ date +%s%3N; }
+echo -e "T2_container_start\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 
 # Set working directory to home directory
 cd "${HOME}"
@@ -38,18 +41,24 @@ cd "${HOME}"
 #
 set -x
 
-# Fiji runs from the upstream fiji-linux64 bundle provisioned into the
-# shared scratch store (bundles its own Java — no host JDK needed).
-export FIJI_ROOT="/scratch/markov3/users/fiji-runtime/Fiji.app"
+FIJI_ROOT=/opt/fiji
+# fiji-nojre kit — Java 11 baked in the image
+JAVA_HOME="$(ls -d /usr/lib/jvm/java-11-openjdk-* 2>/dev/null | head -1)"
+export JAVA_HOME PATH="$JAVA_HOME/bin:$PATH"
 export LIBGL_ALWAYS_SOFTWARE=1
 
-[ -x "$FIJI_ROOT/ImageJ-linux64" ] || {
-  echo "ERROR: Fiji missing — $FIJI_ROOT/ImageJ-linux64 not found." >&2
-  exit 1
-}
 
 # Launch Fiji maximized — the watchdog keeps every real window maximized
 # (>=400px wide, so dialogs stay floating). App exit ends the session.
+
+# GUI readiness: T4 when the main window is mapped (wmctrl)
+( for i in $(seq 1 480); do
+    wmctrl -l 2>/dev/null | grep -qiE "ImageJ|Fiji" && \
+        { echo -e "T4_ready\t$(ts)" >> "$PWD/timing.tsv"; exit 0; }
+    sleep 0.5
+  done
+  echo -e "T4_timeout\t$(ts)" >> "$PWD/timing.tsv" ) &
+echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 "$FIJI_ROOT/ImageJ-linux64" &
 APP_PID=$!
 (

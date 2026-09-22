@@ -1,0 +1,288 @@
+/var/spool/slurm/job51123/slurm_script: line 32: hostname: command not found
+== build start: 2026-09-21T18:41:41-04:00 name=datasci node= ==
+INFO:    Starting build...
+INFO:    Fetching OCI image...
+INFO:    Extracting OCI image...
+INFO:    Inserting Singularity configuration...
+INFO:    Running post scriptlet
++ dnf -y install -q wget bzip2 tar which
+Importing GPG key 0x350D275D:
+ Userid     : "Rocky Enterprise Software Foundation - Release key 2022 <releng@rockylinux.org>"
+ Fingerprint: 21CB 256A E16F C54C 6E65 2949 702D 426D 350D 275D
+ From       : /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-9
+
+Upgraded:
+  bzip2-libs-1.0.8-11.el9.x86_64           tar-2:1.34-13.el9_8.x86_64          
+Installed:
+  bzip2-1.0.8-11.el9.x86_64                       libpsl-0.21.1-5.el9.x86_64   
+  publicsuffix-list-dafsa-20210518-3.el9.noarch   wget-1.21.1-11.el9_8.x86_64  
+  which-2.21-30.el9_6.x86_64                     
+
++ dnf clean all
+25 files removed
++ wget -qO- https://micro.mamba.pm/api/micromamba/linux-64/latest
++ tar -xj -C /usr/local/bin --strip-components=1 bin/micromamba
++ export MAMBA_ROOT_PREFIX=/opt/mamba
++ MAMBA_ROOT_PREFIX=/opt/mamba
++ micromamba create -y -p /opt/py311 -c conda-forge python=3.11 pip setuptools wheel
+Fetch Shard Index for conda-forge/linux-64                                                      ⧖ Starting
+Fetch Shard Index for conda-forge/linux-64                                                ✔ Done (0.1 sec)
+Fetch Shard Index for conda-forge/noarch                                                        ⧖ Starting
+Fetch Shard Index for conda-forge/noarch                                                  ✔ Done (0.1 sec)
+Fetching and Parsing Packages' Shards                                                           ⧖ Starting
+Fetching and Parsing Packages' Shards                                                     ✔ Done (4.1 sec)
+
+Resolving Environment                                                                           ⧖ Starting
+Resolving Environment                                                                     ✔ Done (0.2 sec)
+
+Transaction
+
+  Prefix: /opt/py311
+
+  Updating specs:
+
+   - python=3.11
+   - pip
+   - setuptools
+   - wheel
+
+
+  Package               Version  Build                 Channel          Size
+──────────────────────────────────────────────────────────────────────────────
+  Install:
+──────────────────────────────────────────────────────────────────────────────
+
+  + _openmp_mutex           4.5  20_gnu                conda-forge      29kB
+  + bzip2                 1.0.8  hda65f42_10           conda-forge     258kB
+  + ca-certificates   2026.7.22  hbd8a1cb_0            conda-forge     132kB
+  + icu                    78.3  py310h44b86e0_2       conda-forge      14MB
+  + ld_impl_linux-64     2.46.1  default_hbd61a6d_102  conda-forge     745kB
+  + libexpat              2.8.1  hecca717_1            conda-forge      78kB
+  + libffi                3.7.0  h81df57d_1            conda-forge      68kB
+  + libgcc               16.2.0  ha9f2e26_5            conda-forge       1MB
+  + libgomp              16.2.0  he0feb66_5            conda-forge     642kB
+  + liblzma               5.8.3  hb03c661_1            conda-forge     113kB
+  + libnsl                2.0.1  hb9d3cd8_1            conda-forge      34kB
+  + libpython           3.11.16  h0c77377_2_cpython    conda-forge       8MB
+  + libsqlite            3.53.4  h13e7031_1            conda-forge     974kB
+  + libstdcxx            16.2.0  h934c35e_5            conda-forge       7MB
+  + libuuid              2.42.3  hcfc3c73_0            conda-forge      40kB
+  + libxcrypt            4.4.38  h280c20c_0            conda-forge     102kB
+  + libzlib               1.3.2  h25fd6f3_3            conda-forge      64kB
+  + ncurses                 6.6  hdb14827_1            conda-forge     911kB
+  + openssl               3.6.4  h781a0a9_0            conda-forge       3MB
+  + packaging              26.3  pyhc364b38_0          conda-forge     116kB
+  + pip                  26.2.1  pyh8b19718_0          conda-forge       1MB
+  + python              3.11.16  h5f976f7_2_cpython    conda-forge      23MB
+  + readline                8.3  hd6e31c0_1            conda-forge     349kB
+  + setuptools           84.0.0  pyh332efcf_0          conda-forge     524kB
+  + tk                   8.6.13  noxft_h1df4ec4_4      conda-forge       4MB
+  + tzdata                2026c  h151e31d_0            conda-forge     119kB
+  + wheel                0.48.0  pyhd8ed1ab_0          conda-forge      35kB
+  + zstd                  1.5.7  hb78ec9c_7            conda-forge     601kB
+
+  Summary:
+
+  Install: 28 packages
+
+  Total download: 67MB
+
+──────────────────────────────────────────────────────────────────────────────
+
+
+warning  libmamba Security Warning: This transaction includes executing package scripts (pre/post-link/unlink) if present. These scripts can contain arbitrary code. Please ensure you trust the package sources.
+
+Transaction starting
+Linking libzlib-1.3.2-h25fd6f3_3
+Linking libgomp-16.2.0-he0feb66_5
+Linking zstd-1.5.7-hb78ec9c_7
+Linking _openmp_mutex-4.5-20_gnu
+Linking ld_impl_linux-64-2.46.1-default_hbd61a6d_102
+Linking libgcc-16.2.0-ha9f2e26_5
+Linking bzip2-1.0.8-hda65f42_10
+Linking libnsl-2.0.1-hb9d3cd8_1
+Linking libexpat-2.8.1-hecca717_1
+Linking libffi-3.7.0-h81df57d_1
+Linking liblzma-5.8.3-hb03c661_1
+Linking ncurses-6.6-hdb14827_1
+Linking tk-8.6.13-noxft_h1df4ec4_4
+Linking libstdcxx-16.2.0-h934c35e_5
+Linking libuuid-2.42.3-hcfc3c73_0
+Linking libxcrypt-4.4.38-h280c20c_0
+Linking readline-8.3-hd6e31c0_1
+Linking icu-78.3-py310h44b86e0_2
+Linking libpython-3.11.16-h0c77377_2_cpython
+Linking libsqlite-3.53.4-h13e7031_1
+Linking tzdata-2026c-h151e31d_0
+Linking ca-certificates-2026.7.22-hbd8a1cb_0
+Linking openssl-3.6.4-h781a0a9_0
+Linking python-3.11.16-h5f976f7_2_cpython
+Linking packaging-26.3-pyhc364b38_0
+Linking setuptools-84.0.0-pyh332efcf_0
+Linking wheel-0.48.0-pyhd8ed1ab_0
+Linking pip-26.2.1-pyh8b19718_0
+
+Transaction finished
+
+
+To activate this environment, use:
+
+    micromamba activate /opt/py311
+
+Or to execute a single command in this environment, use:
+
+    micromamba run -p /opt/py311 mycommand
+
++ mkdir -p /opt/envs
++ for app in mlflow gradio streamlit ray labelstudio dask galaxy tensorboard
++ /opt/py311/bin/python -m venv /opt/envs/mlflow
++ /opt/envs/mlflow/bin/python -m pip install --quiet --upgrade pip
++ for app in mlflow gradio streamlit ray labelstudio dask galaxy tensorboard
++ /opt/py311/bin/python -m venv /opt/envs/gradio
++ /opt/envs/gradio/bin/python -m pip install --quiet --upgrade pip
++ for app in mlflow gradio streamlit ray labelstudio dask galaxy tensorboard
++ /opt/py311/bin/python -m venv /opt/envs/streamlit
++ /opt/envs/streamlit/bin/python -m pip install --quiet --upgrade pip
++ for app in mlflow gradio streamlit ray labelstudio dask galaxy tensorboard
++ /opt/py311/bin/python -m venv /opt/envs/ray
++ /opt/envs/ray/bin/python -m pip install --quiet --upgrade pip
++ for app in mlflow gradio streamlit ray labelstudio dask galaxy tensorboard
++ /opt/py311/bin/python -m venv /opt/envs/labelstudio
++ /opt/envs/labelstudio/bin/python -m pip install --quiet --upgrade pip
++ for app in mlflow gradio streamlit ray labelstudio dask galaxy tensorboard
++ /opt/py311/bin/python -m venv /opt/envs/dask
++ /opt/envs/dask/bin/python -m pip install --quiet --upgrade pip
++ for app in mlflow gradio streamlit ray labelstudio dask galaxy tensorboard
++ /opt/py311/bin/python -m venv /opt/envs/galaxy
++ /opt/envs/galaxy/bin/python -m pip install --quiet --upgrade pip
++ for app in mlflow gradio streamlit ray labelstudio dask galaxy tensorboard
++ /opt/py311/bin/python -m venv /opt/envs/tensorboard
++ /opt/envs/tensorboard/bin/python -m pip install --quiet --upgrade pip
++ /opt/envs/mlflow/bin/python -m pip install --quiet mlflow psycopg2-binary
++ /opt/envs/gradio/bin/python -m pip install --quiet gradio
++ /opt/envs/streamlit/bin/python -m pip install --quiet streamlit
++ /opt/envs/ray/bin/python -m pip install --quiet 'ray[default]'
++ /opt/envs/labelstudio/bin/python -m pip install --quiet label-studio
++ /opt/envs/dask/bin/python -m pip install --quiet 'dask[distributed]' bokeh
++ /opt/envs/galaxy/bin/python -m pip install --quiet 'galaxy-app[sqlite]'
+WARNING: galaxy-app 26.1.1 does not provide the extra 'sqlite'
++ /opt/envs/tensorboard/bin/python -m pip install --quiet tensorboard
++ micromamba clean -afy
+Collect information..
+Cleaning index cache..
+Cleaning lock files..
+  Package file                                           Size
+───────────────────────────────────────────────────────────────
+  /opt/mamba/pkgs
+───────────────────────────────────────────────────────────────
+
+  _openmp_mutex-4.5-20_gnu.conda                         29kB
+  bzip2-1.0.8-hda65f42_10.conda                         258kB
+  ca-certificates-2026.7.22-hbd8a1cb_0.conda            132kB
+  icu-78.3-py310h44b86e0_2.conda                         14MB
+  ld_impl_linux-64-2.46.1-default_hbd61a6d_102.conda    745kB
+  libexpat-2.8.1-hecca717_1.conda                        78kB
+  libffi-3.7.0-h81df57d_1.conda                          68kB
+  libgcc-16.2.0-ha9f2e26_5.conda                          1MB
+  libgomp-16.2.0-he0feb66_5.conda                       642kB
+  liblzma-5.8.3-hb03c661_1.conda                        113kB
+  libnsl-2.0.1-hb9d3cd8_1.conda                          34kB
+  libpython-3.11.16-h0c77377_2_cpython.conda              8MB
+  libsqlite-3.53.4-h13e7031_1.conda                     974kB
+  libstdcxx-16.2.0-h934c35e_5.conda                       7MB
+  libuuid-2.42.3-hcfc3c73_0.conda                        40kB
+  libxcrypt-4.4.38-h280c20c_0.conda                     102kB
+  libzlib-1.3.2-h25fd6f3_3.conda                         64kB
+  ncurses-6.6-hdb14827_1.conda                          911kB
+  openssl-3.6.4-h781a0a9_0.conda                          3MB
+  packaging-26.3-pyhc364b38_0.conda                     116kB
+  pip-26.2.1-pyh8b19718_0.conda                           1MB
+  python-3.11.16-h5f976f7_2_cpython.conda                23MB
+  readline-8.3-hd6e31c0_1.conda                         349kB
+  setuptools-84.0.0-pyh332efcf_0.conda                  524kB
+  tk-8.6.13-noxft_h1df4ec4_4.conda                        4MB
+  tzdata-2026c-h151e31d_0.conda                         119kB
+  wheel-0.48.0-pyhd8ed1ab_0.conda                        35kB
+  zstd-1.5.7-hb78ec9c_7.conda                           601kB
+
+  /root/.mamba/pkgs
+───────────────────────────────────────────────────────────────
+
+
+  
+───────────────────────────────────────────────────────────────
+
+  Total size:                                            67MB
+Cleaning tarballs..
+  Package folder                                   Size
+─────────────────────────────────────────────────────────
+  /opt/mamba/pkgs
+─────────────────────────────────────────────────────────
+
+  _openmp_mutex-4.5-20_gnu                        115kB
+  bzip2-1.0.8-hda65f42_10                           2MB
+  ca-certificates-2026.7.22-hbd8a1cb_0            258kB
+  icu-78.3-py310h44b86e0_2                         49MB
+  ld_impl_linux-64-2.46.1-default_hbd61a6d_102      3MB
+  libexpat-2.8.1-hecca717_1                       217kB
+  libffi-3.7.0-h81df57d_1                         271kB
+  libgcc-16.2.0-ha9f2e26_5                          4MB
+  libgomp-16.2.0-he0feb66_5                         2MB
+  liblzma-5.8.3-hb03c661_1                        491kB
+  libnsl-2.0.1-hb9d3cd8_1                         115kB
+  libpython-3.11.16-h0c77377_2_cpython             26MB
+  libsqlite-3.53.4-h13e7031_1                       3MB
+  libstdcxx-16.2.0-h934c35e_5                      24MB
+  libuuid-2.42.3-hcfc3c73_0                       168kB
+  libxcrypt-4.4.38-h280c20c_0                     299kB
+  libzlib-1.3.2-h25fd6f3_3                        142kB
+  ncurses-6.6-hdb14827_1                            6MB
+  openssl-3.6.4-h781a0a9_0                         12MB
+  packaging-26.3-pyhc364b38_0                     534kB
+  pip-26.2.1-pyh8b19718_0                           6MB
+  python-3.11.16-h5f976f7_2_cpython                77MB
+  readline-8.3-hd6e31c0_1                           2MB
+  setuptools-84.0.0-pyh332efcf_0                    3MB
+  tk-8.6.13-noxft_h1df4ec4_4                       12MB
+  tzdata-2026c-h151e31d_0                         668kB
+  wheel-0.48.0-pyhd8ed1ab_0                       121kB
+  zstd-1.5.7-hb78ec9c_7                             2MB
+
+  /root/.mamba/pkgs
+─────────────────────────────────────────────────────────
+
+
+  
+─────────────────────────────────────────────────────────
+
+  Total size:                                     233MB
+Cleaning packages..
+warning  libmamba This does not check for packages installed using
+    symlinks back to the package cache.
+++ ls /opt/envs
++ echo 'datasci envs: dask
+galaxy
+gradio
+labelstudio
+mlflow
+ray
+streamlit
+tensorboard'
+datasci envs: dask
+galaxy
+gradio
+labelstudio
+mlflow
+ray
+streamlit
+tensorboard
+INFO:    Adding labels
+INFO:    Adding environment to container
+INFO:    Creating SIF file...
+INFO:    Build complete: datasci.sif
+envs
+mamba
+py311
+== deployed: /scratch/markov3/users/mxa1026/containers/datasci.sif ==
+-rwxr-xr-x 1 mxa1026 hpcadmin 1901867008 Sep 21 18:48 /scratch/markov3/users/mxa1026/containers/datasci.sif
+== build done: 2026-09-21T18:48:54-04:00 ==

@@ -5,9 +5,11 @@
         slurm_args += [ "--gpus-per-node", "#{num_gpu}" ]
     end
 
-    # RHEL 9 image — ABI-matches the EasyBuild software tree that provides
-    # Spark + JupyterLab (resolved as host modules, bound read-only below).
-    image = "/usr/local/ha/containers/rhel9-xfce.sif"
+    # STARTUP-PERF TEST IMAGE — production images live under
+    # /usr/local/ha/containers/ (rule.md); scratch override for
+    # dependency-complete startup benchmarking only. Spark 4.0.1 +
+    # JupyterLab + pyspark baked at /opt/spark & /opt/spark-dist.
+    image = "/scratch/markov3/users/mxa1026/containers/spark.sif"
     nv_flag = num_gpu.to_i > 0 ? "--nv" : ""
 %>
 
@@ -19,30 +21,16 @@ script:
     <%- slurm_args.each do |arg| %>
     - "<%= arg %>"
     <%- end %>
-    - "--time=0-<%= bc_num_hours.to_i %>"
+    - "--time=0-<%= bc_num_hours.blank? ? 1 : bc_num_hours.to_i %>"
 batch_connect:
   template: "basic"
   conn_params:
     - password
   script_wrapper: |
+    # STARTUP-PERF T0: job script begins on compute node
+    echo -e "T0_wrapper_start	$(date +%s%3N)" >> "$PWD/timing.tsv"
     # Container-first (rule.md): the service runs inside the container.
-    # The module dependency is still the best source — resolve it on the
-    # host (module cmd is host infrastructure), capture the environment it
-    # produces, and reconstruct it inside the container from the bound
-    # EasyBuild tree. The service itself never runs on the host.
-    source /etc/profile.d/lmod.sh 2>/dev/null || true
-    module purge
-    export MODULEPATH=/usr/local/easybuild_5_2080all/2026_2/modules/all
-    if ! module load Spark/4.0.1-foss-2024a-Java-21 JupyterLab/4.4.9-GCCcore-14.3.0; then
-        echo "ERROR: required modules failed to load (Spark/4.0.1-foss-2024a-Java-21, JupyterLab/4.4.9-GCCcore-14.3.0)"
-        exit 1
-    fi
-
-    # Capture every env var the modules could have touched — the resolved
-    # dependency is reproduced inside the container via module_env.sh.
-    env | grep -E '^((EBROOT|EBVERSION|EBDEVEL)[A-Z0-9_]*|PATH|LD_LIBRARY_PATH|LIBRARY_PATH|CPATH|PYTHONPATH|MANPATH|INFOPATH|PKG_CONFIG_PATH|CMAKE_PREFIX_PATH|XDG_DATA_DIRS|(SPARK|HADOOP|JAVA|PYSPARK|JUPYTER|IPYTHON)[A-Z0-9_]*|_JAVA_OPTIONS)=' \
-        | sed -E 's/^([^=]+)=(.*)$/export \1="\2"/' > "$PWD/module_env.sh"
-
+    # Spark/Jupyter/Python are baked in spark.sif — no module machinery.
     cat << "CTRSCRIPT" > container.sh
     # # # # # # # # # # # # #
     #
@@ -66,13 +54,13 @@ batch_connect:
     # # # # # # # # # # # # # #
     CTRSCRIPT
 
-    # Session dir + user data + ONLY the specific EasyBuild prefix the
-    # resolved modules need — never the broad /usr/local tree.
-    SINGULARITY_BIND="$PWD,$HOME,/run,/scratch,/mnt/vstor,/var/lib/sss/pipes/,/etc/pam.d/system-auth,$TMPDIR,/usr/local/easybuild_5_2080all"
+    # Session dir + user data — Spark/Jupyter runtimes live in the SIF.
+    SINGULARITY_BIND="$PWD,$HOME,/run,/scratch,/mnt/vstor,/var/lib/sss/pipes/,/etc/pam.d/system-auth,$TMPDIR"
 
     # Without exporting this variable here, the SIngularity command
     # below does not bind the file paths. We unset the variable
     # in the script that runs inside the container.
     export SINGULARITY_BIND
 
+    echo -e "T1_singularity_invoke	$(date +%s%3N)" >> "$PWD/timing.tsv"
     /usr/local/software/singularity/4.3.1/bin/singularity run <%= nv_flag %> <%= image %> /bin/bash container.sh

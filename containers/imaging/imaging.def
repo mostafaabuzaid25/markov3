@@ -1,15 +1,17 @@
-Bootstrap: docker
-From: rockylinux:9
+Bootstrap: localimage
+From: /usr/local/ha/containers/rhel9-xfce.sif
 
-# imaging.sif — VNC GUI family image: conda envs for napari, qgis,
-# cellprofiler at /opt/envs/<app>, plus Fiji at /opt/fiji.
+# imaging.sif — VNC GUI family image ON TOP of the xfce desktop base
+# (xfwm4/TurboVNC/wmctrl required by the OOD vnc template): conda envs
+# for napari, qgis, cellprofiler at /opt/envs/<app>, Fiji at /opt/fiji.
 # (chimerax/vmd are license-gated — see docs/NEW_RESEARCH_APPS.md)
 
 %post
 dnf -y install -q wget bzip2 tar unzip which fontconfig \
     dejavu-sans-fonts mesa-libGL libX11 libXext libXrender libICE \
     libSM libXrandr libXcursor libXi libXtst libxkbcommon \
-    alsa-lib cups-libs nss dbus-libs expat && dnf clean all
+    alsa-lib cups-libs nss dbus-libs expat \
+    java-11-openjdk java-11-openjdk-headless && dnf clean all
 wget -qO- https://micro.mamba.pm/api/micromamba/linux-64/latest | \
     tar -xj -C /usr/local/bin --strip-components=1 bin/micromamba
 export MAMBA_ROOT_PREFIX=/opt/mamba

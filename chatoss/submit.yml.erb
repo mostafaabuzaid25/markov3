@@ -31,6 +31,8 @@ batch_connect:
   template: "vnc"
   websockify_cmd: '/usr/bin/websockify'
   script_wrapper: |
+    # STARTUP-PERF T0: job script begins on compute node
+    echo -e "T0_wrapper_start	$(date +%s%3N)" >> "$PWD/timing.tsv"
     if [ ! -f "<%= image %>" ]; then
         echo "ERROR: required container image not found: <%= image %>"
         echo "Build and deploy it first:"
@@ -105,4 +107,5 @@ batch_connect:
     # Create the log directoy we will bind
     mkdir -p $TMPDIR/log
 
+    echo -e "T1_singularity_invoke	$(date +%s%3N)" >> "$PWD/timing.tsv"
     /usr/local/software/singularity/4.3.1/bin/singularity run <%= nv_flag %> <%= image %> /bin/bash container.sh

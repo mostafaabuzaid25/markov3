@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# --- Streamlit inside rhel9-ollama.sif ---
-# Python 3.11 comes from the image's /opt/webui-venv; streamlit installs
-# once into a per-user venv on scratch, then is reused every launch.
-
-export PATH="/opt/webui-venv/bin:/usr/local/bin:$PATH"
+# --- Streamlit inside datasci.sif — STARTUP-PERF TEST image ---
+# Python env baked at /opt/envs/streamlit. No venv creation, no pip at
+# launch — env setup + exec only. User state stays on scratch.
+ts(){ date +%s%3N; }
+echo -e "T2_container_start\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
+# conda libstdc++ must win over /lib64 — anything loading the system
+# copy first (e.g. bundled wheels) breaks conda libicu CXXABI needs.
+export LD_PRELOAD="/opt/py311/lib/libstdc++.so.6${LD_PRELOAD:+:$LD_PRELOAD}"
 
 APP_HOME="$HOME/.local/share/ondemand/streamlit"
 APP_STORE="/scratch/markov3/users/${USER}/streamlit"
@@ -21,20 +24,15 @@ if [ -d /scratch/markov3/users ] && [ ! -L "$APP_HOME" ]; then
 fi
 mkdir -p "$APP_HOME"
 
-VENV="$APP_HOME/venv"
-exec 9>"$APP_HOME/.install.lock"
-flock -w 3600 9
-if [ ! -x "$VENV/bin/python" ]; then
-    echo "$(date): first launch — creating venv in $VENV"
-    /opt/webui-venv/bin/python -m venv "$VENV"
-    "$VENV/bin/python" -m pip install --quiet --upgrade pip
-fi
-if [ ! -f "$APP_HOME/.pkgs-v1" ]; then
-    echo "$(date): installing streamlit"
-    "$VENV/bin/python" -m pip install --quiet streamlit
-    touch "$APP_HOME/.pkgs-v1"
-fi
-flock -u 9
+# readiness probe (background): writes T4 when the HTTP port serves
+( for i in $(seq 1 480); do
+    curl -fsS "http://127.0.0.1:${port}/" >/dev/null 2>&1 && \
+        { echo -e "T4_ready\t$(ts)" >> "$PWD/timing.tsv"; exit 0; }
+    sleep 0.25
+  done
+  echo -e "T4_timeout\t$(ts)" >> "$PWD/timing.tsv" ) &
+
+echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 
 # Pick the app file: user's streamlit_app.py in the chosen directory wins,
 # otherwise scaffold a starter demo there they can edit.
@@ -43,7 +41,7 @@ wd="<%= context.working_dir %>"
 APP_FILE="$wd/streamlit_app.py"
 if [ ! -f "$APP_FILE" ]; then
     echo "$(date): no streamlit_app.py in $wd — writing a starter demo"
-    cat > "$APP_FILE" <<'PYEOF'
+    cat > "$APP_FILE" <<'APPDEMO'
 import streamlit as st
 
 st.set_page_config(page_title="Streamlit on Markov3", page_icon="📈")
@@ -52,13 +50,13 @@ st.write("Edit streamlit_app.py in this session's working directory to build you
 n = st.slider("Points", 10, 1000, 200)
 import pandas as pd, numpy as np
 st.line_chart(pd.DataFrame(np.random.randn(n, 3), columns=["a", "b", "c"]))
-PYEOF
+APPDEMO
 fi
 
 echo "$(date): serving $APP_FILE on 0.0.0.0:${port}"
 cd "$wd"
 set -x
-exec "$VENV/bin/streamlit" run "$APP_FILE" \
+exec /opt/envs/streamlit/bin/streamlit run "$APP_FILE" \
     --server.address 0.0.0.0 \
     --server.port "$port" \
     --server.headless true \

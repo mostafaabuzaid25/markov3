@@ -19,6 +19,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 SESSION_GLOB = os.path.expanduser(
     "~/ondemand/data/sys/dashboard/batch_connect/*/%s/output/*/output.log")
 CONTAINER_DIR = "/usr/local/ha/containers"
+TEST_CONTAINER_DIR = "/scratch/markov3/users/mxa1026/containers"
 SINGULARITY = "/usr/local/software/singularity/4.3.1/bin/singularity"
 
 # capability table mirrors rule.md
@@ -58,8 +59,9 @@ def classify(appdir):
     meta["template"] = "vnc" if re.search(r'template:\s*["\']?vnc', s) else "basic"
     meta["wrapper"] = bool(re.search(r'^\s*script_wrapper:', s, re.M))
     meta["singularity"] = "singularity run" in s or "singularity exec" in s or SINGULARITY in s
-    img = re.search(r'/usr/local/ha/containers/([\w.\-]+?)\.sif', s)
+    img = re.search(r'(?:/usr/local/ha/containers|/scratch/markov3/users/\w+/containers)/([\w.\-]+?)\.sif', s)
     meta["image"] = img.group(1) + ".sif" if img else None
+    meta["test_image"] = bool(re.search(r'/scratch/markov3/users/\w+/containers/', s))
     meta["dynamic_image"] = bool(re.search(r'containers/#\{\w+\}\.sif', s))
     meta["module_dep"] = bool(re.search(r'module load', s)) or \
         bool(glob.glob(f"{appdir}/template/*.erb") and
@@ -125,11 +127,13 @@ def check_app(appdir, kind, meta):
     img = meta.get("image")
     if meta.get("dynamic_image"):
         pass  # image name comes from a form field — verify options map to built sifs
-    elif img and not os.path.exists(os.path.join(CONTAINER_DIR, img)):
-        blocked.append(f"image {img} not in {CONTAINER_DIR}")
-    elif not img:
+    elif img:
+        cdir = TEST_CONTAINER_DIR if meta.get("test_image") else CONTAINER_DIR
+        if not os.path.exists(os.path.join(cdir, img)):
+            blocked.append(f"image {img} not in {cdir}")
+    else:
         issues.append(("container image", f"{name}/submit.yml.erb",
-                       "no /usr/local/ha/containers/*.sif referenced",
+                       "no container .sif referenced",
                        "point image= at a built image"))
 
     # ---- AI capability checks ----

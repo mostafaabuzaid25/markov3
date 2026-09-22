@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# --- vLLM OpenAI-compatible server inside rhel9-ollama.sif (--nv) ---
-# Python 3.11 from the image's /opt/webui-venv; vllm installs once into
-# a per-user venv on scratch (~10GB with CUDA wheels), then is reused.
-# Hugging Face/model caches live on scratch, not $HOME.
-
-export PATH="/opt/webui-venv/bin:/usr/local/bin:$PATH"
+# --- vLLM OpenAI-compatible server inside vllm.sif — STARTUP-PERF TEST image ---
+# Runtime baked (/opt/envs/vllm (vllm + torch/CUDA wheels)). No env creation, no package installs at
+# launch. User state stays on scratch.
+ts(){ date +%s%3N; }
+echo -e "T2_container_start\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 
 APP_HOME="$HOME/.local/share/ondemand/vllm"
 APP_STORE="/scratch/markov3/users/${USER}/vllm"
@@ -22,26 +21,25 @@ if [ -d /scratch/markov3/users ] && [ ! -L "$APP_HOME" ]; then
 fi
 mkdir -p "$APP_HOME"
 
-VENV="$APP_HOME/venv"
-exec 9>"$APP_HOME/.install.lock"
-flock -w 3600 9
-if [ ! -x "$VENV/bin/python" ]; then
-    echo "$(date): first launch — creating venv in $VENV"
-    /opt/webui-venv/bin/python -m venv "$VENV"
-    "$VENV/bin/python" -m pip install --quiet --upgrade pip
-fi
-if [ ! -f "$APP_HOME/.pkgs-v1" ]; then
-    echo "$(date): installing vllm (large — CUDA wheels bundled)"
-    "$VENV/bin/python" -m pip install --quiet vllm
-    touch "$APP_HOME/.pkgs-v1"
-fi
-flock -u 9
+# conda libstdc++ must win over /lib64 — torch loads the system copy
+# early, then conda libicu needs CXXABI_1.3.15 it lacks.
+export LD_PRELOAD="/opt/py311/lib/libstdc++.so.6${LD_PRELOAD:+:$LD_PRELOAD}"
 
-# Model + caches on scratch
+# Model + caches on scratch — never in the SIF
 export HF_HOME="$APP_HOME/hf"
 export HF_HUB_CACHE="$APP_HOME/hf/hub"
 export HUGGINGFACE_HUB_CACHE="$APP_HOME/hf/hub"
 mkdir -p "$HF_HUB_CACHE"
+
+# readiness probe (background): writes T4 when the HTTP port serves
+( for i in $(seq 1 480); do
+    curl -fsS "http://127.0.0.1:${port}/v1/models" >/dev/null 2>&1 && \
+        { echo -e "T4_ready\t$(ts)" >> "$PWD/timing.tsv"; exit 0; }
+    sleep 0.25
+  done
+  echo -e "T4_timeout\t$(ts)" >> "$PWD/timing.tsv" ) &
+
+echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 
 MODEL="<%= context.model.to_s.empty? ? 'Qwen/Qwen2.5-0.5B-Instruct' : context.model %>"
 echo "$(date): vLLM OpenAI-compatible server for $MODEL on 0.0.0.0:${port}"
@@ -49,7 +47,7 @@ echo "$(date): endpoint: /v1  (api-key: EMPTY)  HF cache: $HF_HUB_CACHE"
 nvidia-smi 2>/dev/null | head -12 || echo "WARN: no nvidia-smi — GPU may not be allocated"
 set -x
 
-exec "$VENV/bin/vllm" serve "$MODEL" \
+exec /opt/envs/vllm/bin/vllm serve "$MODEL" \
     --host 0.0.0.0 \
     --port "$port" \
     --download-dir "$HF_HUB_CACHE" \

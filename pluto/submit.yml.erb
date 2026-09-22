@@ -3,7 +3,10 @@
     if Integer(num_gpu) > 0
         slurm_args += [ "--gpus-per-node", "#{num_gpu}" ]
     end
-    image = "/usr/local/ha/containers/rhel9-ollama.sif"
+    # STARTUP-PERF TEST IMAGE — production images live under
+    # /usr/local/ha/containers/ (rule.md); scratch override for
+    # dependency-complete startup benchmarking only.
+    image = "/scratch/markov3/users/mxa1026/containers/pluto.sif"
     nv_flag = Integer(num_gpu) > 0 ? "--nv" : ""
 %>
 ---
@@ -19,6 +22,8 @@ script:
 batch_connect:
   template: "basic"
   script_wrapper: |
+    # STARTUP-PERF T0: job script begins on compute node
+    echo -e "T0_wrapper_start	$(date +%s%3N)" >> "$PWD/timing.tsv"
     cat << "CTRSCRIPT" > container.sh
     # # # # # # # # # # # # #
     #
@@ -47,4 +52,5 @@ batch_connect:
 
     export SINGULARITYENV_SESSION_STAGED_DIR="$PWD"
 
+    echo -e "T1_singularity_invoke	$(date +%s%3N)" >> "$PWD/timing.tsv"
     /usr/local/software/singularity/4.3.1/bin/singularity run <%= nv_flag %> <%= image %> /bin/bash container.sh

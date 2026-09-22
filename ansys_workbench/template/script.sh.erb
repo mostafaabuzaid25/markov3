@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+ts(){ date +%s%3N; }
+echo -e "T2_container_start\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 
 <%- gpu = false -%>
 
@@ -129,7 +131,16 @@ export -n I_MPI_HYDRA_BOOTSTRAP_EXEC_EXTRA_ARGS
 module load virtualgl
 module list
 set -x
-vglrun runwb2 &
+vglrun 
+# GUI readiness: T4 when the main window is mapped (wmctrl)
+( for i in $(seq 1 480); do
+    wmctrl -l 2>/dev/null | grep -qiE "ANSYS|Workbench" && \
+        { echo -e "T4_ready\t$(ts)" >> "$PWD/timing.tsv"; exit 0; }
+    sleep 0.5
+  done
+  echo -e "T4_timeout\t$(ts)" >> "$PWD/timing.tsv" ) &
+echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
+runwb2 &
 <%- else -%>
 module list
 set -x

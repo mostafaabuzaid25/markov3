@@ -1,0 +1,6 @@
+/var/spool/slurm/job51173/slurm_script: line 33: hostname: command not found
+== build-local start: 2026-09-21T20:36:30-04:00 name=paraview base=/usr/local/ha/containers/rhel9-xfce.sif node= ==
+INFO:    Mounting image with FUSE.
+fusermount3: mount failed: Operation not permitted
+WARNING: squashfuse mount failed, falling back to extraction: encountered error while trying to mount image "/tmp/job.51173.markov3/markov3-build-51173/base.sif" with FUSE at /tmp/job.51173.markov3/markov3-build-51173/tmp/rootfs-3206396204/root: exit status 1
+INFO:    Converting SIF file to temporary sandbox...

@@ -1,0 +1,639 @@
+/var/spool/slurm/job51131/slurm_script: line 32: hostname: command not found
+== build start: 2026-09-21T18:48:24-04:00 name=pluto node= ==
+INFO:    Starting build...
+INFO:    Fetching OCI image...
+INFO:    Extracting OCI image...
+INFO:    Inserting Singularity configuration...
+INFO:    Running post scriptlet
++ dnf -y install -q wget bzip2 tar which
+Importing GPG key 0x350D275D:
+ Userid     : "Rocky Enterprise Software Foundation - Release key 2022 <releng@rockylinux.org>"
+ Fingerprint: 21CB 256A E16F C54C 6E65 2949 702D 426D 350D 275D
+ From       : /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-9
+
+Upgraded:
+  bzip2-libs-1.0.8-11.el9.x86_64           tar-2:1.34-13.el9_8.x86_64          
+Installed:
+  bzip2-1.0.8-11.el9.x86_64                       libpsl-0.21.1-5.el9.x86_64   
+  publicsuffix-list-dafsa-20210518-3.el9.noarch   wget-1.21.1-11.el9_8.x86_64  
+  which-2.21-30.el9_6.x86_64                     
+
++ dnf clean all
+25 files removed
++ wget -qO- https://micro.mamba.pm/api/micromamba/linux-64/latest
++ tar -xj -C /usr/local/bin --strip-components=1 bin/micromamba
++ export MAMBA_ROOT_PREFIX=/opt/mamba
++ MAMBA_ROOT_PREFIX=/opt/mamba
++ micromamba create -y -p /opt/pluto -c conda-forge julia
+Fetch Shard Index for conda-forge/linux-64                                                      ⧖ Starting
+Fetch Shard Index for conda-forge/linux-64                                                ✔ Done (0.1 sec)
+Fetch Shard Index for conda-forge/noarch                                                        ⧖ Starting
+Fetch Shard Index for conda-forge/noarch                                                  ✔ Done (0.2 sec)
+Fetching and Parsing Packages' Shards                                                           ⧖ Starting
+Fetching and Parsing Packages' Shards                                                     ✔ Done (5.4 sec)
+
+Resolving Environment                                                                           ⧖ Starting
+Resolving Environment                                                                     ✔ Done (0.4 sec)
+
+Transaction
+
+  Prefix: /opt/pluto
+
+  Updating specs:
+
+   - julia
+
+
+  Package                         Version  Build                 Channel          Size
+────────────────────────────────────────────────────────────────────────────────────────
+  Install:
+────────────────────────────────────────────────────────────────────────────────────────
+
+  + _openmp_mutex                     4.5  20_gnu                conda-forge      29kB
+  + _x86_64-microarch-level             4  3_x86_64_v4           conda-forge      10kB
+  + arpack                          3.9.1  nompi_hf03ea27_102    conda-forge     130kB
+  + bzip2                           1.0.8  hda65f42_10           conda-forge     258kB
+  + c-ares                         1.34.8  hebe6cf0_2            conda-forge     229kB
+  + ca-certificates             2026.7.22  hbd8a1cb_0            conda-forge     132kB
+  + curl                           8.22.0  ha042cf0_0            conda-forge     197kB
+  + git                            2.55.0  pl5321h3795e67_3      conda-forge      12MB
+  + gmp                             6.3.0  hfd2156b_3            conda-forge     493kB
+  + icu                              78.3  py310h44b86e0_2       conda-forge      14MB
+  + julia                          1.13.0  h192eb0c_0            conda-forge     186MB
+  + keyutils                        1.6.3  h7cc23a3_1            conda-forge     135kB
+  + krb5                           1.22.2  hbc21106_2            conda-forge       1MB
+  + libamd                          3.3.3  haaf9dc3_7100102      conda-forge      50kB
+  + libblas                        3.11.0  11_h4a7cf45_openblas  conda-forge      18kB
+  + libbtf                          2.3.2  h32481e8_7100102      conda-forge      28kB
+  + libcamd                         3.3.3  h32481e8_7100102      conda-forge      47kB
+  + libcblas                       3.11.0  11_h0358290_openblas  conda-forge      18kB
+  + libccolamd                      3.3.4  h32481e8_7100102      conda-forge      43kB
+  + libcholmod                      5.3.1  h59ddab4_7100102      conda-forge       1MB
+  + libcolamd                       3.3.4  h32481e8_7100102      conda-forge      34kB
+  + libcurl                        8.22.0  ha042cf0_0            conda-forge     500kB
+  + libcxsparse                     4.4.1  h32481e8_7100102      conda-forge     121kB
+  + libedit                  3.1.20250104  pl5321h373387f_1      conda-forge     135kB
+  + libev                            4.33  h280c20c_3            conda-forge      43kB
+  + libexpat                        2.8.1  hecca717_1            conda-forge      78kB
+  + libgcc                         16.2.0  ha9f2e26_5            conda-forge       1MB
+  + libgcc-ng                      16.2.0  h69a702a_5            conda-forge      29kB
+  + libgfortran                    16.2.0  h69a702a_5            conda-forge      29kB
+  + libgfortran5                   16.2.0  h6b99dfc_5            conda-forge       3MB
+  + libgit2                         1.9.7  hf27fc33_1            conda-forge       1MB
+  + libgomp                        16.2.0  he0feb66_5            conda-forge     642kB
+  + libiconv                         1.18  h0cb94f2_3            conda-forge     789kB
+  + libklu                          2.3.5  hf24d653_7100102      conda-forge     146kB
+  + liblapack                      3.11.0  11_h47877c9_openblas  conda-forge      18kB
+  + libldl                          3.3.2  h32481e8_7100102      conda-forge      24kB
+  + libnghttp2                     1.68.1  h74cf4be_1            conda-forge     650kB
+  + libopenblas                    0.3.34  pthreads_hf13c14d_2   conda-forge       7MB
+  + libopenblas-ilp64              0.3.34  pthreads_h79482e6_2   conda-forge       7MB
+  + libopenlibm4                    0.8.1  hd590300_1            conda-forge     105kB
+  + libparu                         1.0.0  h17147ab_7100102      conda-forge      93kB
+  + libpsl                         0.23.1  hd9e3e90_1            conda-forge      73kB
+  + librbio                         4.3.4  h32481e8_7100102      conda-forge      48kB
+  + libspex                         3.2.3  had10066_7100102      conda-forge      81kB
+  + libspqr                         4.3.4  h852d39f_7100102      conda-forge     218kB
+  + libssh2                        1.11.1  h6154650_1            conda-forge     306kB
+  + libstdcxx                      16.2.0  h934c35e_5            conda-forge       7MB
+  + libstdcxx-ng                   16.2.0  hdf11a46_5            conda-forge      29kB
+  + libsuitesparseconfig           7.10.1  h92d6892_7100102      conda-forge      43kB
+  + libumfpack                      6.3.5  heb53515_7100102      conda-forge     434kB
+  + libunwind                       1.8.3  h65a8314_0            conda-forge      76kB
+  + libutf8proc                    2.11.3  hfe17d71_0            conda-forge      86kB
+  + libxcrypt                      4.4.38  h280c20c_0            conda-forge     102kB
+  + libzlib                         1.3.2  h25fd6f3_3            conda-forge      64kB
+  + metis                           5.1.0  hd0bcaf9_1007         conda-forge       4MB
+  + mpfr                            4.2.2  ha2cb11d_1            conda-forge     730kB
+  + ncurses                           6.6  hdb14827_1            conda-forge     911kB
+  + openblas-ilp64                 0.3.34  pthreads_h8097de1_2   conda-forge       7MB
+  + openlibm                        0.8.1  hd590300_1            conda-forge      29kB
+  + openssl                         3.6.4  h781a0a9_0            conda-forge       3MB
+  + p7zip                           16.02  h9c3ff4c_1001         conda-forge       2MB
+  + pcre2                           10.47  h8b3dc9c_1            conda-forge       1MB
+  + perl                           5.32.1  9_h7cc23a3_perl5      conda-forge      13MB
+  + suitesparse                    7.10.1  ha0f6916_7100102      conda-forge      12kB
+  + zlib                            1.3.2  h25fd6f3_3            conda-forge      96kB
+  + zstd                            1.5.7  hb78ec9c_7            conda-forge     601kB
+
+  Summary:
+
+  Install: 66 packages
+
+  Total download: 280MB
+
+────────────────────────────────────────────────────────────────────────────────────────
+
+
+warning  libmamba Security Warning: This transaction includes executing package scripts (pre/post-link/unlink) if present. These scripts can contain arbitrary code. Please ensure you trust the package sources.
+
+Transaction starting
+Linking libzlib-1.3.2-h25fd6f3_3
+Linking libgomp-16.2.0-he0feb66_5
+Linking zstd-1.5.7-hb78ec9c_7
+Linking zlib-1.3.2-h25fd6f3_3
+Linking _openmp_mutex-4.5-20_gnu
+Linking libgcc-16.2.0-ha9f2e26_5
+Linking ncurses-6.6-hdb14827_1
+Linking keyutils-1.6.3-h7cc23a3_1
+Linking bzip2-1.0.8-hda65f42_10
+Linking libiconv-1.18-h0cb94f2_3
+Linking libexpat-2.8.1-hecca717_1
+Linking libxcrypt-4.4.38-h280c20c_0
+Linking c-ares-1.34.8-hebe6cf0_2
+Linking libev-4.33-h280c20c_3
+Linking libgfortran5-16.2.0-h6b99dfc_5
+Linking libstdcxx-16.2.0-h934c35e_5
+Linking libgcc-ng-16.2.0-h69a702a_5
+Linking libutf8proc-2.11.3-hfe17d71_0
+Linking libedit-3.1.20250104-pl5321h373387f_1
+Linking pcre2-10.47-h8b3dc9c_1
+Linking perl-5.32.1-9_h7cc23a3_perl5
+Linking libgfortran-16.2.0-h69a702a_5
+Linking icu-78.3-py310h44b86e0_2
+Linking metis-5.1.0-hd0bcaf9_1007
+Linking gmp-6.3.0-hfd2156b_3
+Linking libstdcxx-ng-16.2.0-hdf11a46_5
+Linking libunwind-1.8.3-h65a8314_0
+Linking libopenlibm4-0.8.1-hd590300_1
+Linking libopenblas-0.3.34-pthreads_hf13c14d_2
+Linking libopenblas-ilp64-0.3.34-pthreads_h79482e6_2
+Linking libpsl-0.23.1-hd9e3e90_1
+Linking mpfr-4.2.2-ha2cb11d_1
+Linking p7zip-16.02-h9c3ff4c_1001
+Linking openlibm-0.8.1-hd590300_1
+Linking libblas-3.11.0-11_h4a7cf45_openblas
+Linking openblas-ilp64-0.3.34-pthreads_h8097de1_2
+Linking libcblas-3.11.0-11_h0358290_openblas
+Linking liblapack-3.11.0-11_h47877c9_openblas
+Linking arpack-3.9.1-nompi_hf03ea27_102
+Linking _x86_64-microarch-level-4-3_x86_64_v4
+Linking ca-certificates-2026.7.22-hbd8a1cb_0
+Linking libsuitesparseconfig-7.10.1-h92d6892_7100102
+Linking openssl-3.6.4-h781a0a9_0
+Linking libbtf-2.3.2-h32481e8_7100102
+Linking libldl-3.3.2-h32481e8_7100102
+Linking libcamd-3.3.3-h32481e8_7100102
+Linking libamd-3.3.3-haaf9dc3_7100102
+Linking libcolamd-3.3.4-h32481e8_7100102
+Linking libccolamd-3.3.4-h32481e8_7100102
+Linking librbio-4.3.4-h32481e8_7100102
+Linking libcxsparse-4.4.1-h32481e8_7100102
+Linking krb5-1.22.2-hbc21106_2
+Linking libssh2-1.11.1-h6154650_1
+Linking libnghttp2-1.68.1-h74cf4be_1
+Linking libspex-3.2.3-had10066_7100102
+Linking libcholmod-5.3.1-h59ddab4_7100102
+Linking libgit2-1.9.7-hf27fc33_1
+Linking libcurl-8.22.0-ha042cf0_0
+Linking libklu-2.3.5-hf24d653_7100102
+Linking libspqr-4.3.4-h852d39f_7100102
+Linking libumfpack-6.3.5-heb53515_7100102
+Linking git-2.55.0-pl5321h3795e67_3
+Linking curl-8.22.0-ha042cf0_0
+Linking libparu-1.0.0-h17147ab_7100102
+Linking suitesparse-7.10.1-ha0f6916_7100102
+Linking julia-1.13.0-h192eb0c_0
+warning  libmamba Executing post-link script for package 'julia'.
+
+
+Transaction finished
+
+
+To activate this environment, use:
+
+    micromamba activate /opt/pluto
+
+Or to execute a single command in this environment, use:
+
+    micromamba run -p /opt/pluto mycommand
+
++ mkdir -p /opt/pluto-depot
++ export JULIA_DEPOT_PATH=/opt/pluto-depot
++ JULIA_DEPOT_PATH=/opt/pluto-depot
++ /opt/pluto/bin/julia -e 'using Pkg; Pkg.add("Pluto")'
+  Installing known registries into `/opt/pluto-depot`
+       Added `General` registry to /opt/pluto-depot/registries
+   Resolving package versions...
+   Installed Tricks ────────────────────── v0.1.13
+   Installed ExpressionExplorer ────────── v1.1.5
+   Installed ConcurrentUtilities ───────── v2.6.0
+   Installed URIs ──────────────────────── v1.7.0
+   Installed CodecZlib ─────────────────── v0.7.9
+   Installed ExceptionUnwrapping ───────── v0.1.12
+   Installed OrderedCollections ────────── v1.8.2
+   Installed GracefulPkg ───────────────── v2.4.3
+   Installed RelocatableFolders ────────── v1.0.1
+   Installed PlutoDependencyExplorer ───── v1.2.2
+   Installed Configurations ────────────── v0.17.6
+   Installed Compat ────────────────────── v4.18.1
+   Installed TranscodingStreams ────────── v0.11.3
+   Installed IteratorInterfaceExtensions ─ v1.0.0
+   Installed DataAPI ───────────────────── v1.16.0
+   Installed PrecompileTools ───────────── v1.3.4
+   Installed ExproniconLite ────────────── v0.10.14
+   Installed Malt ──────────────────────── v1.4.1
+   Installed OpenSSL ───────────────────── v1.6.1
+   Installed MbedTLS ───────────────────── v1.1.10
+   Installed PrecompileSignatures ──────── v3.0.3
+   Installed BitFlags ──────────────────── v0.1.10
+   Installed HTTP ──────────────────────── v1.11.0
+   Installed DataValueInterfaces ───────── v1.0.0
+   Installed MIMEs ─────────────────────── v1.1.0
+   Installed Tables ────────────────────── v1.14.0
+   Installed Preferences ───────────────── v1.6.0
+   Installed MsgPack ───────────────────── v1.2.1
+   Installed LazilyInitializedFields ───── v1.3.0
+   Installed LoggingExtras ─────────────── v1.2.0
+   Installed Scratch ───────────────────── v1.3.0
+   Installed SimpleBufferStream ────────── v1.2.0
+   Installed HypertextLiteral ──────────── v1.0.0
+   Installed RegistryInstances ─────────── v0.1.0
+   Installed MbedTLS_jll ───────────────── v2.28.1010+0
+   Installed JLLWrappers ───────────────── v1.8.0
+   Installed LRUCache ──────────────────── v1.6.2
+   Installed TableTraits ───────────────── v1.0.1
+   Installed Pluto ─────────────────────── v1.0.3
+  Installing 1 artifacts
+   Installed artifact MbedTLS 1.0 MiB
+    Updating `/opt/pluto-depot/environments/v1.13/Project.toml`
+  [c3e4b0f8] + Pluto v1.0.3
+    Updating `/opt/pluto-depot/environments/v1.13/Manifest.toml`
+  [d1d4a3ce] + BitFlags v0.1.10
+  [944b1d66] + CodecZlib v0.7.9
+  [34da2185] + Compat v4.18.1
+  [f0e56b4a] + ConcurrentUtilities v2.6.0
+  [5218b696] + Configurations v0.17.6
+  [9a962f9c] + DataAPI v1.16.0
+  [e2d170a0] + DataValueInterfaces v1.0.0
+  [460bff9d] + ExceptionUnwrapping v0.1.12
+  [21656369] + ExpressionExplorer v1.1.5
+  [55351af7] + ExproniconLite v0.10.14
+  [828d9ff0] + GracefulPkg v2.4.3
+⌅ [cd3eb016] + HTTP v1.11.0
+  [ac1192a8] + HypertextLiteral v1.0.0
+  [82899510] + IteratorInterfaceExtensions v1.0.0
+  [692b3bcd] + JLLWrappers v1.8.0
+  [8ac3fa9e] + LRUCache v1.6.2
+  [0e77f7df] + LazilyInitializedFields v1.3.0
+  [e6f89c97] + LoggingExtras v1.2.0
+  [6c6e2e6c] + MIMEs v1.1.0
+  [36869731] + Malt v1.4.1
+  [739be429] + MbedTLS v1.1.10
+  [99f44e22] + MsgPack v1.2.1
+  [4d8831e6] + OpenSSL v1.6.1
+⌅ [bac558e1] + OrderedCollections v1.8.2
+  [c3e4b0f8] + Pluto v1.0.3
+  [72656b73] + PlutoDependencyExplorer v1.2.2
+  [91cefc8d] + PrecompileSignatures v3.0.3
+  [aea7be01] + PrecompileTools v1.3.4
+  [21216c6a] + Preferences v1.6.0
+  [2792f1a3] + RegistryInstances v0.1.0
+  [05181044] + RelocatableFolders v1.0.1
+  [6c6a2e73] + Scratch v1.3.0
+  [777ac1f9] + SimpleBufferStream v1.2.0
+  [3783bdb8] + TableTraits v1.0.1
+  [bd369af6] + Tables v1.14.0
+  [3bb67fe8] + TranscodingStreams v0.11.3
+  [410a4b4d] + Tricks v0.1.13
+  [5c2747f8] + URIs v1.7.0
+  [c8ffd9c3] + MbedTLS_jll v2.28.1010+0
+  [0dad84c5] + ArgTools v1.1.2
+  [56f22d72] + Artifacts v1.11.0
+  [2a0f44e3] + Base64 v1.11.0
+  [ade2ca70] + Dates v1.11.0
+  [8ba89e20] + Distributed v1.11.0
+  [f43a241f] + Downloads v1.7.0
+  [7b1f6079] + FileWatching v1.11.0
+  [b77e0a4c] + InteractiveUtils v1.11.0
+  [ac6e5ff7] + JuliaSyntaxHighlighting v1.12.0
+  [b27032c2] + LibCURL v1.0.0
+  [76f85450] + LibGit2 v1.11.0
+  [8f399da3] + Libdl v1.11.0
+  [56ddb016] + Logging v1.11.0
+  [d6f4376e] + Markdown v1.11.0
+  [ca575930] + NetworkOptions v1.3.0
+  [44cfe95a] + Pkg v1.13.0
+  [de0858da] + Printf v1.11.0
+  [3fa0cd96] + REPL v1.11.0
+  [9a3f8284] + Random v1.11.0
+  [ea8e919c] + SHA v1.0.0
+  [9e88b42a] + Serialization v1.11.0
+  [6462fe0b] + Sockets v1.11.0
+  [f489334b] + StyledStrings v1.11.0
+  [fa267f1f] + TOML v1.0.3
+  [a4e569a6] + Tar v1.10.0
+  [8dfed614] + Test v1.11.0
+  [cf7118a7] + UUIDs v1.11.0
+  [4ec0a83e] + Unicode v1.11.0
+  [e66e0078] + CompilerSupportLibraries_jll v1.5.5+2
+  [deac9b47] + LibCURL_jll v8.18.0+1
+  [e37daf67] + LibGit2_jll v1.9.1+0
+  [29816b5a] + LibSSH2_jll v1.11.103+0
+  [14a3606d] + MozillaCACerts_jll v2026.8.13
+  [458c3c95] + OpenSSL_jll v3.5.6+0
+  [efcefdf7] + PCRE2_jll v10.46.0+0
+  [83775a58] + Zlib_jll v1.3.1+2
+  [3161d3a3] + Zstd_jll v1.5.7+1
+  [8e850ede] + nghttp2_jll v1.67.1+0
+  [3f19e933] + p7zip_jll v17.8.2+0
+        Info Packages marked with ⌅ have new versions available but compatibility constraints restrict them from upgrading. To see why use `status --outdated -m`
+Precompiling packages...
+   0.3 s  ✓ DataAPI
+   0.3 s  ✓ Tricks
+   0.4 s  ✓ CompilerSupportLibraries_jll
+   0.4 s  ✓ DataValueInterfaces
+   0.3 s  ✓ LazilyInitializedFields
+   0.5 s  ✓ URIs
+   0.7 s  ✓ OrderedCollections
+   0.6 s  ✓ BitFlags
+   0.6 s  ✓ Serialization
+   0.6 s  ✓ Unicode
+   1.3 s  ✓ PrecompileSignatures
+   1.9 s  ✓ ExproniconLite
+   0.6 s  ✓ LRUCache
+   0.4 s  ✓ SimpleBufferStream
+   0.7 s  ✓ ExpressionExplorer
+   0.6 s  ✓ TranscodingStreams
+   0.4 s  ✓ IteratorInterfaceExtensions
+   0.5 s  ✓ HypertextLiteral
+   1.3 s  ✓ MIMEs
+   0.9 s  ✓ ConcurrentUtilities
+   1.0 s  ✓ MsgPack
+   1.2 s  ✓ InteractiveUtils
+   0.4 s  ✓ Scratch
+   0.6 s  ✓ LoggingExtras
+   0.9 s  ✓ Compat
+   0.7 s  ✓ Preferences
+   0.5 s  ✓ LRUCache → SerializationExt
+   2.4 s  ✓ Distributed
+   2.0 s  ✓ OpenSSL
+   0.7 s  ✓ CodecZlib
+   0.4 s  ✓ TableTraits
+   1.8 s  ✓ RegistryInstances
+   1.0 s  ✓ RelocatableFolders
+   1.3 s  ✓ PlutoDependencyExplorer
+   0.6 s  ✓ Compat → CompatLinearAlgebraExt
+   3.2 s  ✓ Configurations
+   0.8 s  ✓ JLLWrappers
+   0.7 s  ✓ PrecompileTools
+   1.0 s  ✓ Malt
+   1.5 s  ✓ GracefulPkg
+   2.1 s  ✓ Tables
+   1.2 s  ✓ MbedTLS_jll
+   5.3 s  ✓ Test
+   1.0 s  ✓ MbedTLS
+   0.4 s  ✓ ExceptionUnwrapping
+  15.6 s  ✓ HTTP
+  42.7 s  ✓ REPL
+   3.4 s  ✓ Pkg → REPLExt
+  40.6 s  ✓ Pluto
+  49 dependencies successfully precompiled in 92 seconds. 26 already precompiled.
++ /opt/pluto/bin/julia -e 'using Pluto'
+ERROR: /opt/pluto-depot/registries/General.tar.zst
+Can not open the file as archive
+
+ERROR: InitError: failed process: Process(`/opt/pluto/libexec/julia/7z x /opt/pluto-depot/registries/General.tar.zst -so`, ProcessExited(2)) [2]
+
+Stacktrace:
+  [1] pipeline_error
+    @ ./process.jl:610 [inlined]
+  [2] open(::RegistryInstances.var"#uncompress_registry##0#uncompress_registry##1"{IOBuffer, Vector{UInt8}, Dict{String, String}}, ::Cmd; kwargs::@Kwargs{})
+    @ Base ./process.jl:478
+  [3] open
+    @ ./process.jl:436 [inlined]
+  [4] uncompress_registry(tar_gz::String)
+    @ RegistryInstances /opt/pluto-depot/packages/RegistryInstances/QzJAw/src/registry_instance.jl:199
+  [5] RegistryInstances.RegistryInstance(path::String)
+    @ RegistryInstances /opt/pluto-depot/packages/RegistryInstances/QzJAw/src/registry_instance.jl:266
+  [6] reachable_registries(; depots::Vector{String})
+    @ RegistryInstances /opt/pluto-depot/packages/RegistryInstances/QzJAw/src/registry_instance.jl:372
+  [7] reachable_registries
+    @ /opt/pluto-depot/packages/RegistryInstances/QzJAw/src/registry_instance.jl:342 [inlined]
+  [8] _get_registries
+    @ /opt/pluto-depot/packages/Pluto/F6SNP/src/packages/PkgCompat.jl:210 [inlined]
+  [9] refresh_registry_cache
+    @ /opt/pluto-depot/packages/Pluto/F6SNP/src/packages/PkgCompat.jl:219 [inlined]
+ [10] __init__()
+    @ Pluto.PkgCompat /opt/pluto-depot/packages/Pluto/F6SNP/src/packages/PkgCompat.jl:300
+ [11] run_module_init(mod::Module, i::Int64)
+    @ Base ./loading.jl:1463
+ [12] register_restored_modules(sv::Core.SimpleVector, pkg::Base.PkgId, path::String)
+    @ Base ./loading.jl:1451
+ [13] _include_from_serialized(pkg::Base.PkgId, path::String, ocachepath::String, depmods::Vector{Any}; register::Bool)
+    @ Base ./loading.jl:1339
+ [14] _include_from_serialized
+    @ ./loading.jl:1296 [inlined]
+ [15] _require_search_from_serialized(pkg::Base.PkgId, sourcepath::String, build_id::UInt128, stalecheck::Bool; reasons::Dict{String, Int64}, DEPOT_PATH::Vector{String})
+    @ Base ./loading.jl:2187
+ [16] _require_search_from_serialized
+    @ ./loading.jl:2081 [inlined]
+ [17] __require_prelocked(pkg::Base.PkgId, env::String)
+    @ Base ./loading.jl:2729
+ [18] _require_prelocked(uuidkey::Base.PkgId, env::String)
+    @ Base ./loading.jl:2597
+ [19] macro expansion
+    @ ./loading.jl:2525 [inlined]
+ [20] macro expansion
+    @ ./lock.jl:376 [inlined]
+ [21] __require(into::Module, mod::Symbol)
+    @ Base ./loading.jl:2489
+ [22] require
+    @ ./loading.jl:2465 [inlined]
+ [23] eval_import_path
+    @ ./module.jl:36 [inlined]
+ [24] eval_import_path_all(at::Module, path::Expr, keyword::String)
+    @ Base ./module.jl:60
+ [25] _eval_using(to::Module, path::Expr)
+    @ Base ./module.jl:137
+ [26] top-level scope
+    @ none:1
+ [27] eval(m::Module, e::Any)
+    @ Core ./boot.jl:489
+ [28] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:310
+ [29] _start()
+    @ Base ./client.jl:577
+during initialization of module PkgCompat
++ true
++ micromamba clean -afy
+Collect information..
+Cleaning index cache..
+Cleaning lock files..
+  Package file                                           Size
+───────────────────────────────────────────────────────────────
+  /opt/mamba/pkgs
+───────────────────────────────────────────────────────────────
+
+  _openmp_mutex-4.5-20_gnu.conda                         29kB
+  _x86_64-microarch-level-4-3_x86_64_v4.conda            10kB
+  arpack-3.9.1-nompi_hf03ea27_102.conda                 130kB
+  bzip2-1.0.8-hda65f42_10.conda                         258kB
+  c-ares-1.34.8-hebe6cf0_2.conda                        229kB
+  ca-certificates-2026.7.22-hbd8a1cb_0.conda            132kB
+  curl-8.22.0-ha042cf0_0.conda                          197kB
+  git-2.55.0-pl5321h3795e67_3.conda                      12MB
+  gmp-6.3.0-hfd2156b_3.conda                            493kB
+  icu-78.3-py310h44b86e0_2.conda                         14MB
+  julia-1.13.0-h192eb0c_0.conda                         186MB
+  keyutils-1.6.3-h7cc23a3_1.conda                       135kB
+  krb5-1.22.2-hbc21106_2.conda                            1MB
+  libamd-3.3.3-haaf9dc3_7100102.conda                    50kB
+  libblas-3.11.0-11_h4a7cf45_openblas.conda              18kB
+  libbtf-2.3.2-h32481e8_7100102.conda                    28kB
+  libcamd-3.3.3-h32481e8_7100102.conda                   47kB
+  libcblas-3.11.0-11_h0358290_openblas.conda             18kB
+  libccolamd-3.3.4-h32481e8_7100102.conda                43kB
+  libcholmod-5.3.1-h59ddab4_7100102.conda                 1MB
+  libcolamd-3.3.4-h32481e8_7100102.conda                 34kB
+  libcurl-8.22.0-ha042cf0_0.conda                       500kB
+  libcxsparse-4.4.1-h32481e8_7100102.conda              121kB
+  libedit-3.1.20250104-pl5321h373387f_1.conda           135kB
+  libev-4.33-h280c20c_3.conda                            43kB
+  libexpat-2.8.1-hecca717_1.conda                        78kB
+  libgcc-16.2.0-ha9f2e26_5.conda                          1MB
+  libgcc-ng-16.2.0-h69a702a_5.conda                      29kB
+  libgfortran-16.2.0-h69a702a_5.conda                    29kB
+  libgfortran5-16.2.0-h6b99dfc_5.conda                    3MB
+  libgit2-1.9.7-hf27fc33_1.conda                          1MB
+  libgomp-16.2.0-he0feb66_5.conda                       642kB
+  libiconv-1.18-h0cb94f2_3.conda                        789kB
+  libklu-2.3.5-hf24d653_7100102.conda                   146kB
+  liblapack-3.11.0-11_h47877c9_openblas.conda            18kB
+  libldl-3.3.2-h32481e8_7100102.conda                    24kB
+  libnghttp2-1.68.1-h74cf4be_1.conda                    650kB
+  libopenblas-0.3.34-pthreads_hf13c14d_2.conda            7MB
+  libopenblas-ilp64-0.3.34-pthreads_h79482e6_2.conda      7MB
+  libopenlibm4-0.8.1-hd590300_1.conda                   105kB
+  libparu-1.0.0-h17147ab_7100102.conda                   93kB
+  libpsl-0.23.1-hd9e3e90_1.conda                         73kB
+  librbio-4.3.4-h32481e8_7100102.conda                   48kB
+  libspex-3.2.3-had10066_7100102.conda                   81kB
+  libspqr-4.3.4-h852d39f_7100102.conda                  218kB
+  libssh2-1.11.1-h6154650_1.conda                       306kB
+  libstdcxx-16.2.0-h934c35e_5.conda                       7MB
+  libstdcxx-ng-16.2.0-hdf11a46_5.conda                   29kB
+  libsuitesparseconfig-7.10.1-h92d6892_7100102.conda     43kB
+  libumfpack-6.3.5-heb53515_7100102.conda               434kB
+  libunwind-1.8.3-h65a8314_0.conda                       76kB
+  libutf8proc-2.11.3-hfe17d71_0.conda                    86kB
+  libxcrypt-4.4.38-h280c20c_0.conda                     102kB
+  libzlib-1.3.2-h25fd6f3_3.conda                         64kB
+  metis-5.1.0-hd0bcaf9_1007.conda                         4MB
+  mpfr-4.2.2-ha2cb11d_1.conda                           730kB
+  ncurses-6.6-hdb14827_1.conda                          911kB
+  openblas-ilp64-0.3.34-pthreads_h8097de1_2.conda         7MB
+  openlibm-0.8.1-hd590300_1.conda                        29kB
+  openssl-3.6.4-h781a0a9_0.conda                          3MB
+  p7zip-16.02-h9c3ff4c_1001.tar.bz2                       2MB
+  pcre2-10.47-h8b3dc9c_1.conda                            1MB
+  perl-5.32.1-9_h7cc23a3_perl5.conda                     13MB
+  suitesparse-7.10.1-ha0f6916_7100102.conda              12kB
+  zlib-1.3.2-h25fd6f3_3.conda                            96kB
+  zstd-1.5.7-hb78ec9c_7.conda                           601kB
+
+  /root/.mamba/pkgs
+───────────────────────────────────────────────────────────────
+
+
+  
+───────────────────────────────────────────────────────────────
+
+  Total size:                                           280MB
+Cleaning tarballs..
+  Package folder                                   Size
+─────────────────────────────────────────────────────────
+  /opt/mamba/pkgs
+─────────────────────────────────────────────────────────
+
+  _openmp_mutex-4.5-20_gnu                        115kB
+  _x86_64-microarch-level-4-3_x86_64_v4            26kB
+  arpack-3.9.1-nompi_hf03ea27_102                 410kB
+  bzip2-1.0.8-hda65f42_10                           2MB
+  c-ares-1.34.8-hebe6cf0_2                        811kB
+  ca-certificates-2026.7.22-hbd8a1cb_0            258kB
+  curl-8.22.0-ha042cf0_0                          386kB
+  git-2.55.0-pl5321h3795e67_3                      68MB
+  gmp-6.3.0-hfd2156b_3                              2MB
+  icu-78.3-py310h44b86e0_2                         49MB
+  julia-1.13.0-h192eb0c_0                         934MB
+  keyutils-1.6.3-h7cc23a3_1                       507kB
+  krb5-1.22.2-hbc21106_2                            6MB
+  libamd-3.3.3-haaf9dc3_7100102                   164kB
+  libblas-3.11.0-11_h4a7cf45_openblas              73kB
+  libbtf-2.3.2-h32481e8_7100102                   112kB
+  libcamd-3.3.3-h32481e8_7100102                  156kB
+  libcblas-3.11.0-11_h0358290_openblas             73kB
+  libccolamd-3.3.4-h32481e8_7100102               145kB
+  libcholmod-5.3.1-h59ddab4_7100102                 3MB
+  libcolamd-3.3.4-h32481e8_7100102                123kB
+  libcurl-8.22.0-ha042cf0_0                         1MB
+  libcxsparse-4.4.1-h32481e8_7100102              370kB
+  libedit-3.1.20250104-pl5321h373387f_1           385kB
+  libev-4.33-h280c20c_3                           151kB
+  libexpat-2.8.1-hecca717_1                       217kB
+  libgcc-16.2.0-ha9f2e26_5                          4MB
+  libgcc-ng-16.2.0-h69a702a_5                     116kB
+  libgfortran-16.2.0-h69a702a_5                   116kB
+  libgfortran5-16.2.0-h6b99dfc_5                   12MB
+  libgit2-1.9.7-hf27fc33_1                          4MB
+  libgomp-16.2.0-he0feb66_5                         2MB
+  libiconv-1.18-h0cb94f2_3                          3MB
+  libklu-2.3.5-hf24d653_7100102                   402kB
+  liblapack-3.11.0-11_h47877c9_openblas            73kB
+  libldl-3.3.2-h32481e8_7100102                   104kB
+  libnghttp2-1.68.1-h74cf4be_1                      2MB
+  libopenblas-0.3.34-pthreads_hf13c14d_2           42MB
+  libopenblas-ilp64-0.3.34-pthreads_h79482e6_2     42MB
+  libopenlibm4-0.8.1-hd590300_1                   256kB
+  libparu-1.0.0-h17147ab_7100102                  310kB
+  libpsl-0.23.1-hd9e3e90_1                        141kB
+  librbio-4.3.4-h32481e8_7100102                  162kB
+  libspex-3.2.3-had10066_7100102                  321kB
+  libspqr-4.3.4-h852d39f_7100102                  636kB
+  libssh2-1.11.1-h6154650_1                         1MB
+  libstdcxx-16.2.0-h934c35e_5                      24MB
+  libstdcxx-ng-16.2.0-hdf11a46_5                  117kB
+  libsuitesparseconfig-7.10.1-h92d6892_7100102    301kB
+  libumfpack-6.3.5-heb53515_7100102                 1MB
+  libunwind-1.8.3-h65a8314_0                      303kB
+  libutf8proc-2.11.3-hfe17d71_0                   430kB
+  libxcrypt-4.4.38-h280c20c_0                     299kB
+  libzlib-1.3.2-h25fd6f3_3                        142kB
+  metis-5.1.0-hd0bcaf9_1007                        13MB
+  mpfr-4.2.2-ha2cb11d_1                             6MB
+  ncurses-6.6-hdb14827_1                            6MB
+  openblas-ilp64-0.3.34-pthreads_h8097de1_2        74MB
+  openlibm-0.8.1-hd590300_1                       143kB
+  openssl-3.6.4-h781a0a9_0                         12MB
+  p7zip-16.02-h9c3ff4c_1001                         6MB
+  pcre2-10.47-h8b3dc9c_1                            6MB
+  perl-5.32.1-9_h7cc23a3_perl5                     75MB
+  suitesparse-7.10.1-ha0f6916_7100102              93kB
+  zlib-1.3.2-h25fd6f3_3                           307kB
+  zstd-1.5.7-hb78ec9c_7                             2MB
+
+  /root/.mamba/pkgs
+─────────────────────────────────────────────────────────
+
+
+  
+─────────────────────────────────────────────────────────
+
+  Total size:                                       1GB
+Cleaning packages..
+warning  libmamba This does not check for packages installed using
+    symlinks back to the package cache.
+++ /opt/pluto/bin/julia --version
++ echo 'pluto: julia version 1.13.0'
+pluto: julia version 1.13.0
+INFO:    Adding labels
+INFO:    Adding environment to container
+INFO:    Creating SIF file...
+INFO:    Build complete: pluto.sif
+mamba
+pluto
+pluto-depot
+== deployed: /scratch/markov3/users/mxa1026/containers/pluto.sif ==
+-rwxr-xr-x 1 mxa1026 hpcadmin 552124416 Sep 21 18:58 /scratch/markov3/users/mxa1026/containers/pluto.sif
+== build done: 2026-09-21T18:58:25-04:00 ==

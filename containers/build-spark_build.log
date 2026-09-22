@@ -1,0 +1,1174 @@
+/var/spool/slurm/job51130/slurm_script: line 32: hostname: command not found
+== build start: 2026-09-21T18:48:24-04:00 name=spark node= ==
+INFO:    Starting build...
+INFO:    Fetching OCI image...
+INFO:    Extracting OCI image...
+INFO:    Inserting Singularity configuration...
+INFO:    Running post scriptlet
++ dnf -y install -q wget bzip2 tar which fontconfig
+Importing GPG key 0x350D275D:
+ Userid     : "Rocky Enterprise Software Foundation - Release key 2022 <releng@rockylinux.org>"
+ Fingerprint: 21CB 256A E16F C54C 6E65 2949 702D 426D 350D 275D
+ From       : /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-9
+
+Upgraded:
+  bzip2-libs-1.0.8-11.el9.x86_64           tar-2:1.34-13.el9_8.x86_64          
+Installed:
+  bzip2-1.0.8-11.el9.x86_64                                                     
+  dejavu-sans-fonts-2.37-18.el9.noarch                                          
+  fontconfig-2.14.0-2.el9_1.x86_64                                              
+  fonts-filesystem-1:2.0.5-7.el9.1.noarch                                       
+  freetype-2.10.4-10.el9_5.x86_64                                               
+  graphite2-1.3.14-9.el9.x86_64                                                 
+  harfbuzz-2.7.4-10.el9.x86_64                                                  
+  langpacks-core-font-en-3.0-16.el9.noarch                                      
+  libbrotli-1.0.9-9.el9_7.x86_64                                                
+  libpng-2:1.6.37-15.el9_8.2.x86_64                                             
+  libpsl-0.21.1-5.el9.x86_64                                                    
+  publicsuffix-list-dafsa-20210518-3.el9.noarch                                 
+  wget-1.21.1-11.el9_8.x86_64                                                   
+  which-2.21-30.el9_6.x86_64                                                    
+  xml-common-0.6.3-58.el9.noarch                                                
+
++ dnf clean all
+25 files removed
++ wget -qO- https://micro.mamba.pm/api/micromamba/linux-64/latest
++ tar -xj -C /usr/local/bin --strip-components=1 bin/micromamba
++ export MAMBA_ROOT_PREFIX=/opt/mamba
++ MAMBA_ROOT_PREFIX=/opt/mamba
++ micromamba create -y -p /opt/spark -c conda-forge openjdk=21 pyspark=4.0.1 jupyterlab=4 ipython pandas numpy
+Fetch Shard Index for conda-forge/linux-64                                                      ⧖ Starting
+Fetch Shard Index for conda-forge/linux-64                                                ✔ Done (0.1 sec)
+Fetch Shard Index for conda-forge/noarch                                                        ⧖ Starting
+Fetch Shard Index for conda-forge/noarch                                                  ✔ Done (0.2 sec)
+Fetching and Parsing Packages' Shards                                                           ⧖ Starting
+Fetching and Parsing Packages' Shards                                                    ✔ Done (23.1 sec)
+
+Resolving Environment                                                                           ⧖ Starting
+Resolving Environment                                                                     ✔ Done (1.2 sec)
+
+Transaction
+
+  Prefix: /opt/spark
+
+  Updating specs:
+
+   - openjdk=21
+   - pyspark=4.0.1
+   - jupyterlab=4
+   - ipython
+   - pandas
+   - numpy
+
+
+  Package                                  Version  Build                 Channel          Size
+─────────────────────────────────────────────────────────────────────────────────────────────────
+  Install:
+─────────────────────────────────────────────────────────────────────────────────────────────────
+
+  + _openmp_mutex                              4.5  20_gnu                conda-forge      29kB
+  + _python_abi3_support                       1.0  hd8ed1ab_3            conda-forge       8kB
+  + alsa-lib                              1.2.16.1  h7cc23a3_1            conda-forge     595kB
+  + anyio                                   4.15.1  pyh5ded981_1          conda-forge     176kB
+  + argon2-cffi                             25.1.0  pyhd8ed1ab_0          conda-forge      19kB
+  + argon2-cffi-bindings                    26.1.0  py314h89acca1_2       conda-forge      34kB
+  + arrow                                    1.4.0  pyhcf101f3_0          conda-forge     114kB
+  + asttokens                                3.0.2  pyhd8ed1ab_0          conda-forge      35kB
+  + async-lru                                2.3.0  pyhcf101f3_0          conda-forge      23kB
+  + attrs                                   26.1.0  pyhcf101f3_0          conda-forge      65kB
+  + aws-c-auth                              0.10.4  hb7a77c6_1            conda-forge     135kB
+  + aws-c-cal                               0.9.14  h2aa3ae6_4            conda-forge      57kB
+  + aws-c-common                            0.14.2  hb03c661_0            conda-forge     246kB
+  + aws-c-compression                        0.3.2  h720e601_4            conda-forge      22kB
+  + aws-c-event-stream                       0.7.1  h6ffeea8_4            conda-forge      60kB
+  + aws-c-http                              0.11.0  h38ae05a_4            conda-forge     231kB
+  + aws-c-io                                0.27.3  h6f4d18d_1            conda-forge     183kB
+  + aws-c-mqtt                              0.16.0  h21f4ec5_2            conda-forge     225kB
+  + aws-c-s3                                0.12.8  h46fcd08_1            conda-forge     156kB
+  + aws-c-sdkutils                           0.2.7  h720e601_2            conda-forge      69kB
+  + aws-checksums                           0.2.10  h720e601_4            conda-forge     102kB
+  + aws-crt-cpp                             0.40.1  h102d43b_3            conda-forge     416kB
+  + aws-sdk-cpp                           1.11.833  hc7390e0_9            conda-forge       3MB
+  + azure-core-cpp                          1.16.3  h206d751_0            conda-forge     349kB
+  + azure-identity-cpp                      1.13.3  h71f81a8_2            conda-forge     251kB
+  + azure-storage-blobs-cpp                12.18.0  h74b55db_1            conda-forge     590kB
+  + azure-storage-common-cpp               12.14.0  hf596fc9_1            conda-forge     159kB
+  + azure-storage-files-datalake-cpp       12.16.0  h1f05bef_1            conda-forge     309kB
+  + babel                                   2.18.0  pyhcf101f3_1          conda-forge       8MB
+  + backports.zstd                           1.7.0  py314h680f03e_1       conda-forge       8kB
+  + beautifulsoup4                          4.15.0  pyha770c72_0          conda-forge      93kB
+  + bleach                                   6.4.0  pyhcf101f3_0          conda-forge     142kB
+  + bleach-with-css                          6.4.0  hac0b51c_0            conda-forge       4kB
+  + brotli-python                            1.2.0  py314hcd2bdb6_4       conda-forge     368kB
+  + bzip2                                    1.0.8  hda65f42_10           conda-forge     258kB
+  + c-ares                                  1.34.8  hebe6cf0_2            conda-forge     229kB
+  + ca-certificates                      2026.7.22  hbd8a1cb_0            conda-forge     132kB
+  + cached-property                          2.0.1  pyhcf101f3_0          conda-forge       4kB
+  + cached_property                          2.0.1  pyhcf101f3_0          conda-forge      17kB
+  + cairo                                   1.18.4  h3c89d7e_3            conda-forge     991kB
+  + certifi                              2026.7.22  pyhd8ed1ab_0          conda-forge     137kB
+  + cffi                                     2.1.1  py314h8d76f0c_3       conda-forge     307kB
+  + charset-normalizer                       3.5.1  pyhd8ed1ab_0          conda-forge      64kB
+  + comm                                     0.2.3  pyhe01879c_0          conda-forge      15kB
+  + cpython                                 3.14.7  py314hd8ed1ab_106     conda-forge      51kB
+  + debugpy                                 1.8.22  py314hf3b331d_0       conda-forge       3MB
+  + defusedxml                               0.7.1  pyhd8ed1ab_0          conda-forge      24kB
+  + executing                                2.2.1  pyhd8ed1ab_0          conda-forge      31kB
+  + font-ttf-dejavu-sans-mono                 2.37  hab24e00_0            conda-forge     397kB
+  + font-ttf-inconsolata                     3.000  h77eed37_0            conda-forge      97kB
+  + font-ttf-source-code-pro                 2.038  h77eed37_0            conda-forge     701kB
+  + font-ttf-ubuntu                           0.83  h77eed37_3            conda-forge       2MB
+  + fontconfig                              2.18.3  h4db4eae_1            conda-forge     296kB
+  + fonts-conda-ecosystem                        1  0                     conda-forge       4kB
+  + fonts-conda-forge                            1  hc364b38_1            conda-forge       4kB
+  + fqdn                                     1.5.1  pyhd8ed1ab_1          conda-forge      17kB
+  + gflags                                   2.3.1  h54a6638_0            conda-forge     131kB
+  + giflib                                   6.1.3  hebe6cf0_2            conda-forge      86kB
+  + glog                                     0.7.1  hb7133d2_1            conda-forge     149kB
+  + graphite2                               1.3.15  h54a6638_1            conda-forge     103kB
+  + h11                                     0.16.0  pyhcf101f3_1          conda-forge      39kB
+  + h2                                       4.4.1  pyhcf101f3_0          conda-forge     101kB
+  + hpack                                    4.2.0  pyhd8ed1ab_0          conda-forge      33kB
+  + httpcore                                 1.0.9  pyh29332c3_0          conda-forge      49kB
+  + httpx                                   0.28.1  pyhd8ed1ab_0          conda-forge      63kB
+  + hyperframe                               6.1.0  pyhd8ed1ab_0          conda-forge      17kB
+  + icu                                       78.3  py310h44b86e0_2       conda-forge      14MB
+  + idna                                      3.20  pyh5ded981_0          conda-forge     179kB
+  + importlib-metadata                       9.0.1  pyhcf101f3_0          conda-forge      35kB
+  + ipykernel                                7.3.0  pyha191276_0          conda-forge     139kB
+  + ipython                                 9.17.1  pyh53cf698_0          conda-forge     731kB
+  + ipython_pygments_lexers                  1.1.1  pyhd8ed1ab_0          conda-forge      14kB
+  + isoduration                            20.11.0  pyhd8ed1ab_1          conda-forge      20kB
+  + jedi                                    0.20.0  pyhcf101f3_0          conda-forge       3MB
+  + jinja2                                   3.1.6  pyhcf101f3_1          conda-forge     121kB
+  + json5                                   0.15.0  pyhd8ed1ab_0          conda-forge      39kB
+  + jsonpointer                              3.1.1  pyhcf101f3_0          conda-forge      14kB
+  + jsonschema                              4.26.0  pyhcf101f3_1          conda-forge      82kB
+  + jsonschema-specifications             2025.9.1  pyhcf101f3_0          conda-forge      19kB
+  + jsonschema-with-format-nongpl           4.26.0  hcf101f3_1            conda-forge       5kB
+  + jupyter-builder                          1.2.3  pyh5ded981_0          conda-forge     888kB
+  + jupyter-lsp                              2.3.1  pyhcf101f3_0          conda-forge      62kB
+  + jupyter_client                          8.10.0  pyhcf101f3_0          conda-forge     119kB
+  + jupyter_core                             5.9.1  pyhc90fa1f_0          conda-forge      66kB
+  + jupyter_events                          0.12.1  pyhcf101f3_0          conda-forge      24kB
+  + jupyter_server                          2.21.1  pyh5ded981_0          conda-forge     367kB
+  + jupyter_server_terminals                 0.5.4  pyhcf101f3_0          conda-forge      22kB
+  + jupyterlab                               4.6.4  pyhd8ed1ab_0          conda-forge      13MB
+  + jupyterlab_pygments                      0.3.0  pyhd8ed1ab_2          conda-forge      19kB
+  + jupyterlab_server                       2.28.1  pyh5ded981_0          conda-forge      52kB
+  + keyutils                                 1.6.3  h7cc23a3_1            conda-forge     135kB
+  + krb5                                    1.22.2  hbc21106_2            conda-forge       1MB
+  + lark                                     1.3.1  pyhd8ed1ab_0          conda-forge      94kB
+  + lcms2                                   2.19.1  h9073bf1_3            conda-forge     254kB
+  + ld_impl_linux-64                        2.46.1  default_hbd61a6d_102  conda-forge     745kB
+  + lerc                                     4.2.0  hdb68285_0            conda-forge     271kB
+  + libabseil                           20260526.0  cxx17_h0dc7533_2      conda-forge       1MB
+  + libarrow                                25.0.0  hcc2f0d9_4_cpu        conda-forge       7MB
+  + libarrow-acero                          25.0.0  h635bf11_4_cpu        conda-forge     591kB
+  + libarrow-compute                        25.0.0  h53684a4_4_cpu        conda-forge       3MB
+  + libarrow-dataset                        25.0.0  h635bf11_4_cpu        conda-forge     591kB
+  + libarrow-substrait                      25.0.0  h66fbfdd_4_cpu        conda-forge     500kB
+  + libblas                                 3.11.0  11_h4a7cf45_openblas  conda-forge      18kB
+  + libbrotlicommon                          1.2.0  h39a168f_4            conda-forge      81kB
+  + libbrotlidec                             1.2.0  ha411449_4            conda-forge      35kB
+  + libbrotlienc                             1.2.0  h018ffa1_4            conda-forge     298kB
+  + libcblas                                3.11.0  11_h0358290_openblas  conda-forge      18kB
+  + libcrc32c                                1.1.2  h9c3ff4c_0            conda-forge      20kB
+  + libcups                                  2.3.3  h7a8fb5f_6            conda-forge       5MB
+  + libcurl                                 8.22.0  ha042cf0_0            conda-forge     500kB
+  + libdeflate                                1.25  hd45a770_1            conda-forge      74kB
+  + libedit                           3.1.20250104  pl5321h373387f_1      conda-forge     135kB
+  + libev                                     4.33  h280c20c_3            conda-forge      43kB
+  + libevent                                2.1.12  h5348a74_2            conda-forge     431kB
+  + libexpat                                 2.8.1  hecca717_1            conda-forge      78kB
+  + libffi                                   3.7.0  h81df57d_1            conda-forge      68kB
+  + libfreetype                             2.14.3  ha770c72_2            conda-forge       8kB
+  + libfreetype6                            2.14.3  h5e6c136_2            conda-forge     388kB
+  + libgcc                                  16.2.0  ha9f2e26_5            conda-forge       1MB
+  + libgcc-ng                               16.2.0  h69a702a_5            conda-forge      29kB
+  + libgfortran                             16.2.0  h69a702a_5            conda-forge      29kB
+  + libgfortran5                            16.2.0  h6b99dfc_5            conda-forge       3MB
+  + libglib                                 2.90.0  h569388d_0            conda-forge       5MB
+  + libgomp                                 16.2.0  he0feb66_5            conda-forge     642kB
+  + libgoogle-cloud                          3.8.0  hbc29df5_0            conda-forge       3MB
+  + libgoogle-cloud-storage                  3.8.0  hdbdcf42_0            conda-forge     811kB
+  + libgrpc                                 1.82.1  h792040b_0            conda-forge       7MB
+  + libharfbuzz                             14.4.0  h23af247_1            conda-forge       1MB
+  + libiconv                                  1.18  h0cb94f2_3            conda-forge     789kB
+  + libjpeg-turbo                            3.2.0  hb03c661_1            conda-forge     650kB
+  + liblapack                               3.11.0  11_h47877c9_openblas  conda-forge      18kB
+  + liblzma                                  5.8.3  hb03c661_1            conda-forge     113kB
+  + libmpdec                                 4.0.0  hb03c661_2            conda-forge      93kB
+  + libnghttp2                              1.68.1  h74cf4be_1            conda-forge     650kB
+  + libopenblas                             0.3.34  pthreads_hf13c14d_2   conda-forge       7MB
+  + libopentelemetry-cpp                    1.27.0  h3133023_1            conda-forge     949kB
+  + libopentelemetry-cpp-headers            1.27.0  ha770c72_1            conda-forge     395kB
+  + libparquet                              25.0.0  h7376487_4_cpu        conda-forge       1MB
+  + libpng                                  1.6.58  h922cc85_1            conda-forge     317kB
+  + libprotobuf                             7.35.1  h622638d_3            conda-forge       4MB
+  + libpsl                                  0.23.1  hd9e3e90_1            conda-forge      73kB
+  + libpython                               3.14.7  hdc7f604_106_cp314    conda-forge      11MB
+  + libre2-11                           2025.11.05  h60473fc_2            conda-forge     211kB
+  + libsodium                               1.0.22  hebe6cf0_3            conda-forge     271kB
+  + libsqlite                               3.53.4  h13e7031_1            conda-forge     974kB
+  + libssh2                                 1.11.1  h6154650_1            conda-forge     306kB
+  + libstdcxx                               16.2.0  h934c35e_5            conda-forge       7MB
+  + libstdcxx-ng                            16.2.0  hdf11a46_5            conda-forge      29kB
+  + libthrift                               0.22.0  h7d032f7_2            conda-forge     424kB
+  + libtiff                                  4.7.2  hcc2c06a_1            conda-forge     460kB
+  + libutf8proc                             2.11.3  hfe17d71_0            conda-forge      86kB
+  + libuuid                                 2.42.3  hcfc3c73_0            conda-forge      40kB
+  + libwebp-base                             1.6.0  hd42ef1d_1            conda-forge     428kB
+  + libxcb                                  1.17.0  hb83e432_2            conda-forge     395kB
+  + libxml2                                 2.15.4  h7df9aa5_0            conda-forge      47kB
+  + libxml2-16                              2.15.4  hf3af7cc_0            conda-forge     569kB
+  + libzlib                                  1.3.2  h25fd6f3_3            conda-forge      64kB
+  + lz4-c                                   1.10.0  hee9eb32_2            conda-forge     182kB
+  + markupsafe                               3.0.3  py314h67df5f8_1       conda-forge      27kB
+  + matplotlib-inline                        0.2.2  pyhd8ed1ab_0          conda-forge      16kB
+  + mistune                                  3.3.4  pyhcf101f3_0          conda-forge      94kB
+  + nbclient                                0.11.0  pyhcf101f3_1          conda-forge      30kB
+  + nbconvert-core                          7.17.1  pyhcf101f3_0          conda-forge     202kB
+  + nbformat                                5.11.1  pyhcf101f3_0          conda-forge     108kB
+  + ncurses                                    6.6  hdb14827_1            conda-forge     911kB
+  + nest-asyncio2                            1.7.2  pyhcf101f3_0          conda-forge      16kB
+  + nlohmann_json                           3.12.0  h54a6638_2            conda-forge     136kB
+  + notebook-shim                            0.2.4  pyhd8ed1ab_1          conda-forge      17kB
+  + numpy                                    2.5.3  py314hd3a7d6b_0       conda-forge       9MB
+  + openjdk                                21.0.10  h1602c4f_22           conda-forge     186MB
+  + openssl                                  3.6.4  h781a0a9_0            conda-forge       3MB
+  + orc                                      2.3.1  h443056b_0            conda-forge       1MB
+  + overrides                                7.7.0  pyhd8ed1ab_1          conda-forge      30kB
+  + packaging                                 26.3  pyhc364b38_0          conda-forge     116kB
+  + pandas                                   3.0.6  np2py314h9e1d7c2_0    conda-forge      15MB
+  + pandocfilters                            1.5.0  pyhd8ed1ab_0          conda-forge      12kB
+  + parso                                    0.8.7  pyhcf101f3_0          conda-forge      82kB
+  + pcre2                                    10.47  h8b3dc9c_1            conda-forge       1MB
+  + pexpect                                  4.9.0  pyhd8ed1ab_1          conda-forge      54kB
+  + pixman                                  0.46.4  h54a6638_3            conda-forge     377kB
+  + platformdirs                           4.11.11  pyh5ded981_0          conda-forge      29kB
+  + prometheus-cpp                           1.3.0  h26ae035_1            conda-forge     196kB
+  + prometheus_client                       0.26.0  pyhd8ed1ab_0          conda-forge      62kB
+  + prompt-toolkit                          3.0.53  pyha770c72_0          conda-forge     276kB
+  + psutil                                   7.2.2  py314hfe1a184_3       conda-forge     231kB
+  + pthread-stubs                              0.4  h7cc23a3_1004         conda-forge      10kB
+  + ptyprocess                               0.7.0  pyhd8ed1ab_1          conda-forge      19kB
+  + pure_eval                                0.2.4  pyhd8ed1ab_0          conda-forge      18kB
+  + py4j                                  0.10.9.9  pyhd8ed1ab_0          conda-forge     184kB
+  + pyarrow                                 25.0.0  py314hdafbbf9_0       conda-forge      26kB
+  + pyarrow-core                            25.0.0  py314h969be7f_0_cpu   conda-forge       5MB
+  + pycparser                                  3.0  pyhcf101f3_0          conda-forge      56kB
+  + pygments                                2.21.0  pyhcf101f3_0          conda-forge     959kB
+  + pysocks                                  1.7.1  pyha55dd90_7          conda-forge      21kB
+  + pyspark                                  4.0.1  pyhd8ed1ab_0          conda-forge     426MB
+  + python                                  3.14.7  hcd007b5_106_cp314    conda-forge      26MB
+  + python-dateutil                    2.9.0.post0  pyhe01879c_2          conda-forge     233kB
+  + python-fastjsonschema                   2.22.2  pyhcf101f3_0          conda-forge     254kB
+  + python-gil                              3.14.7  h4df99d1_106          conda-forge      51kB
+  + python-json-logger                       4.2.0  pyhd8ed1ab_0          conda-forge      19kB
+  + python-tzdata                           2026.3  pyhd8ed1ab_0          conda-forge     147kB
+  + python_abi                                3.14  9_cp314               conda-forge       7kB
+  + pyyaml                                   6.0.3  py314h67df5f8_1       conda-forge     202kB
+  + pyzmq                                   27.2.0  py312h8a5ba0d_2       conda-forge     217kB
+  + re2                                 2025.11.05  h94463f1_2            conda-forge      27kB
+  + readline                                   8.3  hd6e31c0_1            conda-forge     349kB
+  + referencing                             0.37.0  pyhcf101f3_0          conda-forge      52kB
+  + requests                                2.34.2  pyhcf101f3_0          conda-forge      69kB
+  + rfc3339-validator                        0.1.4  pyhd8ed1ab_1          conda-forge      10kB
+  + rfc3986-validator                        0.1.1  pyh9f0ad1d_0          conda-forge       8kB
+  + rfc3987-syntax                           1.1.0  pyhe01879c_1          conda-forge      23kB
+  + rpds-py                               2026.6.3  py314h7e8cd81_2       conda-forge     300kB
+  + s2n                                      1.7.5  h7e3ee7f_1            conda-forge     393kB
+  + send2trash                               2.1.0  pyha191276_1          conda-forge      24kB
+  + six                                     1.17.0  pyhe01879c_1          conda-forge      18kB
+  + snappy                                   1.2.2  h03e3b7b_1            conda-forge      46kB
+  + sniffio                                  1.3.1  pyhd8ed1ab_2          conda-forge      16kB
+  + soupsieve                                2.9.2  pyhd8ed1ab_0          conda-forge      39kB
+  + stack_data                               0.6.3  pyhd8ed1ab_1          conda-forge      27kB
+  + terminado                               0.18.1  pyhc90fa1f_1          conda-forge      25kB
+  + tinycss2                                 1.4.0  pyhd8ed1ab_0          conda-forge      28kB
+  + tk                                      8.6.13  noxft_h1df4ec4_4      conda-forge       4MB
+  + tomli                                    2.4.1  pyhcf101f3_0          conda-forge      22kB
+  + tornado                                 6.5.10  py314h89acca1_0       conda-forge     950kB
+  + traitlets                               5.16.1  pyhcf101f3_0          conda-forge     117kB
+  + typing-extensions                       4.16.0  h69aa097_0            conda-forge      94kB
+  + typing_extensions                       4.16.0  pyhcf101f3_0          conda-forge      53kB
+  + typing_utils                             0.1.0  pyhd8ed1ab_1          conda-forge      15kB
+  + tzdata                                   2026c  h151e31d_0            conda-forge     119kB
+  + uri-template                             1.3.0  pyhd8ed1ab_1          conda-forge      24kB
+  + urllib3                                  2.8.0  pyhd8ed1ab_0          conda-forge     107kB
+  + wcwidth                                  0.8.4  pyh5ded981_0          conda-forge     142kB
+  + webcolors                              25.10.0  pyhd8ed1ab_0          conda-forge      19kB
+  + webencodings                             0.5.1  pyhd8ed1ab_3          conda-forge      15kB
+  + websocket-client                         1.9.2  pyh5ded981_1          conda-forge      78kB
+  + xorg-libice                              1.1.2  h280c20c_0            conda-forge      63kB
+  + xorg-libsm                               1.2.6  h0d788c3_1            conda-forge      31kB
+  + xorg-libx11                             1.8.13  he1eb515_1            conda-forge     840kB
+  + xorg-libxau                             1.0.12  h7cc23a3_2            conda-forge      19kB
+  + xorg-libxdmcp                            1.1.5  h7cc23a3_2            conda-forge      23kB
+  + xorg-libxext                             1.3.7  h7cc23a3_1            conda-forge      53kB
+  + xorg-libxfixes                           6.0.2  h7cc23a3_1            conda-forge      21kB
+  + xorg-libxi                               1.8.3  h7cc23a3_1            conda-forge      49kB
+  + xorg-libxrandr                           1.5.5  h7cc23a3_1            conda-forge      31kB
+  + xorg-libxrender                         0.9.12  hb03c661_1            conda-forge      35kB
+  + xorg-libxt                               1.3.1  h7cc23a3_1            conda-forge     384kB
+  + xorg-libxtst                             1.2.5  h7cc23a3_4            conda-forge      35kB
+  + yaml                                     0.2.5  hebe6cf0_3            conda-forge      85kB
+  + zeromq                                   4.3.5  h901266b_12           conda-forge     322kB
+  + zipp                                     4.1.0  pyhcf101f3_0          conda-forge      24kB
+  + zlib                                     1.3.2  h25fd6f3_3            conda-forge      96kB
+  + zstd                                     1.5.7  hb78ec9c_7            conda-forge     601kB
+
+  Summary:
+
+  Install: 252 packages
+
+  Total download: 830MB
+
+─────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+warning  libmamba Security Warning: This transaction includes executing package scripts (pre/post-link/unlink) if present. These scripts can contain arbitrary code. Please ensure you trust the package sources.
+
+Transaction starting
+Linking font-ttf-dejavu-sans-mono-2.37-hab24e00_0
+Linking font-ttf-inconsolata-3.000-h77eed37_0
+Linking font-ttf-source-code-pro-2.038-h77eed37_0
+Linking font-ttf-ubuntu-0.83-h77eed37_3
+Linking python_abi-3.14-9_cp314
+Linking tzdata-2026c-h151e31d_0
+Linking ca-certificates-2026.7.22-hbd8a1cb_0
+Linking fonts-conda-forge-1-hc364b38_1
+Linking fonts-conda-ecosystem-1-0
+Linking libzlib-1.3.2-h25fd6f3_3
+Linking libgomp-16.2.0-he0feb66_5
+Linking libopentelemetry-cpp-headers-1.27.0-ha770c72_1
+Linking nlohmann_json-3.12.0-h54a6638_2
+Linking zlib-1.3.2-h25fd6f3_3
+Linking zstd-1.5.7-hb78ec9c_7
+Linking _openmp_mutex-4.5-20_gnu
+Linking ld_impl_linux-64-2.46.1-default_hbd61a6d_102
+Linking libgcc-16.2.0-ha9f2e26_5
+Linking xorg-libxau-1.0.12-h7cc23a3_2
+Linking xorg-libxdmcp-1.1.5-h7cc23a3_2
+Linking xorg-libice-1.1.2-h280c20c_0
+Linking yaml-0.2.5-hebe6cf0_3
+Linking libiconv-1.18-h0cb94f2_3
+Linking libev-4.33-h280c20c_3
+Linking keyutils-1.6.3-h7cc23a3_1
+Linking libwebp-base-1.6.0-hd42ef1d_1
+Linking libdeflate-1.25-hd45a770_1
+Linking libsodium-1.0.22-hebe6cf0_3
+Linking c-ares-1.34.8-hebe6cf0_2
+Linking pthread-stubs-0.4-h7cc23a3_1004
+Linking libgfortran5-16.2.0-h6b99dfc_5
+Linking aws-c-common-0.14.2-hb03c661_0
+Linking libbrotlicommon-1.2.0-h39a168f_4
+Linking libgcc-ng-16.2.0-h69a702a_5
+Linking libutf8proc-2.11.3-hfe17d71_0
+Linking alsa-lib-1.2.16.1-h7cc23a3_1
+Linking libpng-1.6.58-h922cc85_1
+Linking libjpeg-turbo-3.2.0-hb03c661_1
+Linking giflib-6.1.3-hebe6cf0_2
+Linking bzip2-1.0.8-hda65f42_10
+Linking libexpat-2.8.1-hecca717_1
+Linking openssl-3.6.4-h781a0a9_0
+Linking libffi-3.7.0-h81df57d_1
+Linking libmpdec-4.0.0-hb03c661_2
+Linking liblzma-5.8.3-hb03c661_1
+Linking ncurses-6.6-hdb14827_1
+Linking tk-8.6.13-noxft_h1df4ec4_4
+Linking libstdcxx-16.2.0-h934c35e_5
+Linking libuuid-2.42.3-hcfc3c73_0
+Linking libxcb-1.17.0-hb83e432_2
+Linking libgfortran-16.2.0-h69a702a_5
+Linking aws-c-compression-0.3.2-h720e601_4
+Linking aws-checksums-0.2.10-h720e601_4
+Linking aws-c-sdkutils-0.2.7-h720e601_2
+Linking libbrotlienc-1.2.0-h018ffa1_4
+Linking libbrotlidec-1.2.0-ha411449_4
+Linking libfreetype6-2.14.3-h5e6c136_2
+Linking pcre2-10.47-h8b3dc9c_1
+Linking libssh2-1.11.1-h6154650_1
+Linking s2n-1.7.5-h7e3ee7f_1
+Linking libevent-2.1.12-h5348a74_2
+Linking aws-c-cal-0.9.14-h2aa3ae6_4
+Linking libedit-3.1.20250104-pl5321h373387f_1
+Linking readline-8.3-hd6e31c0_1
+Linking graphite2-1.3.15-h54a6638_1
+Linking icu-78.3-py310h44b86e0_2
+Linking pixman-0.46.4-h54a6638_3
+Linking libnghttp2-1.68.1-h74cf4be_1
+Linking lerc-4.2.0-hdb68285_0
+Linking gflags-2.3.1-h54a6638_0
+Linking libabseil-20260526.0-cxx17_h0dc7533_2
+Linking snappy-1.2.2-h03e3b7b_1
+Linking lz4-c-1.10.0-hee9eb32_2
+Linking libstdcxx-ng-16.2.0-hdf11a46_5
+Linking libpython-3.14.7-hdc7f604_106_cp314
+Linking xorg-libsm-1.2.6-h0d788c3_1
+Linking xorg-libx11-1.8.13-he1eb515_1
+Linking libopenblas-0.3.34-pthreads_hf13c14d_2
+Linking libfreetype-2.14.3-ha770c72_2
+Linking libglib-2.90.0-h569388d_0
+Linking libthrift-0.22.0-h7d032f7_2
+Linking aws-c-io-0.27.3-h6f4d18d_1
+Linking krb5-1.22.2-hbc21106_2
+Linking libxml2-16-2.15.4-hf3af7cc_0
+Linking libsqlite-3.53.4-h13e7031_1
+Linking libpsl-0.23.1-hd9e3e90_1
+Linking libtiff-4.7.2-hcc2c06a_1
+Linking glog-0.7.1-hb7133d2_1
+Linking libprotobuf-7.35.1-h622638d_3
+Linking libre2-11-2025.11.05-h60473fc_2
+Linking libcrc32c-1.1.2-h9c3ff4c_0
+Linking xorg-libxfixes-6.0.2-h7cc23a3_1
+Linking xorg-libxrender-0.9.12-hb03c661_1
+Linking xorg-libxt-1.3.1-h7cc23a3_1
+Linking xorg-libxext-1.3.7-h7cc23a3_1
+Linking libblas-3.11.0-11_h4a7cf45_openblas
+Linking fontconfig-2.18.3-h4db4eae_1
+Linking aws-c-http-0.11.0-h38ae05a_4
+Linking aws-c-event-stream-0.7.1-h6ffeea8_4
+Linking zeromq-4.3.5-h901266b_12
+Linking libcups-2.3.3-h7a8fb5f_6
+Linking libxml2-2.15.4-h7df9aa5_0
+Linking python-3.14.7-hcd007b5_106_cp314
+Linking libcurl-8.22.0-ha042cf0_0
+Linking lcms2-2.19.1-h9073bf1_3
+Linking orc-2.3.1-h443056b_0
+Linking re2-2025.11.05-h94463f1_2
+Linking xorg-libxrandr-1.5.5-h7cc23a3_1
+Linking xorg-libxi-1.8.3-h7cc23a3_1
+Linking libcblas-3.11.0-11_h0358290_openblas
+Linking liblapack-3.11.0-11_h47877c9_openblas
+Linking cairo-1.18.4-h3c89d7e_3
+Linking aws-c-mqtt-0.16.0-h21f4ec5_2
+Linking aws-c-auth-0.10.4-hb7a77c6_1
+Linking pyyaml-6.0.3-py314h67df5f8_1
+Linking rpds-py-2026.6.3-py314h7e8cd81_2
+Linking markupsafe-3.0.3-py314h67df5f8_1
+Linking brotli-python-1.2.0-py314hcd2bdb6_4
+Linking debugpy-1.8.22-py314hf3b331d_0
+Linking psutil-7.2.2-py314hfe1a184_3
+Linking tornado-6.5.10-py314h89acca1_0
+Linking prometheus-cpp-1.3.0-h26ae035_1
+Linking azure-core-cpp-1.16.3-h206d751_0
+Linking libgrpc-1.82.1-h792040b_0
+Linking xorg-libxtst-1.2.5-h7cc23a3_4
+Linking numpy-2.5.3-py314hd3a7d6b_0
+Linking libharfbuzz-14.4.0-h23af247_1
+Linking aws-c-s3-0.12.8-h46fcd08_1
+Linking azure-storage-common-cpp-12.14.0-hf596fc9_1
+Linking azure-identity-cpp-1.13.3-h71f81a8_2
+Linking libopentelemetry-cpp-1.27.0-h3133023_1
+Linking openjdk-21.0.10-h1602c4f_22
+Linking aws-crt-cpp-0.40.1-h102d43b_3
+Linking azure-storage-blobs-cpp-12.18.0-h74b55db_1
+Linking libgoogle-cloud-3.8.0-hbc29df5_0
+Linking aws-sdk-cpp-1.11.833-hc7390e0_9
+Linking azure-storage-files-datalake-cpp-12.16.0-h1f05bef_1
+Linking libgoogle-cloud-storage-3.8.0-hdbdcf42_0
+Linking libarrow-25.0.0-hcc2f0d9_4_cpu
+Linking libparquet-25.0.0-h7376487_4_cpu
+Linking libarrow-compute-25.0.0-h53684a4_4_cpu
+Linking libarrow-acero-25.0.0-h635bf11_4_cpu
+Linking pyarrow-core-25.0.0-py314h969be7f_0_cpu
+Linking libarrow-dataset-25.0.0-h635bf11_4_cpu
+Linking libarrow-substrait-25.0.0-h66fbfdd_4_cpu
+Linking pyarrow-25.0.0-py314hdafbbf9_0
+Linking cached_property-2.0.1-pyhcf101f3_0
+Linking python-tzdata-2026.3-pyhd8ed1ab_0
+Linking lark-1.3.1-pyhd8ed1ab_0
+Linking pycparser-3.0-pyhcf101f3_0
+Linking webencodings-0.5.1-pyhd8ed1ab_3
+Linking uri-template-1.3.0-pyhd8ed1ab_1
+Linking webcolors-25.10.0-pyhd8ed1ab_0
+Linking jsonpointer-3.1.1-pyhcf101f3_0
+Linking soupsieve-2.9.2-pyhd8ed1ab_0
+Linking pysocks-1.7.1-pyha55dd90_7
+Linking backports.zstd-1.7.0-py314h680f03e_1
+Linking zipp-4.1.0-pyhcf101f3_0
+Linking defusedxml-0.7.1-pyhd8ed1ab_0
+Linking pandocfilters-1.5.0-pyhd8ed1ab_0
+Linking typing_utils-0.1.0-pyhd8ed1ab_1
+Linking python-fastjsonschema-2.22.2-pyhcf101f3_0
+Linking attrs-26.1.0-pyhcf101f3_0
+Linking ptyprocess-0.7.0-pyhd8ed1ab_1
+Linking wcwidth-0.8.4-pyh5ded981_0
+Linking charset-normalizer-3.5.1-pyhd8ed1ab_0
+Linking json5-0.15.0-pyhd8ed1ab_0
+Linking babel-2.18.0-pyhcf101f3_1
+Linking rfc3986-validator-0.1.1-pyh9f0ad1d_0
+Linking prometheus_client-0.26.0-pyhd8ed1ab_0
+Linking websocket-client-1.9.2-pyh5ded981_1
+Linking send2trash-2.1.0-pyha191276_1
+Linking six-1.17.0-pyhe01879c_1
+Linking tomli-2.4.1-pyhcf101f3_0
+Linking sniffio-1.3.1-pyhd8ed1ab_2
+Linking hpack-4.2.0-pyhd8ed1ab_0
+Linking hyperframe-6.1.0-pyhd8ed1ab_0
+Linking idna-3.20-pyh5ded981_0
+Linking certifi-2026.7.22-pyhd8ed1ab_0
+Linking parso-0.8.7-pyhcf101f3_0
+Linking pure_eval-0.2.4-pyhd8ed1ab_0
+Linking executing-2.2.1-pyhd8ed1ab_0
+Linking asttokens-3.0.2-pyhd8ed1ab_0
+Linking cpython-3.14.7-py314hd8ed1ab_106
+Linking comm-0.2.3-pyhe01879c_0
+Linking nest-asyncio2-1.7.2-pyhcf101f3_0
+Linking platformdirs-4.11.11-pyh5ded981_0
+Linking typing_extensions-4.16.0-pyhcf101f3_0
+Linking traitlets-5.16.1-pyhcf101f3_0
+Linking packaging-26.3-pyhc364b38_0
+Linking pygments-2.21.0-pyhcf101f3_0
+Linking py4j-0.10.9.9-pyhd8ed1ab_0
+Linking jinja2-3.1.6-pyhcf101f3_1
+Linking cached-property-2.0.1-pyhcf101f3_0
+Linking rfc3987-syntax-1.1.0-pyhe01879c_1
+Linking tinycss2-1.4.0-pyhd8ed1ab_0
+Linking bleach-6.4.0-pyhcf101f3_0
+Linking importlib-metadata-9.0.1-pyhcf101f3_0
+Linking overrides-7.7.0-pyhd8ed1ab_1
+Linking terminado-0.18.1-pyhc90fa1f_1
+Linking pexpect-4.9.0-pyhd8ed1ab_1
+Linking prompt-toolkit-3.0.53-pyha770c72_0
+Linking rfc3339-validator-0.1.4-pyhd8ed1ab_1
+Linking python-dateutil-2.9.0.post0-pyhe01879c_2
+Linking h2-4.4.1-pyhcf101f3_0
+Linking jedi-0.20.0-pyhcf101f3_0
+Linking stack_data-0.6.3-pyhd8ed1ab_1
+Linking python-gil-3.14.7-h4df99d1_106
+Linking python-json-logger-4.2.0-pyhd8ed1ab_0
+Linking mistune-3.3.4-pyhcf101f3_0
+Linking referencing-0.37.0-pyhcf101f3_0
+Linking typing-extensions-4.16.0-h69aa097_0
+Linking h11-0.16.0-pyhcf101f3_1
+Linking anyio-4.15.1-pyh5ded981_1
+Linking async-lru-2.3.0-pyhcf101f3_0
+Linking matplotlib-inline-0.2.2-pyhd8ed1ab_0
+Linking jupyter_core-5.9.1-pyhc90fa1f_0
+Linking jupyterlab_pygments-0.3.0-pyhd8ed1ab_2
+Linking ipython_pygments_lexers-1.1.1-pyhd8ed1ab_0
+Linking fqdn-1.5.1-pyhd8ed1ab_1
+Linking bleach-with-css-6.4.0-hac0b51c_0
+Linking jupyter_server_terminals-0.5.4-pyhcf101f3_0
+Linking arrow-1.4.0-pyhcf101f3_0
+Linking urllib3-2.8.0-pyhd8ed1ab_0
+Linking _python_abi3_support-1.0-hd8ed1ab_3
+Linking jsonschema-specifications-2025.9.1-pyhcf101f3_0
+Linking beautifulsoup4-4.15.0-pyha770c72_0
+Linking httpcore-1.0.9-pyh29332c3_0
+Linking jupyter-builder-1.2.3-pyh5ded981_0
+Linking ipython-9.17.1-pyh53cf698_0
+Linking isoduration-20.11.0-pyhd8ed1ab_1
+Linking requests-2.34.2-pyhcf101f3_0
+Linking jsonschema-4.26.0-pyhcf101f3_1
+Linking httpx-0.28.1-pyhd8ed1ab_0
+Linking jsonschema-with-format-nongpl-4.26.0-hcf101f3_1
+Linking nbformat-5.11.1-pyhcf101f3_0
+Linking jupyter_events-0.12.1-pyhcf101f3_0
+Linking cffi-2.1.1-py314h8d76f0c_3
+Linking pandas-3.0.6-np2py314h9e1d7c2_0
+Linking pyzmq-27.2.0-py312h8a5ba0d_2
+Linking argon2-cffi-bindings-26.1.0-py314h89acca1_2
+Linking pyspark-4.0.1-pyhd8ed1ab_0
+Linking jupyter_client-8.10.0-pyhcf101f3_0
+Linking argon2-cffi-25.1.0-pyhd8ed1ab_0
+Linking nbclient-0.11.0-pyhcf101f3_1
+Linking ipykernel-7.3.0-pyha191276_0
+Linking nbconvert-core-7.17.1-pyhcf101f3_0
+Linking jupyter_server-2.21.1-pyh5ded981_0
+Linking notebook-shim-0.2.4-pyhd8ed1ab_1
+Linking jupyter-lsp-2.3.1-pyhcf101f3_0
+Linking jupyterlab_server-2.28.1-pyh5ded981_0
+Linking jupyterlab-4.6.4-pyhd8ed1ab_0
+
+Transaction finished
+
+
+To activate this environment, use:
+
+    micromamba activate /opt/spark
+
+Or to execute a single command in this environment, use:
+
+    micromamba run -p /opt/spark mycommand
+
++ /opt/spark/bin/java -version
+openjdk version "21.0.10-internal" 2026-01-20
+OpenJDK Runtime Environment (build 21.0.10-internal-adhoc.rattler.src)
+OpenJDK 64-Bit Server VM (build 21.0.10-internal-adhoc.rattler.src, mixed mode, sharing)
++ /opt/spark/bin/spark-submit --version
+Traceback (most recent call last):
+  File "/opt/spark/bin/find_spark_home.py", line 95, in <module>
+    print(_find_spark_home())
+  File "/opt/spark/bin/find_spark_home.py", line 59, in _find_spark_home
+    module_home = os.path.dirname(find_spec("pyspark").origin)
+AttributeError: 'NoneType' object has no attribute 'origin'
+/opt/spark/bin/spark-submit: line 27: /bin/spark-class: No such file or directory
++ true
++ /opt/spark/bin/jupyter --version
+Selected Jupyter core packages...
+IPython          : 9.17.1
+ipykernel        : 7.3.0
+ipywidgets       : not installed
+jupyter_client   : 8.10.0
+jupyter_core     : 5.9.1
+jupyter_server   : 2.21.1
+jupyterlab       : 4.6.4
+nbclient         : 0.11.0
+nbconvert        : 7.17.1
+nbformat         : 5.11.1
+notebook         : not installed
+qtconsole        : not installed
+traitlets        : 5.16.1
++ micromamba clean -afy
+Collect information..
+Cleaning index cache..
+Cleaning lock files..
+  Package file                                                  Size
+──────────────────────────────────────────────────────────────────────
+  /opt/mamba/pkgs
+──────────────────────────────────────────────────────────────────────
+
+  _openmp_mutex-4.5-20_gnu.conda                                29kB
+  _python_abi3_support-1.0-hd8ed1ab_3.conda                      8kB
+  alsa-lib-1.2.16.1-h7cc23a3_1.conda                           595kB
+  anyio-4.15.1-pyh5ded981_1.conda                              176kB
+  argon2-cffi-25.1.0-pyhd8ed1ab_0.conda                         19kB
+  argon2-cffi-bindings-26.1.0-py314h89acca1_2.conda             34kB
+  arrow-1.4.0-pyhcf101f3_0.conda                               114kB
+  asttokens-3.0.2-pyhd8ed1ab_0.conda                            35kB
+  async-lru-2.3.0-pyhcf101f3_0.conda                            23kB
+  attrs-26.1.0-pyhcf101f3_0.conda                               65kB
+  aws-c-auth-0.10.4-hb7a77c6_1.conda                           135kB
+  aws-c-cal-0.9.14-h2aa3ae6_4.conda                             57kB
+  aws-c-common-0.14.2-hb03c661_0.conda                         246kB
+  aws-c-compression-0.3.2-h720e601_4.conda                      22kB
+  aws-c-event-stream-0.7.1-h6ffeea8_4.conda                     60kB
+  aws-c-http-0.11.0-h38ae05a_4.conda                           231kB
+  aws-c-io-0.27.3-h6f4d18d_1.conda                             183kB
+  aws-c-mqtt-0.16.0-h21f4ec5_2.conda                           225kB
+  aws-c-s3-0.12.8-h46fcd08_1.conda                             156kB
+  aws-c-sdkutils-0.2.7-h720e601_2.conda                         69kB
+  aws-checksums-0.2.10-h720e601_4.conda                        102kB
+  aws-crt-cpp-0.40.1-h102d43b_3.conda                          416kB
+  aws-sdk-cpp-1.11.833-hc7390e0_9.conda                          3MB
+  azure-core-cpp-1.16.3-h206d751_0.conda                       349kB
+  azure-identity-cpp-1.13.3-h71f81a8_2.conda                   251kB
+  azure-storage-blobs-cpp-12.18.0-h74b55db_1.conda             590kB
+  azure-storage-common-cpp-12.14.0-hf596fc9_1.conda            159kB
+  azure-storage-files-datalake-cpp-12.16.0-h1f05bef_1.conda    309kB
+  babel-2.18.0-pyhcf101f3_1.conda                                8MB
+  backports.zstd-1.7.0-py314h680f03e_1.conda                     8kB
+  beautifulsoup4-4.15.0-pyha770c72_0.conda                      93kB
+  bleach-6.4.0-pyhcf101f3_0.conda                              142kB
+  bleach-with-css-6.4.0-hac0b51c_0.conda                         4kB
+  brotli-python-1.2.0-py314hcd2bdb6_4.conda                    368kB
+  bzip2-1.0.8-hda65f42_10.conda                                258kB
+  c-ares-1.34.8-hebe6cf0_2.conda                               229kB
+  ca-certificates-2026.7.22-hbd8a1cb_0.conda                   132kB
+  cached-property-2.0.1-pyhcf101f3_0.conda                       4kB
+  cached_property-2.0.1-pyhcf101f3_0.conda                      17kB
+  cairo-1.18.4-h3c89d7e_3.conda                                991kB
+  certifi-2026.7.22-pyhd8ed1ab_0.conda                         137kB
+  cffi-2.1.1-py314h8d76f0c_3.conda                             307kB
+  charset-normalizer-3.5.1-pyhd8ed1ab_0.conda                   64kB
+  comm-0.2.3-pyhe01879c_0.conda                                 15kB
+  cpython-3.14.7-py314hd8ed1ab_106.conda                        51kB
+  debugpy-1.8.22-py314hf3b331d_0.conda                           3MB
+  defusedxml-0.7.1-pyhd8ed1ab_0.tar.bz2                         24kB
+  executing-2.2.1-pyhd8ed1ab_0.conda                            31kB
+  font-ttf-dejavu-sans-mono-2.37-hab24e00_0.tar.bz2            397kB
+  font-ttf-inconsolata-3.000-h77eed37_0.tar.bz2                 97kB
+  font-ttf-source-code-pro-2.038-h77eed37_0.tar.bz2            701kB
+  font-ttf-ubuntu-0.83-h77eed37_3.conda                          2MB
+  fontconfig-2.18.3-h4db4eae_1.conda                           296kB
+  fonts-conda-ecosystem-1-0.tar.bz2                              4kB
+  fonts-conda-forge-1-hc364b38_1.conda                           4kB
+  fqdn-1.5.1-pyhd8ed1ab_1.conda                                 17kB
+  gflags-2.3.1-h54a6638_0.conda                                131kB
+  giflib-6.1.3-hebe6cf0_2.conda                                 86kB
+  glog-0.7.1-hb7133d2_1.conda                                  149kB
+  graphite2-1.3.15-h54a6638_1.conda                            103kB
+  h11-0.16.0-pyhcf101f3_1.conda                                 39kB
+  h2-4.4.1-pyhcf101f3_0.conda                                  101kB
+  hpack-4.2.0-pyhd8ed1ab_0.conda                                33kB
+  httpcore-1.0.9-pyh29332c3_0.conda                             49kB
+  httpx-0.28.1-pyhd8ed1ab_0.conda                               63kB
+  hyperframe-6.1.0-pyhd8ed1ab_0.conda                           17kB
+  icu-78.3-py310h44b86e0_2.conda                                14MB
+  idna-3.20-pyh5ded981_0.conda                                 179kB
+  importlib-metadata-9.0.1-pyhcf101f3_0.conda                   35kB
+  ipykernel-7.3.0-pyha191276_0.conda                           139kB
+  ipython-9.17.1-pyh53cf698_0.conda                            731kB
+  ipython_pygments_lexers-1.1.1-pyhd8ed1ab_0.conda              14kB
+  isoduration-20.11.0-pyhd8ed1ab_1.conda                        20kB
+  jedi-0.20.0-pyhcf101f3_0.conda                                 3MB
+  jinja2-3.1.6-pyhcf101f3_1.conda                              121kB
+  json5-0.15.0-pyhd8ed1ab_0.conda                               39kB
+  jsonpointer-3.1.1-pyhcf101f3_0.conda                          14kB
+  jsonschema-4.26.0-pyhcf101f3_1.conda                          82kB
+  jsonschema-specifications-2025.9.1-pyhcf101f3_0.conda         19kB
+  jsonschema-with-format-nongpl-4.26.0-hcf101f3_1.conda          5kB
+  jupyter-builder-1.2.3-pyh5ded981_0.conda                     888kB
+  jupyter-lsp-2.3.1-pyhcf101f3_0.conda                          62kB
+  jupyter_client-8.10.0-pyhcf101f3_0.conda                     119kB
+  jupyter_core-5.9.1-pyhc90fa1f_0.conda                         66kB
+  jupyter_events-0.12.1-pyhcf101f3_0.conda                      24kB
+  jupyter_server-2.21.1-pyh5ded981_0.conda                     367kB
+  jupyter_server_terminals-0.5.4-pyhcf101f3_0.conda             22kB
+  jupyterlab-4.6.4-pyhd8ed1ab_0.conda                           13MB
+  jupyterlab_pygments-0.3.0-pyhd8ed1ab_2.conda                  19kB
+  jupyterlab_server-2.28.1-pyh5ded981_0.conda                   52kB
+  keyutils-1.6.3-h7cc23a3_1.conda                              135kB
+  krb5-1.22.2-hbc21106_2.conda                                   1MB
+  lark-1.3.1-pyhd8ed1ab_0.conda                                 94kB
+  lcms2-2.19.1-h9073bf1_3.conda                                254kB
+  ld_impl_linux-64-2.46.1-default_hbd61a6d_102.conda           745kB
+  lerc-4.2.0-hdb68285_0.conda                                  271kB
+  libabseil-20260526.0-cxx17_h0dc7533_2.conda                    1MB
+  libarrow-25.0.0-hcc2f0d9_4_cpu.conda                           7MB
+  libarrow-acero-25.0.0-h635bf11_4_cpu.conda                   591kB
+  libarrow-compute-25.0.0-h53684a4_4_cpu.conda                   3MB
+  libarrow-dataset-25.0.0-h635bf11_4_cpu.conda                 591kB
+  libarrow-substrait-25.0.0-h66fbfdd_4_cpu.conda               500kB
+  libblas-3.11.0-11_h4a7cf45_openblas.conda                     18kB
+  libbrotlicommon-1.2.0-h39a168f_4.conda                        81kB
+  libbrotlidec-1.2.0-ha411449_4.conda                           35kB
+  libbrotlienc-1.2.0-h018ffa1_4.conda                          298kB
+  libcblas-3.11.0-11_h0358290_openblas.conda                    18kB
+  libcrc32c-1.1.2-h9c3ff4c_0.tar.bz2                            20kB
+  libcups-2.3.3-h7a8fb5f_6.conda                                 5MB
+  libcurl-8.22.0-ha042cf0_0.conda                              500kB
+  libdeflate-1.25-hd45a770_1.conda                              74kB
+  libedit-3.1.20250104-pl5321h373387f_1.conda                  135kB
+  libev-4.33-h280c20c_3.conda                                   43kB
+  libevent-2.1.12-h5348a74_2.conda                             431kB
+  libexpat-2.8.1-hecca717_1.conda                               78kB
+  libffi-3.7.0-h81df57d_1.conda                                 68kB
+  libfreetype-2.14.3-ha770c72_2.conda                            8kB
+  libfreetype6-2.14.3-h5e6c136_2.conda                         388kB
+  libgcc-16.2.0-ha9f2e26_5.conda                                 1MB
+  libgcc-ng-16.2.0-h69a702a_5.conda                             29kB
+  libgfortran-16.2.0-h69a702a_5.conda                           29kB
+  libgfortran5-16.2.0-h6b99dfc_5.conda                           3MB
+  libglib-2.90.0-h569388d_0.conda                                5MB
+  libgomp-16.2.0-he0feb66_5.conda                              642kB
+  libgoogle-cloud-3.8.0-hbc29df5_0.conda                         3MB
+  libgoogle-cloud-storage-3.8.0-hdbdcf42_0.conda               811kB
+  libgrpc-1.82.1-h792040b_0.conda                                7MB
+  libharfbuzz-14.4.0-h23af247_1.conda                            1MB
+  libiconv-1.18-h0cb94f2_3.conda                               789kB
+  libjpeg-turbo-3.2.0-hb03c661_1.conda                         650kB
+  liblapack-3.11.0-11_h47877c9_openblas.conda                   18kB
+  liblzma-5.8.3-hb03c661_1.conda                               113kB
+  libmpdec-4.0.0-hb03c661_2.conda                               93kB
+  libnghttp2-1.68.1-h74cf4be_1.conda                           650kB
+  libopenblas-0.3.34-pthreads_hf13c14d_2.conda                   7MB
+  libopentelemetry-cpp-1.27.0-h3133023_1.conda                 949kB
+  libopentelemetry-cpp-headers-1.27.0-ha770c72_1.conda         395kB
+  libparquet-25.0.0-h7376487_4_cpu.conda                         1MB
+  libpng-1.6.58-h922cc85_1.conda                               317kB
+  libprotobuf-7.35.1-h622638d_3.conda                            4MB
+  libpsl-0.23.1-hd9e3e90_1.conda                                73kB
+  libpython-3.14.7-hdc7f604_106_cp314.conda                     11MB
+  libre2-11-2025.11.05-h60473fc_2.conda                        211kB
+  libsodium-1.0.22-hebe6cf0_3.conda                            271kB
+  libsqlite-3.53.4-h13e7031_1.conda                            974kB
+  libssh2-1.11.1-h6154650_1.conda                              306kB
+  libstdcxx-16.2.0-h934c35e_5.conda                              7MB
+  libstdcxx-ng-16.2.0-hdf11a46_5.conda                          29kB
+  libthrift-0.22.0-h7d032f7_2.conda                            424kB
+  libtiff-4.7.2-hcc2c06a_1.conda                               460kB
+  libutf8proc-2.11.3-hfe17d71_0.conda                           86kB
+  libuuid-2.42.3-hcfc3c73_0.conda                               40kB
+  libwebp-base-1.6.0-hd42ef1d_1.conda                          428kB
+  libxcb-1.17.0-hb83e432_2.conda                               395kB
+  libxml2-16-2.15.4-hf3af7cc_0.conda                           569kB
+  libxml2-2.15.4-h7df9aa5_0.conda                               47kB
+  libzlib-1.3.2-h25fd6f3_3.conda                                64kB
+  lz4-c-1.10.0-hee9eb32_2.conda                                182kB
+  markupsafe-3.0.3-py314h67df5f8_1.conda                        27kB
+  matplotlib-inline-0.2.2-pyhd8ed1ab_0.conda                    16kB
+  mistune-3.3.4-pyhcf101f3_0.conda                              94kB
+  nbclient-0.11.0-pyhcf101f3_1.conda                            30kB
+  nbconvert-core-7.17.1-pyhcf101f3_0.conda                     202kB
+  nbformat-5.11.1-pyhcf101f3_0.conda                           108kB
+  ncurses-6.6-hdb14827_1.conda                                 911kB
+  nest-asyncio2-1.7.2-pyhcf101f3_0.conda                        16kB
+  nlohmann_json-3.12.0-h54a6638_2.conda                        136kB
+  notebook-shim-0.2.4-pyhd8ed1ab_1.conda                        17kB
+  numpy-2.5.3-py314hd3a7d6b_0.conda                              9MB
+  openjdk-21.0.10-h1602c4f_22.conda                            186MB
+  openssl-3.6.4-h781a0a9_0.conda                                 3MB
+  orc-2.3.1-h443056b_0.conda                                     1MB
+  overrides-7.7.0-pyhd8ed1ab_1.conda                            30kB
+  packaging-26.3-pyhc364b38_0.conda                            116kB
+  pandas-3.0.6-np2py314h9e1d7c2_0.conda                         15MB
+  pandocfilters-1.5.0-pyhd8ed1ab_0.tar.bz2                      12kB
+  parso-0.8.7-pyhcf101f3_0.conda                                82kB
+  pcre2-10.47-h8b3dc9c_1.conda                                   1MB
+  pexpect-4.9.0-pyhd8ed1ab_1.conda                              54kB
+  pixman-0.46.4-h54a6638_3.conda                               377kB
+  platformdirs-4.11.11-pyh5ded981_0.conda                       29kB
+  prometheus-cpp-1.3.0-h26ae035_1.conda                        196kB
+  prometheus_client-0.26.0-pyhd8ed1ab_0.conda                   62kB
+  prompt-toolkit-3.0.53-pyha770c72_0.conda                     276kB
+  psutil-7.2.2-py314hfe1a184_3.conda                           231kB
+  pthread-stubs-0.4-h7cc23a3_1004.conda                         10kB
+  ptyprocess-0.7.0-pyhd8ed1ab_1.conda                           19kB
+  pure_eval-0.2.4-pyhd8ed1ab_0.conda                            18kB
+  py4j-0.10.9.9-pyhd8ed1ab_0.conda                             184kB
+  pyarrow-25.0.0-py314hdafbbf9_0.conda                          26kB
+  pyarrow-core-25.0.0-py314h969be7f_0_cpu.conda                  5MB
+  pycparser-3.0-pyhcf101f3_0.conda                              56kB
+  pygments-2.21.0-pyhcf101f3_0.conda                           959kB
+  pysocks-1.7.1-pyha55dd90_7.conda                              21kB
+  pyspark-4.0.1-pyhd8ed1ab_0.conda                             426MB
+  python-3.14.7-hcd007b5_106_cp314.conda                        26MB
+  python-dateutil-2.9.0.post0-pyhe01879c_2.conda               233kB
+  python-fastjsonschema-2.22.2-pyhcf101f3_0.conda              254kB
+  python-gil-3.14.7-h4df99d1_106.conda                          51kB
+  python-json-logger-4.2.0-pyhd8ed1ab_0.conda                   19kB
+  python-tzdata-2026.3-pyhd8ed1ab_0.conda                      147kB
+  python_abi-3.14-9_cp314.conda                                  7kB
+  pyyaml-6.0.3-py314h67df5f8_1.conda                           202kB
+  pyzmq-27.2.0-py312h8a5ba0d_2.conda                           217kB
+  re2-2025.11.05-h94463f1_2.conda                               27kB
+  readline-8.3-hd6e31c0_1.conda                                349kB
+  referencing-0.37.0-pyhcf101f3_0.conda                         52kB
+  requests-2.34.2-pyhcf101f3_0.conda                            69kB
+  rfc3339-validator-0.1.4-pyhd8ed1ab_1.conda                    10kB
+  rfc3986-validator-0.1.1-pyh9f0ad1d_0.tar.bz2                   8kB
+  rfc3987-syntax-1.1.0-pyhe01879c_1.conda                       23kB
+  rpds-py-2026.6.3-py314h7e8cd81_2.conda                       300kB
+  s2n-1.7.5-h7e3ee7f_1.conda                                   393kB
+  send2trash-2.1.0-pyha191276_1.conda                           24kB
+  six-1.17.0-pyhe01879c_1.conda                                 18kB
+  snappy-1.2.2-h03e3b7b_1.conda                                 46kB
+  sniffio-1.3.1-pyhd8ed1ab_2.conda                              16kB
+  soupsieve-2.9.2-pyhd8ed1ab_0.conda                            39kB
+  stack_data-0.6.3-pyhd8ed1ab_1.conda                           27kB
+  terminado-0.18.1-pyhc90fa1f_1.conda                           25kB
+  tinycss2-1.4.0-pyhd8ed1ab_0.conda                             28kB
+  tk-8.6.13-noxft_h1df4ec4_4.conda                               4MB
+  tomli-2.4.1-pyhcf101f3_0.conda                                22kB
+  tornado-6.5.10-py314h89acca1_0.conda                         950kB
+  traitlets-5.16.1-pyhcf101f3_0.conda                          117kB
+  typing-extensions-4.16.0-h69aa097_0.conda                     94kB
+  typing_extensions-4.16.0-pyhcf101f3_0.conda                   53kB
+  typing_utils-0.1.0-pyhd8ed1ab_1.conda                         15kB
+  tzdata-2026c-h151e31d_0.conda                                119kB
+  uri-template-1.3.0-pyhd8ed1ab_1.conda                         24kB
+  urllib3-2.8.0-pyhd8ed1ab_0.conda                             107kB
+  wcwidth-0.8.4-pyh5ded981_0.conda                             142kB
+  webcolors-25.10.0-pyhd8ed1ab_0.conda                          19kB
+  webencodings-0.5.1-pyhd8ed1ab_3.conda                         15kB
+  websocket-client-1.9.2-pyh5ded981_1.conda                     78kB
+  xorg-libice-1.1.2-h280c20c_0.conda                            63kB
+  xorg-libsm-1.2.6-h0d788c3_1.conda                             31kB
+  xorg-libx11-1.8.13-he1eb515_1.conda                          840kB
+  xorg-libxau-1.0.12-h7cc23a3_2.conda                           19kB
+  xorg-libxdmcp-1.1.5-h7cc23a3_2.conda                          23kB
+  xorg-libxext-1.3.7-h7cc23a3_1.conda                           53kB
+  xorg-libxfixes-6.0.2-h7cc23a3_1.conda                         21kB
+  xorg-libxi-1.8.3-h7cc23a3_1.conda                             49kB
+  xorg-libxrandr-1.5.5-h7cc23a3_1.conda                         31kB
+  xorg-libxrender-0.9.12-hb03c661_1.conda                       35kB
+  xorg-libxt-1.3.1-h7cc23a3_1.conda                            384kB
+  xorg-libxtst-1.2.5-h7cc23a3_4.conda                           35kB
+  yaml-0.2.5-hebe6cf0_3.conda                                   85kB
+  zeromq-4.3.5-h901266b_12.conda                               322kB
+  zipp-4.1.0-pyhcf101f3_0.conda                                 24kB
+  zlib-1.3.2-h25fd6f3_3.conda                                   96kB
+  zstd-1.5.7-hb78ec9c_7.conda                                  601kB
+
+  /root/.mamba/pkgs
+──────────────────────────────────────────────────────────────────────
+
+
+  
+──────────────────────────────────────────────────────────────────────
+
+  Total size:                                                  830MB
+Cleaning tarballs..
+  Package folder                                          Size
+────────────────────────────────────────────────────────────────
+  /opt/mamba/pkgs
+────────────────────────────────────────────────────────────────
+
+  _openmp_mutex-4.5-20_gnu                               115kB
+  _python_abi3_support-1.0-hd8ed1ab_3                     22kB
+  alsa-lib-1.2.16.1-h7cc23a3_1                             2MB
+  anyio-4.15.1-pyh5ded981_1                                1MB
+  argon2-cffi-25.1.0-pyhd8ed1ab_0                         56kB
+  argon2-cffi-bindings-26.1.0-py314h89acca1_2             92kB
+  arrow-1.4.0-pyhcf101f3_0                               735kB
+  asttokens-3.0.2-pyhd8ed1ab_0                           114kB
+  async-lru-2.3.0-pyhcf101f3_0                            98kB
+  attrs-26.1.0-pyhcf101f3_0                              281kB
+  aws-c-auth-0.10.4-hb7a77c6_1                           502kB
+  aws-c-cal-0.9.14-h2aa3ae6_4                            211kB
+  aws-c-common-0.14.2-hb03c661_0                           1MB
+  aws-c-compression-0.3.2-h720e601_4                      82kB
+  aws-c-event-stream-0.7.1-h6ffeea8_4                    242kB
+  aws-c-http-0.11.0-h38ae05a_4                           786kB
+  aws-c-io-0.27.3-h6f4d18d_1                             717kB
+  aws-c-mqtt-0.16.0-h21f4ec5_2                           807kB
+  aws-c-s3-0.12.8-h46fcd08_1                             508kB
+  aws-c-sdkutils-0.2.7-h720e601_2                        236kB
+  aws-checksums-0.2.10-h720e601_4                        225kB
+  aws-crt-cpp-0.40.1-h102d43b_3                            2MB
+  aws-sdk-cpp-1.11.833-hc7390e0_9                         23MB
+  azure-core-cpp-1.16.3-h206d751_0                         2MB
+  azure-identity-cpp-1.13.3-h71f81a8_2                   947kB
+  azure-storage-blobs-cpp-12.18.0-h74b55db_1               2MB
+  azure-storage-common-cpp-12.14.0-hf596fc9_1            494kB
+  azure-storage-files-datalake-cpp-12.16.0-h1f05bef_1      1MB
+  babel-2.18.0-pyhcf101f3_1                               31MB
+  backports.zstd-1.7.0-py314h680f03e_1                    22kB
+  beautifulsoup4-4.15.0-pyha770c72_0                     433kB
+  bleach-6.4.0-pyhcf101f3_0                              711kB
+  bleach-with-css-6.4.0-hac0b51c_0                        11kB
+  brotli-python-1.2.0-py314hcd2bdb6_4                    944kB
+  bzip2-1.0.8-hda65f42_10                                  2MB
+  c-ares-1.34.8-hebe6cf0_2                               811kB
+  ca-certificates-2026.7.22-hbd8a1cb_0                   258kB
+  cached-property-2.0.1-pyhcf101f3_0                      10kB
+  cached_property-2.0.1-pyhcf101f3_0                      63kB
+  cairo-1.18.4-h3c89d7e_3                                  5MB
+  certifi-2026.7.22-pyhd8ed1ab_0                         273kB
+  cffi-2.1.1-py314h8d76f0c_3                               1MB
+  charset-normalizer-3.5.1-pyhd8ed1ab_0                  266kB
+  comm-0.2.3-pyhe01879c_0                                 53kB
+  cpython-3.14.7-py314hd8ed1ab_106                       246kB
+  debugpy-1.8.22-py314hf3b331d_0                          18MB
+  defusedxml-0.7.1-pyhd8ed1ab_0                           86kB
+  executing-2.2.1-pyhd8ed1ab_0                           116kB
+  font-ttf-dejavu-sans-mono-2.37-hab24e00_0              774kB
+  font-ttf-inconsolata-3.000-h77eed37_0                  231kB
+  font-ttf-source-code-pro-2.038-h77eed37_0                2MB
+  font-ttf-ubuntu-0.83-h77eed37_3                          4MB
+  fontconfig-2.18.3-h4db4eae_1                             2MB
+  fonts-conda-ecosystem-1-0                                9kB
+  fonts-conda-forge-1-hc364b38_1                          13kB
+  fqdn-1.5.1-pyhd8ed1ab_1                                 52kB
+  gflags-2.3.1-h54a6638_0                                523kB
+  giflib-6.1.3-hebe6cf0_2                                336kB
+  glog-0.7.1-hb7133d2_1                                  514kB
+  graphite2-1.3.15-h54a6638_1                            284kB
+  h11-0.16.0-pyhcf101f3_1                                137kB
+  h2-4.4.1-pyhcf101f3_0                                  671kB
+  hpack-4.2.0-pyhd8ed1ab_0                               242kB
+  httpcore-1.0.9-pyh29332c3_0                            331kB
+  httpx-0.28.1-pyhd8ed1ab_0                              320kB
+  hyperframe-6.1.0-pyhd8ed1ab_0                           59kB
+  icu-78.3-py310h44b86e0_2                                49MB
+  idna-3.20-pyh5ded981_0                                   2MB
+  importlib-metadata-9.0.1-pyhcf101f3_0                  119kB
+  ipykernel-7.3.0-pyha191276_0                           641kB
+  ipython-9.17.1-pyh53cf698_0                              3MB
+  ipython_pygments_lexers-1.1.1-pyhd8ed1ab_0              42kB
+  isoduration-20.11.0-pyhd8ed1ab_1                        75kB
+  jedi-0.20.0-pyhcf101f3_0                                16MB
+  jinja2-3.1.6-pyhcf101f3_1                              536kB
+  json5-0.15.0-pyhd8ed1ab_0                              171kB
+  jsonpointer-3.1.1-pyhcf101f3_0                          48kB
+  jsonschema-4.26.0-pyhcf101f3_1                         529kB
+  jsonschema-specifications-2025.9.1-pyhcf101f3_0         93kB
+  jsonschema-with-format-nongpl-4.26.0-hcf101f3_1         13kB
+  jupyter-builder-1.2.3-pyh5ded981_0                       3MB
+  jupyter-lsp-2.3.1-pyhcf101f3_0                         313kB
+  jupyter_client-8.10.0-pyhcf101f3_0                     599kB
+  jupyter_core-5.9.1-pyhc90fa1f_0                        367kB
+  jupyter_events-0.12.1-pyhcf101f3_0                      88kB
+  jupyter_server-2.21.1-pyh5ded981_0                       2MB
+  jupyter_server_terminals-0.5.4-pyhcf101f3_0             84kB
+  jupyterlab-4.6.4-pyhd8ed1ab_0                           42MB
+  jupyterlab_pygments-0.3.0-pyhd8ed1ab_2                  60kB
+  jupyterlab_server-2.28.1-pyh5ded981_0                  237kB
+  keyutils-1.6.3-h7cc23a3_1                              507kB
+  krb5-1.22.2-hbc21106_2                                   6MB
+  lark-1.3.1-pyhd8ed1ab_0                                387kB
+  lcms2-2.19.1-h9073bf1_3                                870kB
+  ld_impl_linux-64-2.46.1-default_hbd61a6d_102             3MB
+  lerc-4.2.0-hdb68285_0                                  931kB
+  libabseil-20260526.0-cxx17_h0dc7533_2                    8MB
+  libarrow-25.0.0-hcc2f0d9_4_cpu                          30MB
+  libarrow-acero-25.0.0-h635bf11_4_cpu                     2MB
+  libarrow-compute-25.0.0-h53684a4_4_cpu                  17MB
+  libarrow-dataset-25.0.0-h635bf11_4_cpu                   3MB
+  libarrow-substrait-25.0.0-h66fbfdd_4_cpu                 2MB
+  libblas-3.11.0-11_h4a7cf45_openblas                     73kB
+  libbrotlicommon-1.2.0-h39a168f_4                       226kB
+  libbrotlidec-1.2.0-ha411449_4                           90kB
+  libbrotlienc-1.2.0-h018ffa1_4                          807kB
+  libcblas-3.11.0-11_h0358290_openblas                    73kB
+  libcrc32c-1.1.2-h9c3ff4c_0                              45kB
+  libcups-2.3.3-h7a8fb5f_6                                 9MB
+  libcurl-8.22.0-ha042cf0_0                                1MB
+  libdeflate-1.25-hd45a770_1                             211kB
+  libedit-3.1.20250104-pl5321h373387f_1                  385kB
+  libev-4.33-h280c20c_3                                  151kB
+  libevent-2.1.12-h5348a74_2                               2MB
+  libexpat-2.8.1-hecca717_1                              217kB
+  libffi-3.7.0-h81df57d_1                                271kB
+  libfreetype-2.14.3-ha770c72_2                           21kB
+  libfreetype6-2.14.3-h5e6c136_2                         898kB
+  libgcc-16.2.0-ha9f2e26_5                                 4MB
+  libgcc-ng-16.2.0-h69a702a_5                            116kB
+  libgfortran-16.2.0-h69a702a_5                          116kB
+  libgfortran5-16.2.0-h6b99dfc_5                          12MB
+  libglib-2.90.0-h569388d_0                               31MB
+  libgomp-16.2.0-he0feb66_5                                2MB
+  libgoogle-cloud-3.8.0-hbc29df5_0                        17MB
+  libgoogle-cloud-storage-3.8.0-hdbdcf42_0                 4MB
+  libgrpc-1.82.1-h792040b_0                               30MB
+  libharfbuzz-14.4.0-h23af247_1                            4MB
+  libiconv-1.18-h0cb94f2_3                                 3MB
+  libjpeg-turbo-3.2.0-hb03c661_1                           4MB
+  liblapack-3.11.0-11_h47877c9_openblas                   73kB
+  liblzma-5.8.3-hb03c661_1                               491kB
+  libmpdec-4.0.0-hb03c661_2                              255kB
+  libnghttp2-1.68.1-h74cf4be_1                             2MB
+  libopenblas-0.3.34-pthreads_hf13c14d_2                  42MB
+  libopentelemetry-cpp-1.27.0-h3133023_1                   5MB
+  libopentelemetry-cpp-headers-1.27.0-ha770c72_1           4MB
+  libparquet-25.0.0-h7376487_4_cpu                         6MB
+  libpng-1.6.58-h922cc85_1                                 1MB
+  libprotobuf-7.35.1-h622638d_3                           19MB
+  libpsl-0.23.1-hd9e3e90_1                               141kB
+  libpython-3.14.7-hdc7f604_106_cp314                     36MB
+  libre2-11-2025.11.05-h60473fc_2                          1MB
+  libsodium-1.0.22-hebe6cf0_3                            807kB
+  libsqlite-3.53.4-h13e7031_1                              3MB
+  libssh2-1.11.1-h6154650_1                                1MB
+  libstdcxx-16.2.0-h934c35e_5                             24MB
+  libstdcxx-ng-16.2.0-hdf11a46_5                         117kB
+  libthrift-0.22.0-h7d032f7_2                              2MB
+  libtiff-4.7.2-hcc2c06a_1                                 2MB
+  libutf8proc-2.11.3-hfe17d71_0                          430kB
+  libuuid-2.42.3-hcfc3c73_0                              168kB
+  libwebp-base-1.6.0-hd42ef1d_1                            2MB
+  libxcb-1.17.0-hb83e432_2                                 4MB
+  libxml2-16-2.15.4-hf3af7cc_0                             1MB
+  libxml2-2.15.4-h7df9aa5_0                              159kB
+  libzlib-1.3.2-h25fd6f3_3                               142kB
+  lz4-c-1.10.0-hee9eb32_2                                619kB
+  markupsafe-3.0.3-py314h67df5f8_1                        93kB
+  matplotlib-inline-0.2.2-pyhd8ed1ab_0                    43kB
+  mistune-3.3.4-pyhcf101f3_0                             508kB
+  nbclient-0.11.0-pyhcf101f3_1                           120kB
+  nbconvert-core-7.17.1-pyhcf101f3_0                       1MB
+  nbformat-5.11.1-pyhcf101f3_0                           607kB
+  ncurses-6.6-hdb14827_1                                   6MB
+  nest-asyncio2-1.7.2-pyhcf101f3_0                        56kB
+  nlohmann_json-3.12.0-h54a6638_2                          1MB
+  notebook-shim-0.2.4-pyhd8ed1ab_1                        56kB
+  numpy-2.5.3-py314hd3a7d6b_0                             41MB
+  openjdk-21.0.10-h1602c4f_22                            362MB
+  openssl-3.6.4-h781a0a9_0                                12MB
+  orc-2.3.1-h443056b_0                                     6MB
+  overrides-7.7.0-pyhd8ed1ab_1                           127kB
+  packaging-26.3-pyhc364b38_0                            534kB
+  pandas-3.0.6-np2py314h9e1d7c2_0                         72MB
+  pandocfilters-1.5.0-pyhd8ed1ab_0                        33kB
+  parso-0.8.7-pyhcf101f3_0                               397kB
+  pcre2-10.47-h8b3dc9c_1                                   6MB
+  pexpect-4.9.0-pyhd8ed1ab_1                             213kB
+  pixman-0.46.4-h54a6638_3                               979kB
+  platformdirs-4.11.11-pyh5ded981_0                      173kB
+  prometheus-cpp-1.3.0-h26ae035_1                        768kB
+  prometheus_client-0.26.0-pyhd8ed1ab_0                  255kB
+  prompt-toolkit-3.0.53-pyha770c72_0                       1MB
+  psutil-7.2.2-py314hfe1a184_3                           860kB
+  pthread-stubs-0.4-h7cc23a3_1004                         23kB
+  ptyprocess-0.7.0-pyhd8ed1ab_1                           58kB
+  pure_eval-0.2.4-pyhd8ed1ab_0                            55kB
+  py4j-0.10.9.9-pyhd8ed1ab_0                             518kB
+  pyarrow-25.0.0-py314hdafbbf9_0                         149kB
+  pyarrow-core-25.0.0-py314h969be7f_0_cpu                 29MB
+  pycparser-3.0-pyhcf101f3_0                             287kB
+  pygments-2.21.0-pyhcf101f3_0                             5MB
+  pysocks-1.7.1-pyha55dd90_7                              68kB
+  pyspark-4.0.1-pyhd8ed1ab_0                             476MB
+  python-3.14.7-hcd007b5_106_cp314                        94MB
+  python-dateutil-2.9.0.post0-pyhe01879c_2               483kB
+  python-fastjsonschema-2.22.2-pyhcf101f3_0                5MB
+  python-gil-3.14.7-h4df99d1_106                         246kB
+  python-json-logger-4.2.0-pyhd8ed1ab_0                   64kB
+  python-tzdata-2026.3-pyhd8ed1ab_0                      769kB
+  python_abi-3.14-9_cp314                                 19kB
+  pyyaml-6.0.3-py314h67df5f8_1                           769kB
+  pyzmq-27.2.0-py312h8a5ba0d_2                           815kB
+  re2-2025.11.05-h94463f1_2                               88kB
+  readline-8.3-hd6e31c0_1                                  2MB
+  referencing-0.37.0-pyhcf101f3_0                        405kB
+  requests-2.34.2-pyhcf101f3_0                           278kB
+  rfc3339-validator-0.1.4-pyhd8ed1ab_1                    24kB
+  rfc3986-validator-0.1.1-pyh9f0ad1d_0                    22kB
+  rfc3987-syntax-1.1.0-pyhe01879c_1                      112kB
+  rpds-py-2026.6.3-py314h7e8cd81_2                       929kB
+  s2n-1.7.5-h7e3ee7f_1                                     2MB
+  send2trash-2.1.0-pyha191276_1                           86kB
+  six-1.17.0-pyhe01879c_1                                 68kB
+  snappy-1.2.2-h03e3b7b_1                                164kB
+  sniffio-1.3.1-pyhd8ed1ab_2                              53kB
+  soupsieve-2.9.2-pyhd8ed1ab_0                           166kB
+  stack_data-0.6.3-pyhd8ed1ab_1                           94kB
+  terminado-0.18.1-pyhc90fa1f_1                           89kB
+  tinycss2-1.4.0-pyhd8ed1ab_0                            124kB
+  tk-8.6.13-noxft_h1df4ec4_4                              12MB
+  tomli-2.4.1-pyhcf101f3_0                                74kB
+  tornado-6.5.10-py314h89acca1_0                           4MB
+  traitlets-5.16.1-pyhcf101f3_0                          585kB
+  typing-extensions-4.16.0-h69aa097_0                    541kB
+  typing_extensions-4.16.0-pyhcf101f3_0                  227kB
+  typing_utils-0.1.0-pyhd8ed1ab_1                         57kB
+  tzdata-2026c-h151e31d_0                                668kB
+  uri-template-1.3.0-pyhd8ed1ab_1                        110kB
+  urllib3-2.8.0-pyhd8ed1ab_0                             483kB
+  wcwidth-0.8.4-pyh5ded981_0                               2MB
+  webcolors-25.10.0-pyhd8ed1ab_0                          65kB
+  webencodings-0.5.1-pyhd8ed1ab_3                         54kB
+  websocket-client-1.9.2-pyh5ded981_1                    415kB
+  xorg-libice-1.1.2-h280c20c_0                           200kB
+  xorg-libsm-1.2.6-h0d788c3_1                            110kB
+  xorg-libx11-1.8.13-he1eb515_1                            3MB
+  xorg-libxau-1.0.12-h7cc23a3_2                           53kB
+  xorg-libxdmcp-1.1.5-h7cc23a3_2                          68kB
+  xorg-libxext-1.3.7-h7cc23a3_1                          190kB
+  xorg-libxfixes-6.0.2-h7cc23a3_1                         68kB
+  xorg-libxi-1.8.3-h7cc23a3_1                            172kB
+  xorg-libxrandr-1.5.5-h7cc23a3_1                        101kB
+  xorg-libxrender-0.9.12-hb03c661_1                      113kB
+  xorg-libxt-1.3.1-h7cc23a3_1                              2MB
+  xorg-libxtst-1.2.5-h7cc23a3_4                          144kB
+  yaml-0.2.5-hebe6cf0_3                                  402kB
+  zeromq-4.3.5-h901266b_12                               981kB
+  zipp-4.1.0-pyhcf101f3_0                                 88kB
+  zlib-1.3.2-h25fd6f3_3                                  307kB
+  zstd-1.5.7-hb78ec9c_7                                    2MB
+
+  /root/.mamba/pkgs
+────────────────────────────────────────────────────────────────
+
+
+  
+────────────────────────────────────────────────────────────────
+
+  Total size:                                              2GB
+Cleaning packages..
+warning  libmamba This does not check for packages installed using
+    symlinks back to the package cache.
+INFO:    Adding labels
+INFO:    Adding environment to container
+INFO:    Creating SIF file...
+INFO:    Build complete: spark.sif
+mamba
+spark
+== deployed: /scratch/markov3/users/mxa1026/containers/spark.sif ==
+-rwxr-xr-x 1 mxa1026 hpcadmin 1013837824 Sep 21 18:56 /scratch/markov3/users/mxa1026/containers/spark.sif
+== build done: 2026-09-21T18:56:40-04:00 ==

@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# --- Ray head node + dashboard inside rhel9-ollama.sif ---
-# Python 3.11 comes from the image's /opt/webui-venv; ray installs once
-# into a per-user venv on scratch, then is reused every launch.
-
-export PATH="/opt/webui-venv/bin:/usr/local/bin:$PATH"
+# --- Ray inside datasci.sif — STARTUP-PERF TEST image ---
+# Python env baked at /opt/envs/ray. No venv creation, no pip at
+# launch — env setup + exec only. User state stays on scratch.
+ts(){ date +%s%3N; }
+echo -e "T2_container_start\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
+# conda libstdc++ must win over /lib64 — anything loading the system
+# copy first (e.g. bundled wheels) breaks conda libicu CXXABI needs.
+export LD_PRELOAD="/opt/py311/lib/libstdc++.so.6${LD_PRELOAD:+:$LD_PRELOAD}"
 
 APP_HOME="$HOME/.local/share/ondemand/ray"
 APP_STORE="/scratch/markov3/users/${USER}/ray"
@@ -21,20 +24,15 @@ if [ -d /scratch/markov3/users ] && [ ! -L "$APP_HOME" ]; then
 fi
 mkdir -p "$APP_HOME"
 
-VENV="$APP_HOME/venv"
-exec 9>"$APP_HOME/.install.lock"
-flock -w 3600 9
-if [ ! -x "$VENV/bin/python" ]; then
-    echo "$(date): first launch — creating venv in $VENV"
-    /opt/webui-venv/bin/python -m venv "$VENV"
-    "$VENV/bin/python" -m pip install --quiet --upgrade pip
-fi
-if [ ! -f "$APP_HOME/.pkgs-v1" ]; then
-    echo "$(date): installing ray[default]"
-    "$VENV/bin/python" -m pip install --quiet "ray[default]"
-    touch "$APP_HOME/.pkgs-v1"
-fi
-flock -u 9
+# readiness probe (background): writes T4 when the HTTP port serves
+( for i in $(seq 1 480); do
+    curl -fsS "http://127.0.0.1:${port}/" >/dev/null 2>&1 && \
+        { echo -e "T4_ready\t$(ts)" >> "$PWD/timing.tsv"; exit 0; }
+    sleep 0.25
+  done
+  echo -e "T4_timeout\t$(ts)" >> "$PWD/timing.tsv" ) &
+
+echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 
 # Session-local Ray head node. Dashboard is what OOD proxies; GCS and
 # raylet ports are auto-assigned on the node only.
@@ -44,7 +42,7 @@ export RAY_usage_stats=0
 
 echo "$(date): starting Ray head (dashboard on 0.0.0.0:${port})"
 set -x
-exec "$VENV/bin/ray" start --head --block \
+exec /opt/envs/ray/bin/ray start --head --block \
     --dashboard-host 0.0.0.0 \
     --dashboard-port "$port" \
     --num-cpus "${SLURM_CPUS_PER_TASK:-4}" \

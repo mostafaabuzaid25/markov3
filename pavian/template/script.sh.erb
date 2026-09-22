@@ -1,21 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# --- Pavian inside rhel9-xfce.sif ---
-# R runtime comes from the easybuild modules (bound via /usr/local);
-# pavian installs once into a per-user R library on scratch.
+# --- pavian inside rshiny.sif — STARTUP-PERF TEST image ---
+# R 4.5 + Shiny + the app package set are baked at /opt/rshiny. No
+# module loads, no install.packages — launch is env setup + exec only.
+ts(){ date +%s%3N; }
+echo -e "T2_container_start\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 
-export MODULEPATH=/usr/local/easybuild_5_2080all/2026_2/modules/all
-type module >/dev/null 2>&1 || source /usr/local/lmod/lmod/init/bash
-module purge
-module load GCC/14.3.0
-# R package installs compile from source — make is not in the
-# base image; load it from the bound EasyBuild tree.
-module load make/4.4.1-GCCcore-14.3.0
-module load R/4.5.2-gfbf-2025b
-module load R-bundle-CRAN/2025.11-foss-2025b
-module list
+export PATH=/opt/rshiny/bin:$PATH
+export R_LIBS_SITE=/opt/rshiny/lib/R/library
 
+# Persistent app dir on scratch (user state stays outside the SIF).
 APP_HOME="$HOME/.local/share/ondemand/pavian"
 APP_STORE="/scratch/markov3/users/${USER}/pavian"
 if [ -d /scratch/markov3/users ] && [ ! -L "$APP_HOME" ]; then
@@ -31,31 +26,24 @@ fi
 mkdir -p "$APP_HOME"
 RLIB="$APP_HOME/rlib-4.5"
 mkdir -p "$RLIB"
-export R_LIBS_USER="$RLIB"
-export APP_RLIB="$RLIB"
+export R_LIBS_USER="$RLIB"   # optional user packages — not required
 
-exec 9>"$APP_HOME/.install.lock"
-flock -w 3600 9
-if [ ! -f "$APP_HOME/.pkgs-v1" ]; then
-    echo "$(date): first launch — installing pavian into $RLIB"
-    Rscript - <<'RSCRIPT'
-options(repos = c(CRAN = "https://cloud.r-project.org"))
-options(warn = 2)
-install.packages("pavian", lib = Sys.getenv("APP_RLIB"),
-                 Ncpus = max(1L, min(8L, parallel::detectCores())))
-RSCRIPT
-    touch "$APP_HOME/.pkgs-v1"
-fi
-flock -u 9
+# readiness probe (background): writes T4 when the HTTP port serves
+( for i in $(seq 1 480); do
+    curl -fsS "http://127.0.0.1:${port}/" >/dev/null 2>&1 && \
+        { echo -e "T4_ready\t$(ts)" >> "$PWD/timing.tsv"; exit 0; }
+    sleep 0.25
+  done
+  echo -e "T4_timeout\t$(ts)" >> "$PWD/timing.tsv" ) &
+
+echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 
 wd="<%= context.working_dir %>"
 [ -n "$wd" ] && [ -d "$wd" ] && cd "$wd" || cd "$HOME"
-echo "$(date): launching Pavian on 0.0.0.0:${port} (cwd: $PWD)"
-set -x
 
-# pavian::runApp() forwards args to shiny::runApp where supported;
-# shiny.port/shiny.host options cover signatures without them.
-exec Rscript - <<'RSCRIPT'
+echo "$(date): launching pavian on 0.0.0.0:${port} (cwd: $PWD)"
+set -x
+exec /opt/rshiny/bin/Rscript - <<'RSCRIPT'
 port <- as.integer(Sys.getenv("port"))
 options(shiny.port = port, shiny.host = "0.0.0.0")
 fn <- pavian::runApp

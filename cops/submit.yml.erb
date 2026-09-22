@@ -16,6 +16,8 @@ script:
 batch_connect:
   template: "basic"
   script_wrapper: |
+    # STARTUP-PERF T0: job script begins on compute node
+    echo -e "T0_wrapper_start	$(date +%s%3N)" >> "$PWD/timing.tsv"
     cat << "CTRSCRIPT" > container.sh
     # # # # # # # # # # # # #
     #
@@ -37,4 +39,5 @@ batch_connect:
     SINGULARITY_BIND="$PWD"
     export SINGULARITY_BIND
 
+    echo -e "T1_singularity_invoke	$(date +%s%3N)" >> "$PWD/timing.tsv"
     /usr/local/software/singularity/4.3.1/bin/singularity run <%= image %> /bin/bash container.sh

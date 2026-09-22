@@ -1,21 +1,27 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-# Runs INSIDE rhel9-xfce.sif (see submit.yml.erb script_wrapper).
-# The R + CRAN-bundle dependency was resolved as modules on the host and
-# captured into module_env.sh; the EasyBuild tree is bind-mounted
-# read-only at the same absolute path.
+# Runs INSIDE rshiny.sif — STARTUP-PERF TEST image.
+# R 4.5 + Shiny baked at /opt/rshiny. No module loads, no installs.
+ts(){ date +%s%3N; }
+echo -e "T2_container_start\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
+
+export PATH=/opt/rshiny/bin:$PATH
+export R_LIBS_SITE=/opt/rshiny/lib/R/library
 
 echo "Starting main script..."
-echo "TTT - $(date)"
-
-if [ ! -f "$PWD/module_env.sh" ]; then
-    echo "ERROR: $PWD/module_env.sh missing — module env was not captured by the wrapper"
-    exit 1
-fi
-source "$PWD/module_env.sh"
-
 echo "Rscript    : $(command -v Rscript || echo MISSING)"
+
+# readiness probe (background): writes T4 when the HTTP port serves
+( for i in $(seq 1 480); do
+    curl -fsS "http://127.0.0.1:${port}/" >/dev/null 2>&1 && \
+        { echo -e "T4_ready\t$(ts)" >> "$PWD/timing.tsv"; exit 0; }
+    sleep 0.25
+  done
+  echo -e "T4_timeout\t$(ts)" >> "$PWD/timing.tsv" ) &
+
+echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 
 # Launch the Shiny example app
 set -x
-Rscript "$PWD/launcher.R"
+exec /opt/rshiny/bin/Rscript "$PWD/launcher.R"

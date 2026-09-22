@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 
 # Clean the environment
-module purge
+module purge 2>/dev/null || true
+
+ts(){ date +%s%3N; }
+echo -e "T2_container_start\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 
 # Set working directory to home directory
 cd "${HOME}"
@@ -31,18 +34,21 @@ cd "${HOME}"
       done
 ) &
 
-# Set the Markov module path
-export MODULEPATH=/usr/local/easybuild_5_2080all/2026_2/modules/all
-
-# Load the required environment
-module load ParaView/6.0.1-foss-2025b
-
-# Output debug info
-module list
+# runtime baked in image — no module loads
+export PATH=/opt/paraview/bin:$PATH
 
 # Launch ParaView maximized — the watchdog keeps every real window maximized
 # (>=400px wide, so dialogs stay floating). App exit ends the session.
 set -x
+
+# GUI readiness: T4 when the main window is mapped (wmctrl)
+( for i in $(seq 1 480); do
+    wmctrl -l 2>/dev/null | grep -qiE "ParaView" && \
+        { echo -e "T4_ready\t$(ts)" >> "$PWD/timing.tsv"; exit 0; }
+    sleep 0.5
+  done
+  echo -e "T4_timeout\t$(ts)" >> "$PWD/timing.tsv" ) &
+echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 paraview &
 APP_PID=$!
 (
