@@ -5,7 +5,9 @@ dnf -y install -q wget bzip2 tar unzip which fontconfig \
     dejavu-sans-fonts mesa-libGL libX11 libXext libXrender libICE \
     libSM libXrandr libXcursor libXi libXtst libxkbcommon \
     alsa-lib cups-libs nss dbus-libs expat mariadb-devel \
-    java-11-openjdk java-11-openjdk-headless && dnf clean all
+    gcc gcc-c++ make \
+    java-11-openjdk java-11-openjdk-headless java-11-openjdk-devel \
+    && dnf clean all
 wget -qO- https://micro.mamba.pm/api/micromamba/linux-64/latest | \
     tar -xj -C /usr/local/bin --strip-components=1 bin/micromamba
 export MAMBA_ROOT_PREFIX=/opt/mamba
@@ -23,14 +25,18 @@ mkdir -p /opt/envs
         { echo "FATAL: qgis env failed"; exit 1; }
 }
 
-# cellprofiler 4.2.x pins scipy==1.9.0 — wheels only exist for <=py310
+# cellprofiler 4.2.x pins scipy==1.9.0, scikit-image==0.18.3,
+# scikit-learn<1 — binary wheels for those only exist for python 3.8.
 /opt/envs/cellprofiler/bin/python -c 'import cellprofiler' 2>/dev/null || {
     rm -rf /opt/envs/cellprofiler
     micromamba create -y -p /opt/envs/cellprofiler -c conda-forge \
-        python=3.10 wxpython openjdk pip scipy==1.9.0 || \
+        "python=3.8" "wxpython" "openjdk" pip "setuptools<70" wheel \
+        "scipy==1.9.0" "scikit-image==0.18.3" "scikit-learn<1" || \
         { echo "FATAL: cp env base failed"; exit 1; }
 }
 if [ -x /opt/envs/cellprofiler/bin/python ]; then
+    # javac/mysql_config/gcc needed by python-javabridge/mysqlclient builds
+    export PATH=/opt/envs/cellprofiler/bin:$PATH
     /opt/envs/cellprofiler/bin/python -m pip install --quiet cellprofiler || \
         echo "WARN: cellprofiler pip failed"
 fi

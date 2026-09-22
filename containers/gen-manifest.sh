@@ -35,9 +35,15 @@ for name in "${!APPS[@]}"; do
     bdate=$(stat -c %y "$sif" | cut -d. -f1)
     base=$(grep -m1 '^From:' "$REPO/containers/$name/$name.def" 2>/dev/null | awk '{print $2}')
     for app in ${APPS[$name]}; do
+        gpu=no
+        # GPU-only = form offers markov_gpu but no markov_cpu option
+        if grep -qs "markov_gpu" "$REPO/$app"/form.yml* 2>/dev/null && \
+           ! grep -qs "markov_cpu" "$REPO/$app"/form.yml* 2>/dev/null; then
+            gpu=yes
+        fi
         printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
             "$app" "$name.sif" "$size" "$sha" "${base:-?}" "$bdate" \
-            "baked-in-image" "no" "$app/submit.yml.erb" "" "" >> "$OUT"
+            "baked-in-image" "$gpu" "$app/submit.yml.erb" "" "" >> "$OUT"
     done
 done
 echo "wrote $OUT"; column -t -s$'\t' "$OUT" | head -45

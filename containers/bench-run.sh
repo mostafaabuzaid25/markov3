@@ -25,7 +25,7 @@ declare -A SIF=( [rshiny]=rshiny.sif [datasci]=datasci.sif [imaging]=imaging.sif
 declare -A CMD=(
   [rshiny]="/opt/rshiny/bin/Rscript -e 'library(shiny);cat(as.character(packageVersion(\"shiny\")))'"
   [datasci]="/opt/envs/mlflow/bin/mlflow --version"
-  [imaging]="ls /opt/envs/napari/bin/napari /opt/envs/qgis/bin/qgis /opt/envs/cellprofiler/bin/python"
+  [imaging]="/opt/envs/cellprofiler/bin/python -c 'import cellprofiler' && /opt/envs/napari/bin/napari --version && test -x /opt/fiji/ImageJ-linux64"
   [paraview]="env QT_QPA_PLATFORM=offscreen /opt/paraview/bin/pvpython --version"
   [spark]="/opt/spark/bin/python -c 'import pyspark;print(pyspark.__version__)'"
   [pluto]="env JULIA_DEPOT_PATH=/scratch/markov3/users/mxa1026/containers/tmp/jdepot:/opt/pluto-depot /opt/pluto/bin/julia -e 'using Pluto;println(Pluto.VERSION)'"

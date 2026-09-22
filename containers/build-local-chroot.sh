@@ -15,6 +15,9 @@ done
 mount -t proc proc rootfs/proc 2>/dev/null || true
 mount -t tmpfs tmpfs rootfs/run 2>/dev/null || true
 mount -t tmpfs tmpfs rootfs/tmp 2>/dev/null || true
+# /dev/shm — pip/meson builds spawn multiprocessing workers that need POSIX sems
+mkdir -p rootfs/dev/shm
+mount -t tmpfs tmpfs rootfs/dev/shm 2>/dev/null || true
 # rpm can't write file capabilities/xattrs on NFS — and they'd be lost at
 # mksquashfs repack anyway — so turn them off for every dnf call.
 grep -q '^\[main\]' rootfs/etc/dnf/dnf.conf 2>/dev/null && \

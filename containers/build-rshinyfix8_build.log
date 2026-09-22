@@ -1,0 +1,1692 @@
+== RESUME mode: keeping existing rootfs ==
+== build-local start: 2026-09-22T10:27:31-04:00 name=rshiny base=/scratch/markov3/users/mxa1026/containers/sif/rshiny.sif ==
+== RESUME: rootfs already extracted, skipping extract ==
+== staging rootfs to node-local ==
+== running post.sh inside chroot (node-local) ==
++ export R_LIBS_SITE=/opt/rshiny/lib/R/library
++ R_LIBS_SITE=/opt/rshiny/lib/R/library
++ export PATH=/opt/rshiny/bin:/opt/mamba/bin:/usr/local/bin:/usr/bin:/bin:/usr/local/sbin:/usr/sbin:/sbin
++ PATH=/opt/rshiny/bin:/opt/mamba/bin:/usr/local/bin:/usr/bin:/bin:/usr/local/sbin:/usr/sbin:/sbin
++ LIB=/opt/rshiny/lib/R/library
++ CRANBIN=https://packagemanager.posit.co/cran/__linux__/rhel9/latest
++ CRANSRC=https://packagemanager.posit.co/cran/latest
++ dnf -y install -q gcc-c++ libstdc++-devel proj-devel pkgconfig
++ which pkg-config
++ /usr/bin/which --tty-only --read-alias --read-functions --show-tilde --show-dot pkg-config
++ alias
++ eval declare -f
+++ declare -f
+/usr/bin/pkg-config
++ mkdir -p /opt/rshiny/lib/pkgconfig
++ ln -sf /usr/lib64/libproj.so /usr/lib64/libproj.so.25 /usr/lib64/libproj.so.25.9.6.0 /opt/rshiny/lib/
++ ln -sf /usr/include/proj.h /usr/include/proj_constants.h /usr/include/proj_experimental.h /usr/include/proj_symbol_rename.h /usr/include/proj /opt/rshiny/include/
++ ln -sf /usr/lib64/pkgconfig/proj.pc /opt/rshiny/lib/pkgconfig/
++ ls /opt/rshiny/lib/libproj.so
+/opt/rshiny/lib/libproj.so
++ echo 'proj linked into env'
+proj linked into env
++ mkdir -p /root/.R
++ printf 'CXX_STD = CXX14\nCXX14STD = -std=gnu++14\nCXX11STD = -std=gnu++14\n'
++ /opt/rshiny/bin/Rscript -e 'options(warn=1, Ncpus=4);
+    need <- c("gridExtra","SnowballC","tidytext","mnormt","psych",
+              "polycor","randomizr","AlgDesign","flexclust","additivityTests",
+              "ash","maps","extrafont","proj4");
+    have <- rownames(installed.packages(lib.loc="/opt/rshiny/lib/R/library"));
+    miss <- setdiff(need, have);
+    if (length(miss)) install.packages(miss, repos="https://packagemanager.posit.co/cran/__linux__/rhel9/latest", lib="/opt/rshiny/lib/R/library");
+    have <- rownames(installed.packages(lib.loc="/opt/rshiny/lib/R/library"));
+    miss <- setdiff(need, have);
+    if (length(miss)) install.packages(miss, repos="https://packagemanager.posit.co/cran/latest", lib="/opt/rshiny/lib/R/library")'
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_COLLATE failed, using "C" 
+3: Setting LC_TIME failed, using "C" 
+4: Setting LC_MESSAGES failed, using "C" 
+5: Setting LC_MONETARY failed, using "C" 
+6: Setting LC_PAPER failed, using "C" 
+7: Setting LC_MEASUREMENT failed, using "C" 
+trying URL 'https://packagemanager.posit.co/cran/__linux__/rhel9/latest/src/contrib/proj4_1.0-15.tar.gz'
+Content type 'binary/octet-stream' length 43890 bytes (42 KB)
+==================================================
+downloaded 42 KB
+
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_TIME failed, using "C" 
+3: Setting LC_MESSAGES failed, using "C" 
+4: Setting LC_MONETARY failed, using "C" 
+5: Setting LC_PAPER failed, using "C" 
+6: Setting LC_MEASUREMENT failed, using "C" 
+* installing *source* package 'proj4' ...
+** this is package 'proj4' version '1.0-15'
+** package 'proj4' successfully unpacked and MD5 sums checked
+** using staged installation
+checking whether pkg-config knows about proj... yes
+checking CFLAGS from pkg-config... 
+checking LIBS from pkg-config... checking whether the C++ compiler works... yes
+checking for C++ compiler default output file name... a.out
+checking for suffix of executables... 
+checking whether we are cross compiling... no
+checking for suffix of object files... o
+checking whether the compiler supports GNU C++... yes
+checking whether x86_64-conda-linux-gnu-c++ -std=gnu++17 accepts -g... yes
+checking for x86_64-conda-linux-gnu-c++ -std=gnu++17 option to enable C++11 features... none needed
+checking for stdio.h... yes
+checking for stdlib.h... yes
+checking for string.h... yes
+checking for inttypes.h... yes
+checking for stdint.h... yes
+checking for strings.h... yes
+checking for sys/stat.h... yes
+checking for sys/types.h... yes
+checking for unistd.h... yes
+checking for proj_api.h... no
+checking with ACCEPT_USE_OF_DEPRECATED_PROJ_API_H... 
+checking for proj_api.h... no
+checking for proj.h... yes
+checking for proj_get_source_crs in -lproj... yes
+configure: PROJ4 API available: no
+configure: PROJ6 API available: yes
+checking whether to require PROJ6 API... no
+checking whether to use PROJ6 API... yes
+configure: creating ./config.status
+./config.status: line 511: ./configure:: No such file or directory
+config.status: creating src/Makevars
+** libs
+using C compiler: 'x86_64-conda-linux-gnu-cc (conda-forge gcc 16.2.0-5) 16.2.0'
+x86_64-conda-linux-gnu-cc -std=gnu23 -I"/opt/rshiny/lib/R/include" -DNDEBUG -DUSE_PROJ6_API=1 -DNDEBUG -D_FORTIFY_SOURCE=2 -O2 -isystem /opt/rshiny/include -I/opt/rshiny/include -Wl,-rpath-link,/opt/rshiny/lib    -DNDEBUG -D_FORTIFY_SOURCE=2 -O2 -isystem /opt/rshiny/include -I/opt/rshiny/include -Wl,-rpath-link,/opt/rshiny/lib    -fpic  -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -fno-merge-constants -isystem /opt/rshiny/include -fdebug-prefix-map=/home/conda/feedstock_root/build_artifacts/r-base-split_1781522246325/work=/usr/local/src/conda/r-base-4.5.3 -fdebug-prefix-map=/opt/rshiny=/usr/local/src/conda-prefix  -c p4.c -o p4.o
+x86_64-conda-linux-gnu-cc -std=gnu23 -I"/opt/rshiny/lib/R/include" -DNDEBUG -DUSE_PROJ6_API=1 -DNDEBUG -D_FORTIFY_SOURCE=2 -O2 -isystem /opt/rshiny/include -I/opt/rshiny/include -Wl,-rpath-link,/opt/rshiny/lib    -DNDEBUG -D_FORTIFY_SOURCE=2 -O2 -isystem /opt/rshiny/include -I/opt/rshiny/include -Wl,-rpath-link,/opt/rshiny/lib    -fpic  -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -fno-merge-constants -isystem /opt/rshiny/include -fdebug-prefix-map=/home/conda/feedstock_root/build_artifacts/r-base-split_1781522246325/work=/usr/local/src/conda/r-base-4.5.3 -fdebug-prefix-map=/opt/rshiny=/usr/local/src/conda-prefix  -c reg.c -o reg.o
+x86_64-conda-linux-gnu-cc -std=gnu23 -shared -L/opt/rshiny/lib/R/lib -Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/opt/rshiny/lib -Wl,-rpath-link,/opt/rshiny/lib -L/opt/rshiny/lib -o proj4.so p4.o reg.o -lproj -lproj -L/opt/rshiny/lib/R/lib -lR
+installing to /opt/rshiny/lib/R/library/00LOCK-proj4/00new/proj4/libs
+** R
+** byte-compile and prepare package for lazy loading
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_TIME failed, using "C" 
+3: Setting LC_MESSAGES failed, using "C" 
+4: Setting LC_MONETARY failed, using "C" 
+5: Setting LC_PAPER failed, using "C" 
+6: Setting LC_MEASUREMENT failed, using "C" 
+** help
+*** installing help indices
+** building package indices
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_TIME failed, using "C" 
+3: Setting LC_MESSAGES failed, using "C" 
+4: Setting LC_MONETARY failed, using "C" 
+5: Setting LC_PAPER failed, using "C" 
+6: Setting LC_MEASUREMENT failed, using "C" 
+** testing if installed package can be loaded from temporary location
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_TIME failed, using "C" 
+3: Setting LC_MESSAGES failed, using "C" 
+4: Setting LC_MONETARY failed, using "C" 
+5: Setting LC_PAPER failed, using "C" 
+6: Setting LC_MEASUREMENT failed, using "C" 
+** checking absolute paths in shared objects and dynamic libraries
+** testing if installed package can be loaded from final location
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_TIME failed, using "C" 
+3: Setting LC_MESSAGES failed, using "C" 
+4: Setting LC_MONETARY failed, using "C" 
+5: Setting LC_PAPER failed, using "C" 
+6: Setting LC_MEASUREMENT failed, using "C" 
+** testing if installed package keeps a record of temporary installation path
+* DONE (proj4)
+
+The downloaded source packages are in
+	'/tmp/RtmpQdgC2I/downloaded_packages'
+Updating HTML index of packages in '.Library'
+Making 'packages.html' ... done
++ /opt/rshiny/bin/Rscript -e 'options(warn=1, Ncpus=4);
+    arc <- c("https://cran.r-project.org/src/contrib/Archive/biclust/biclust_2.0.3.1.tar.gz",
+             "https://cran.r-project.org/src/contrib/Archive/ggalt/ggalt_0.4.0.tar.gz");
+    install.packages(arc, repos=NULL, type="source", lib="/opt/rshiny/lib/R/library")'
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_COLLATE failed, using "C" 
+3: Setting LC_TIME failed, using "C" 
+4: Setting LC_MESSAGES failed, using "C" 
+5: Setting LC_MONETARY failed, using "C" 
+6: Setting LC_PAPER failed, using "C" 
+7: Setting LC_MEASUREMENT failed, using "C" 
+trying URL 'https://cran.r-project.org/src/contrib/Archive/biclust/biclust_2.0.3.1.tar.gz'
+trying URL 'https://cran.r-project.org/src/contrib/Archive/ggalt/ggalt_0.4.0.tar.gz'
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_TIME failed, using "C" 
+3: Setting LC_MESSAGES failed, using "C" 
+4: Setting LC_MONETARY failed, using "C" 
+5: Setting LC_PAPER failed, using "C" 
+6: Setting LC_MEASUREMENT failed, using "C" 
+* installing *source* package 'biclust' ...
+** this is package 'biclust' version '2.0.3.1'
+** package 'biclust' successfully unpacked and MD5 sums checked
+** using staged installation
+** libs
+using C compiler: 'x86_64-conda-linux-gnu-cc (conda-forge gcc 16.2.0-5) 16.2.0'
+x86_64-conda-linux-gnu-cc -std=gnu23 -I"/opt/rshiny/lib/R/include" -DNDEBUG   -DNDEBUG -D_FORTIFY_SOURCE=2 -O2 -isystem /opt/rshiny/include -I/opt/rshiny/include -Wl,-rpath-link,/opt/rshiny/lib    -fpic  -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -fno-merge-constants -isystem /opt/rshiny/include -fdebug-prefix-map=/home/conda/feedstock_root/build_artifacts/r-base-split_1781522246325/work=/usr/local/src/conda/r-base-4.5.3 -fdebug-prefix-map=/opt/rshiny=/usr/local/src/conda-prefix  -c biclust_init.c -o biclust_init.o
+x86_64-conda-linux-gnu-cc -std=gnu23 -I"/opt/rshiny/lib/R/include" -DNDEBUG   -DNDEBUG -D_FORTIFY_SOURCE=2 -O2 -isystem /opt/rshiny/include -I/opt/rshiny/include -Wl,-rpath-link,/opt/rshiny/lib    -fpic  -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -fno-merge-constants -isystem /opt/rshiny/include -fdebug-prefix-map=/home/conda/feedstock_root/build_artifacts/r-base-split_1781522246325/work=/usr/local/src/conda/r-base-4.5.3 -fdebug-prefix-map=/opt/rshiny=/usr/local/src/conda-prefix  -c rbimax.c -o rbimax.o
+x86_64-conda-linux-gnu-cc -std=gnu23 -shared -L/opt/rshiny/lib/R/lib -Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/opt/rshiny/lib -Wl,-rpath-link,/opt/rshiny/lib -L/opt/rshiny/lib -o biclust.so biclust_init.o rbimax.o -L/opt/rshiny/lib/R/lib -lR
+installing to /opt/rshiny/lib/R/library/00LOCK-biclust/00new/biclust/libs
+** R
+** data
+** byte-compile and prepare package for lazy loading
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_TIME failed, using "C" 
+3: Setting LC_MESSAGES failed, using "C" 
+4: Setting LC_MONETARY failed, using "C" 
+5: Setting LC_PAPER failed, using "C" 
+6: Setting LC_MEASUREMENT failed, using "C" 
+** help
+*** installing help indices
+** building package indices
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_TIME failed, using "C" 
+3: Setting LC_MESSAGES failed, using "C" 
+4: Setting LC_MONETARY failed, using "C" 
+5: Setting LC_PAPER failed, using "C" 
+6: Setting LC_MEASUREMENT failed, using "C" 
+** testing if installed package can be loaded from temporary location
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_TIME failed, using "C" 
+3: Setting LC_MESSAGES failed, using "C" 
+4: Setting LC_MONETARY failed, using "C" 
+5: Setting LC_PAPER failed, using "C" 
+6: Setting LC_MEASUREMENT failed, using "C" 
+** checking absolute paths in shared objects and dynamic libraries
+** testing if installed package can be loaded from final location
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_TIME failed, using "C" 
+3: Setting LC_MESSAGES failed, using "C" 
+4: Setting LC_MONETARY failed, using "C" 
+5: Setting LC_PAPER failed, using "C" 
+6: Setting LC_MEASUREMENT failed, using "C" 
+** testing if installed package keeps a record of temporary installation path
+* DONE (biclust)
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_TIME failed, using "C" 
+3: Setting LC_MESSAGES failed, using "C" 
+4: Setting LC_MONETARY failed, using "C" 
+5: Setting LC_PAPER failed, using "C" 
+6: Setting LC_MEASUREMENT failed, using "C" 
+* installing *source* package 'ggalt' ...
+** this is package 'ggalt' version '0.4.0'
+** package 'ggalt' successfully unpacked and MD5 sums checked
+** using staged installation
+** R
+** inst
+** byte-compile and prepare package for lazy loading
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_TIME failed, using "C" 
+3: Setting LC_MESSAGES failed, using "C" 
+4: Setting LC_MONETARY failed, using "C" 
+5: Setting LC_PAPER failed, using "C" 
+6: Setting LC_MEASUREMENT failed, using "C" 
+** help
+*** installing help indices
+*** copying figures
+** building package indices
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_TIME failed, using "C" 
+3: Setting LC_MESSAGES failed, using "C" 
+4: Setting LC_MONETARY failed, using "C" 
+5: Setting LC_PAPER failed, using "C" 
+6: Setting LC_MEASUREMENT failed, using "C" 
+** installing vignettes
+** testing if installed package can be loaded from temporary location
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_TIME failed, using "C" 
+3: Setting LC_MESSAGES failed, using "C" 
+4: Setting LC_MONETARY failed, using "C" 
+5: Setting LC_PAPER failed, using "C" 
+6: Setting LC_MEASUREMENT failed, using "C" 
+** testing if installed package can be loaded from final location
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_TIME failed, using "C" 
+3: Setting LC_MESSAGES failed, using "C" 
+4: Setting LC_MONETARY failed, using "C" 
+5: Setting LC_PAPER failed, using "C" 
+6: Setting LC_MEASUREMENT failed, using "C" 
+** testing if installed package keeps a record of temporary installation path
+* DONE (ggalt)
++ /opt/rshiny/bin/Rscript -e 'options(warn=1, Ncpus=4);
+    BiocManager::install(c("QUBIC","WGCNA"), lib="/opt/rshiny/lib/R/library",
+        update=FALSE, ask=FALSE)'
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_COLLATE failed, using "C" 
+3: Setting LC_TIME failed, using "C" 
+4: Setting LC_MESSAGES failed, using "C" 
+5: Setting LC_MONETARY failed, using "C" 
+6: Setting LC_PAPER failed, using "C" 
+7: Setting LC_MEASUREMENT failed, using "C" 
+Bioconductor version 3.22 (BiocManager 1.30.27), R 4.5.3 (2026-03-11)
+Warning: package(s) not installed when version(s) same as or greater than current; use
+  `force = TRUE` to re-install: 'QUBIC' 'WGCNA'
++ /opt/rshiny/bin/Rscript -e 'remotes::install_github("fbreitwieser/pavian",
+    lib="/opt/rshiny/lib/R/library", upgrade="never")'
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_COLLATE failed, using "C" 
+3: Setting LC_TIME failed, using "C" 
+4: Setting LC_MESSAGES failed, using "C" 
+5: Setting LC_MONETARY failed, using "C" 
+6: Setting LC_PAPER failed, using "C" 
+7: Setting LC_MEASUREMENT failed, using "C" 
+Skipping install of 'pavian' from a github remote, the SHA1 (14fbaf4d) has not changed since last install.
+  Use `force = TRUE` to force installation
++ /opt/rshiny/bin/Rscript -e 'remotes::install_local("/opt/apps/idep",
+    lib="/opt/rshiny/lib/R/library", upgrade="never", repos="https://packagemanager.posit.co/cran/__linux__/rhel9/latest")'
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_COLLATE failed, using "C" 
+3: Setting LC_TIME failed, using "C" 
+4: Setting LC_MESSAGES failed, using "C" 
+5: Setting LC_MONETARY failed, using "C" 
+6: Setting LC_PAPER failed, using "C" 
+7: Setting LC_MEASUREMENT failed, using "C" 
+Downloading package from url: https://bioconductor.org/packages/3.10/bioc/src/contrib/PGSEA_1.60.0.tar.gz
+tar: PGSEA/DESCRIPTION: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/NAMESPACE: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/R/PGSEA.R: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/R: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/build/vignette.rds: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/build: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/data/GOLUBmcs.rda: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/data/VAIgsc.rda: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/data/VAImcs.rda: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/data/nbEset.rda: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/data: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/inst/doc/PGSEA.R: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/inst/doc/PGSEA.Rnw: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/inst/doc/PGSEA.pdf: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/inst/doc/PGSEA2.R: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/inst/doc/PGSEA2.Rnw: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/inst/doc/PGSEA2.pdf: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/inst/doc: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/inst/extdata/sample.gmt: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/inst/extdata: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/inst: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/man/GOLUBmcs.Rd: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/man/PGSEA.Rd: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/man/VAIgsc.Rd: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/man/VAImcs.Rd: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/man/aggregateExprs.Rd: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/man/convertSmc.Rd: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/man/editSmc.Rd: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/man/go2smc.Rd: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/man/kegg2smc.Rd: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/man/nbEset.Rd: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/man/readGmt.Rd: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/man/readSmc.Rd: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/man/scanSmc.Rd: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/man/smcPlot.Rd: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/man/writeGmt.Rd: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/man/writeSmc.Rd: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/man: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/vignettes/PGSEA.Rnw: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/vignettes/PGSEA2.Rnw: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/vignettes: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: Exiting with failure status due to previous errors
+-- R CMD build -----------------------------------------------------------------
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_TIME failed, using "C" 
+3: Setting LC_MESSAGES failed, using "C" 
+4: Setting LC_MONETARY failed, using "C" 
+5: Setting LC_PAPER failed, using "C" 
+6: Setting LC_MEASUREMENT failed, using "C" 
+* checking for file '/tmp/RtmprN6Ory/remotes3c0c4fb5e9/PGSEA/DESCRIPTION' ... OK
+* preparing 'PGSEA':
+* checking DESCRIPTION meta-information ... OK
+* checking vignette meta-information ... OK
+* checking for LF line-endings in source and make files and shell scripts
+* checking for empty or unneeded directories
+* looking to see if a 'data/datalist' file should be added
+* building 'PGSEA_1.60.0.tar.gz'
+
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_TIME failed, using "C" 
+3: Setting LC_MESSAGES failed, using "C" 
+4: Setting LC_MONETARY failed, using "C" 
+5: Setting LC_PAPER failed, using "C" 
+6: Setting LC_MEASUREMENT failed, using "C" 
+* installing *source* package 'PGSEA' ...
+** this is package 'PGSEA' version '1.60.0'
+** using staged installation
+** R
+** data
+** inst
+** byte-compile and prepare package for lazy loading
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_TIME failed, using "C" 
+3: Setting LC_MESSAGES failed, using "C" 
+4: Setting LC_MONETARY failed, using "C" 
+5: Setting LC_PAPER failed, using "C" 
+6: Setting LC_MEASUREMENT failed, using "C" 
+** help
+*** installing help indices
+** building package indices
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_TIME failed, using "C" 
+3: Setting LC_MESSAGES failed, using "C" 
+4: Setting LC_MONETARY failed, using "C" 
+5: Setting LC_PAPER failed, using "C" 
+6: Setting LC_MEASUREMENT failed, using "C" 
+** installing vignettes
+** testing if installed package can be loaded from temporary location
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_TIME failed, using "C" 
+3: Setting LC_MESSAGES failed, using "C" 
+4: Setting LC_MONETARY failed, using "C" 
+5: Setting LC_PAPER failed, using "C" 
+6: Setting LC_MEASUREMENT failed, using "C" 
+** testing if installed package can be loaded from final location
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_TIME failed, using "C" 
+3: Setting LC_MESSAGES failed, using "C" 
+4: Setting LC_MONETARY failed, using "C" 
+5: Setting LC_PAPER failed, using "C" 
+6: Setting LC_MEASUREMENT failed, using "C" 
+** testing if installed package keeps a record of temporary installation path
+* DONE (PGSEA)
+Downloading package from url: http://www.bioconductor.org/packages//2.11/data/annotation/src/contrib/KEGG.db_2.8.0.tar.gz
+tar: KEGG.db/R/zzz.R: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db/R: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db/man/KEGGBASE.Rd: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db/man/KEGGPATHID2NAME.Rd: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db/man/KEGGENZYMEID2GO.Rd: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db/man/KEGGGO2ENZYMEID.Rd: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db/man/KEGG_dbconn.Rd: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db/man/KEGGMAPCOUNTS.Rd: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db/man/KEGGEXTID2PATHID.Rd: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db/man/KEGGPATHNAME2ID.Rd: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db/man/KEGGPATHID2EXTID.Rd: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db/man: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db/inst/extdata/KEGG.sqlite: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db/inst/extdata: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db/inst: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db/LICENSE: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db/NAMESPACE: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db/DESCRIPTION: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: Exiting with failure status due to previous errors
+-- R CMD build -----------------------------------------------------------------
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_TIME failed, using "C" 
+3: Setting LC_MESSAGES failed, using "C" 
+4: Setting LC_MONETARY failed, using "C" 
+5: Setting LC_PAPER failed, using "C" 
+6: Setting LC_MEASUREMENT failed, using "C" 
+* checking for file '/tmp/RtmprN6Ory/remotes3c0495fe436/KEGG.db/DESCRIPTION' ... OK
+* preparing 'KEGG.db':
+* checking DESCRIPTION meta-information ... OK
+* checking for LF line-endings in source and make files and shell scripts
+* checking for empty or unneeded directories
+* building 'KEGG.db_2.8.0.tar.gz'
+
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_TIME failed, using "C" 
+3: Setting LC_MESSAGES failed, using "C" 
+4: Setting LC_MONETARY failed, using "C" 
+5: Setting LC_PAPER failed, using "C" 
+6: Setting LC_MEASUREMENT failed, using "C" 
+* installing *source* package 'KEGG.db' ...
+** this is package 'KEGG.db' version '2.8.0'
+** using staged installation
+** R
+** inst
+** byte-compile and prepare package for lazy loading
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_TIME failed, using "C" 
+3: Setting LC_MESSAGES failed, using "C" 
+4: Setting LC_MONETARY failed, using "C" 
+5: Setting LC_PAPER failed, using "C" 
+6: Setting LC_MEASUREMENT failed, using "C" 
+** help
+*** installing help indices
+** building package indices
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_TIME failed, using "C" 
+3: Setting LC_MESSAGES failed, using "C" 
+4: Setting LC_MONETARY failed, using "C" 
+5: Setting LC_PAPER failed, using "C" 
+6: Setting LC_MEASUREMENT failed, using "C" 
+** testing if installed package can be loaded from temporary location
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_TIME failed, using "C" 
+3: Setting LC_MESSAGES failed, using "C" 
+4: Setting LC_MONETARY failed, using "C" 
+5: Setting LC_PAPER failed, using "C" 
+6: Setting LC_MEASUREMENT failed, using "C" 
+** testing if installed package can be loaded from final location
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_TIME failed, using "C" 
+3: Setting LC_MESSAGES failed, using "C" 
+4: Setting LC_MONETARY failed, using "C" 
+5: Setting LC_PAPER failed, using "C" 
+6: Setting LC_MEASUREMENT failed, using "C" 
+** testing if installed package keeps a record of temporary installation path
+* DONE (KEGG.db)
+Downloading package from url: https://bioconductor.org/packages/3.10/bioc/src/contrib/PGSEA_1.60.0.tar.gz
+tar: PGSEA/DESCRIPTION: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/NAMESPACE: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/R/PGSEA.R: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/R: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/build/vignette.rds: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/build: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/data/GOLUBmcs.rda: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/data/VAIgsc.rda: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/data/VAImcs.rda: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/data/nbEset.rda: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/data: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/inst/doc/PGSEA.R: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/inst/doc/PGSEA.Rnw: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/inst/doc/PGSEA.pdf: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/inst/doc/PGSEA2.R: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/inst/doc/PGSEA2.Rnw: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/inst/doc/PGSEA2.pdf: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/inst/doc: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/inst/extdata/sample.gmt: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/inst/extdata: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/inst: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/man/GOLUBmcs.Rd: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/man/PGSEA.Rd: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/man/VAIgsc.Rd: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/man/VAImcs.Rd: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/man/aggregateExprs.Rd: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/man/convertSmc.Rd: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/man/editSmc.Rd: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/man/go2smc.Rd: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/man/kegg2smc.Rd: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/man/nbEset.Rd: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/man/readGmt.Rd: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/man/readSmc.Rd: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/man/scanSmc.Rd: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/man/smcPlot.Rd: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/man/writeGmt.Rd: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/man/writeSmc.Rd: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/man: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/vignettes/PGSEA.Rnw: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/vignettes/PGSEA2.Rnw: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: PGSEA/vignettes: Cannot change ownership to uid 1004, gid 1004: Invalid argument
+tar: Exiting with failure status due to previous errors
+Skipping PGSEA, it is already being installed
+Downloading package from url: http://www.bioconductor.org/packages//2.11/data/annotation/src/contrib/KEGG.db_2.8.0.tar.gz
+tar: KEGG.db/R/zzz.R: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db/R: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db/man/KEGGBASE.Rd: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db/man/KEGGPATHID2NAME.Rd: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db/man/KEGGENZYMEID2GO.Rd: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db/man/KEGGGO2ENZYMEID.Rd: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db/man/KEGG_dbconn.Rd: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db/man/KEGGMAPCOUNTS.Rd: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db/man/KEGGEXTID2PATHID.Rd: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db/man/KEGGPATHNAME2ID.Rd: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db/man/KEGGPATHID2EXTID.Rd: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db/man: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db/inst/extdata/KEGG.sqlite: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db/inst/extdata: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db/inst: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db/LICENSE: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db/NAMESPACE: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db/DESCRIPTION: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: KEGG.db: Cannot change ownership to uid 40305, gid 692: Invalid argument
+tar: Exiting with failure status due to previous errors
+Skipping KEGG.db, it is already being installed
+-- R CMD build -----------------------------------------------------------------
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_TIME failed, using "C" 
+3: Setting LC_MESSAGES failed, using "C" 
+4: Setting LC_MONETARY failed, using "C" 
+5: Setting LC_PAPER failed, using "C" 
+6: Setting LC_MEASUREMENT failed, using "C" 
+* checking for file '/tmp/RtmprN6Ory/file3c064150f3c/idep/DESCRIPTION' ... OK
+* preparing 'idepGolem':
+* checking DESCRIPTION meta-information ... OK
+Warning: /tmp/RtmpeGjWAE/Rbuild4cc547195a4/idepGolem/man/suggest_edge_cutoff.Rd:22: unknown macro '\item'
+Warning: /tmp/RtmpeGjWAE/Rbuild4cc547195a4/idepGolem/man/suggest_edge_cutoff.Rd:24: unknown macro '\item'
+Warning: /tmp/RtmpeGjWAE/Rbuild4cc547195a4/idepGolem/man/suggest_edge_cutoff.Rd:26: unexpected section header '\value'
+Warning: /tmp/RtmpeGjWAE/Rbuild4cc547195a4/idepGolem/man/suggest_edge_cutoff.Rd:29: unexpected section header '\description'
+Warning: /tmp/RtmpeGjWAE/Rbuild4cc547195a4/idepGolem/man/suggest_edge_cutoff.Rd:32: unexpected END_OF_INPUT '
+'
+* excluding invalid files
+Subdirectory 'R' contains invalid file names:
+  '_disable_autoload.R'
+* checking for LF line-endings in source and make files and shell scripts
+* checking for empty or unneeded directories
+Warning: /tmp/RtmpeGjWAE/Rbuild4cc547195a4/idepGolem/man/suggest_edge_cutoff.Rd:22: unknown macro '\item'
+Warning: /tmp/RtmpeGjWAE/Rbuild4cc547195a4/idepGolem/man/suggest_edge_cutoff.Rd:24: unknown macro '\item'
+Warning: /tmp/RtmpeGjWAE/Rbuild4cc547195a4/idepGolem/man/suggest_edge_cutoff.Rd:26: unexpected section header '\value'
+Warning: /tmp/RtmpeGjWAE/Rbuild4cc547195a4/idepGolem/man/suggest_edge_cutoff.Rd:29: unexpected section header '\description'
+Warning: /tmp/RtmpeGjWAE/Rbuild4cc547195a4/idepGolem/man/suggest_edge_cutoff.Rd:32: unexpected END_OF_INPUT '
+'
+  NB: this package now depends on R (>= 4.1.0)
+  WARNING: Added dependency on R >= 4.1.0 because package code uses the
+  pipe |> or function shorthand \(...) syntax added in R 4.1.0.
+  File(s) using such syntax:
+    'fct_02_pre_process.R' 'fct_03_clustering.R' 'fct_04_pca.R'
+    'fct_05_deg.R' 'fct_07_genome.R' 'fct_11_enrichment.R'
+    'mod_03_clustering.R' 'mod_05_deg.R' 'utils_analysis_random.R'
+* building 'idepGolem_2.4.4.tar.gz'
+
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_TIME failed, using "C" 
+3: Setting LC_MESSAGES failed, using "C" 
+4: Setting LC_MONETARY failed, using "C" 
+5: Setting LC_PAPER failed, using "C" 
+6: Setting LC_MEASUREMENT failed, using "C" 
+* installing *source* package 'idepGolem' ...
+** this is package 'idepGolem' version '2.4.4'
+** using staged installation
+** R
+Error : invalid multibyte character in parser (<input>:1:1)
+ERROR: unable to collate and parse R files for package 'idepGolem'
+* removing '/opt/rshiny/lib/R/library/idepGolem'
+Warning messages:
+1: In utils::untar(tarfile, ...) :
+  'tar -xf '/tmp/RtmprN6Ory/file3c01416df00.tar.gz' -C '/tmp/RtmprN6Ory/remotes3c0c4fb5e9'' returned error code 2
+2: In utils::untar(tarfile, ...) :
+  'tar -xf '/tmp/RtmprN6Ory/file3c05827ec5e.tar.gz' -C '/tmp/RtmprN6Ory/remotes3c0495fe436'' returned error code 2
+3: In utils::untar(tarfile, ...) :
+  'tar -xf '/tmp/RtmprN6Ory/file3c02821625.tar.gz' -C '/tmp/RtmprN6Ory/remotes3c048acc5a1'' returned error code 2
+4: In utils::untar(tarfile, ...) :
+  'tar -xf '/tmp/RtmprN6Ory/file3c042ecc65f.tar.gz' -C '/tmp/RtmprN6Ory/remotes3c066972561'' returned error code 2
+5: In i.p(...) :
+  installation of package '/tmp/RtmprN6Ory/file3c073b5ad39/idepGolem_2.4.4.tar.gz' had non-zero exit status
++ /opt/rshiny/bin/Rscript -e 'for (p in c("shiny","radiant","pavian",
+    "idepGolem","iSEE","shinyMethyl","DESeq2","GSVA","QUBIC","WGCNA",
+    "biclust","ggalt","proj4")) {
+    cat(p, ":", requireNamespace(p, quietly=TRUE), "\n")}'
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_COLLATE failed, using "C" 
+3: Setting LC_TIME failed, using "C" 
+4: Setting LC_MESSAGES failed, using "C" 
+5: Setting LC_MONETARY failed, using "C" 
+6: Setting LC_PAPER failed, using "C" 
+7: Setting LC_MEASUREMENT failed, using "C" 
+shiny : TRUE 
+radiant : TRUE 
+pavian : TRUE 
+idepGolem : FALSE 
+iSEE : TRUE 
+Setting options('download.file.method.GEOquery'='auto')
+Setting options('GEOquery.inmemory.gpl'=FALSE)
+shinyMethyl : TRUE 
+DESeq2 : TRUE 
+GSVA : TRUE 
+QUBIC : TRUE 
+Registered S3 method overwritten by 'Hmisc':
+  method      from          
+  print.rcorr radiant.basics
+WGCNA : TRUE 
+biclust : TRUE 
+Registered S3 methods overwritten by 'ggalt':
+  method                  from   
+  grobHeight.absoluteGrob ggplot2
+  grobWidth.absoluteGrob  ggplot2
+  grobX.absoluteGrob      ggplot2
+  grobY.absoluteGrob      ggplot2
+ggalt : TRUE 
+proj4 : TRUE 
+== packing SIF (node-local) ==
+Parallel mksquashfs: Using 4 processors
+Creating 4.0 filesystem on rshiny.sqfs, block size 131072.
+[==\                                                       ]   5900/122525   4%[==========|                                               ]  23400/122525  19%[===========|                                              ]  24500/122525  19%[=====================|                                    ]  47200/122525  38%[======================\                                   ]  48600/122525  39%[=======================\                                  ]  49700/122525  40%[=======================\                                  ]  50100/122525  40%[=========================|                                ]  54100/122525  44%[===========================\                              ]  59800/122525  48%[============================\                             ]  60200/122525  49%[============================|                             ]  60400/122525  49%[=============================|                            ]  63900/122525  52%[=============================-                            ]  64400/122525  52%[==============================/                           ]  65700/122525  53%[==============================================/           ] 100100/122525  81%[=================================================\        ] 106700/122525  87%[=========================================================/] 122525/122525 100%
+
+Exportable Squashfs 4.0 filesystem, gzip compressed, data block size 131072
+	compressed data, compressed metadata, compressed fragments,
+	compressed xattrs, compressed ids
+	duplicates are removed
+Filesystem size 3292015.36 Kbytes (3214.86 Mbytes)
+	43.90% of uncompressed filesystem size (7498600.99 Kbytes)
+Inode table size 907041 bytes (885.78 Kbytes)
+	31.18% of uncompressed inode table size (2909333 bytes)
+Directory table size 793098 bytes (774.51 Kbytes)
+	41.91% of uncompressed directory table size (1892519 bytes)
+Xattr table size 578 bytes (0.56 Kbytes)
+	37.53% of uncompressed xattr table size (1540 bytes)
+Number of duplicate files found 7268
+Number of inodes 82380
+Number of files 69904
+Number of fragments 5070
+Number of symbolic links  3091
+Number of device nodes 0
+Number of fifo nodes 0
+Number of socket nodes 0
+Number of directories 9385
+Number of ids (unique uids + gids) 1
+Number of uids 1
+	root (0)
+Number of gids 1
+	root (0)
+== sync modified rootfs back to scratch (resume-able) ==
+rm: cannot remove '/tmp/localwork-51394/rootfs/root/.R': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/root/.cache': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/root/.conda': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/root/.mamba': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/root/.bash_logout': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/root/.bash_profile': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/root/.bashrc': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/root/.cshrc': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/root/.tcshrc': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/root/.wget-hsts': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/root/anaconda-ks.cfg': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/root/anaconda-post.log': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/root/original-ks.cfg': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/awk': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/bashbug': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/bunzip2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/bzcat': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/bzcmp': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/bzegrep': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/bzfgrep': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/bzless': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/cc': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/dnf': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/dnsdomainname': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/domainname': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/ex': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gmake': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gpg2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gpgv2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gtar': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/i386': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/invgeod': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/invproj': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/lastb': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/ld': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/ld.so': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/linux32': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/linux64': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/nisdomainname': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/pydoc': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/pydoc3': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/python3': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/rpmquery': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/rpmverify': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/rvi': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/rview': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/sg': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/sh': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/uname26': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/x86_64': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/ypdomainname': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/yum': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/g++': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/[': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/cs2cs': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/addr2line': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/curl': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gpgv': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/alias': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/g13': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/ar': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gapplication': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/arch': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gawk': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/as': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/csplit': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/b2sum': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/curl-config': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/base32': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/cut': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/grep': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/base64': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/eject': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/basename': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/elfedit': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/basenc': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gcc': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/bash': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/env': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gzip': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/bashbug-64': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gcc-ar': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/bg': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/evmctl': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/bzdiff': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/expand': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/bzgrep': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/expr': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/hash': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/bzip2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/factor': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/bzip2recover': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/fallocate': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/bzmore': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gcc-nm': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/c++': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/false': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/c++filt': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gcc-ranlib': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/c89': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gcov': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/c99': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/fc': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/head': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/ca-legacy': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gcov-dump': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/cal': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gcov-tool': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/cat': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/fc-cache': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/catchsegv': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gdbus': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/cct': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gencat': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/cd': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/fc-cache-64': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/chage': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/fc-cat': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/chcon': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/fc-conflist': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/chgrp': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/fc-list': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/chmem': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/fc-match': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/chmod': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/fc-pattern': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/choom': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/fc-query': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/chown': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/geod': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/chrt': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/fc-scan': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/cksum': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/getconf': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/col': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/fc-validate': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/colcrt': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/fg': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/id': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/colrm': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/fgrep': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/column': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/getent': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/comm': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/fincore': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/command': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/cpp': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/getopt': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/consolehelper': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/find': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/ipcs': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/coreutils': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/getopts': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/cp': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/lastlog': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/jobs': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/cyrusbdb2current': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gie': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/date': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gio': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/dd': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/echo': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gpasswd': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/debuginfod-find': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gpg': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/df': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gpg-agent': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/dir': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/findmnt': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/dircolors': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/fips-finish-install': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/dirmngr': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/egrep': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/join': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/dirmngr-client': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/fips-mode-setup': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/dirname': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/flock': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/dmesg': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/fmt': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/kill': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/dnf-3': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gpg-card': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/du': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gpg-error': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/dwp': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/fold': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/last': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gio-querymodules-64': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/glib-compile-schemas': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gpg-connect-agent': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gpg-wks-client': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gpg-wks-server': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gpgconf': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gpgme-json': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gpgparsemail': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gpgsplit': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gpgtar': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gprof': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gr2fonttest': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/groups': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gsettings': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gunzip': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/gzexe': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/hardlink': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/hexdump': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/hostid': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/hostname': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/iconv': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/install': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/ionice': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/ipcmk': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/ipcrm': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/irqtop': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/isosize': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/pr': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/tar': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/lchfn': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/printenv': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/lchsh': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/printf': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/ld.bfd': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/prlimit': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/ld.gold': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/size': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/ldd': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/sleep': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/less': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/proj': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/tee': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/lessecho': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/projinfo': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/lesskey': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/projsync': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/lesspipe.sh': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/sort': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/link': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/sotruss': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/ln': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/ptx': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/test': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/locale': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/pwd': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/tr': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/localedef': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/pwmake': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/logger': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/pwscore': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/login': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/pydoc3.9': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/logname': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/split': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/look': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/sprof': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/ls': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/python3.9': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/lsblk': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/ranlib': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/lscpu': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/read': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/true': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/lsipc': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/readelf': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/lsirq': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/readlink': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/lslocks': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/realpath': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/lslogins': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/rename': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/lsmem': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/sqlite3': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/lsns': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/renew-dummy-cert': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/lto-dump': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/stat': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/make': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/tzselect': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/tty': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/make-dummy-cert': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/renice': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/mcookie': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/rev': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/type': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/md5sum': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/stdbuf': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/mesg': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/rm': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/ul': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/mkdir': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/rmdir': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/mkfifo': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/rpm': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/uniq': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/mknod': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/rpm2archive': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/mktemp': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/pldd': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/strings': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/modulemd-validator': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/strip': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/more': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/rpm2cpio': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/mount': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/rpmdb': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/mountpoint': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/stty': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/mv': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/rpmkeys': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/namei': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/runcon': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/newgidmap': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/script': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/newgrp': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/scriptlive': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/newuidmap': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/su': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/nice': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/sum': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/nl': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/sync': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/nm': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/scriptreplay': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/nohup': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/sed': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/vdir': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/nproc': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/seq': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/vi': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/nsenter': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/setarch': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/numfmt': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/setpriv': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/objcopy': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/setsid': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/objdump': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/tac': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/od': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/setterm': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/openssl': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/sha1sum': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/p11-kit': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/sha224sum': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/passwd': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/sha256sum': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/paste': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/sha384sum': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/pathchk': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/sha512sum': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/pinky': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/shred': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/pkg-config': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/shuf': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/view': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/pkgconf': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/tail': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/taskset': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/timeout': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/touch': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/truncate': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/trust': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/tsort': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/ulimit': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/umask': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/umount': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/unalias': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/uname': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/unexpand': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/unlink': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/unshare': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/update-ca-trust': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/update-crypto-policies': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/users': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/utmpdump': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/uuidgen': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/uuidparse': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/wait': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/wall': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/watchgnupg': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/wc': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/wdctl': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/wget': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/whereis': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/which': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/who': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/whoami': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/write': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/x86_64-redhat-linux-c++': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/x86_64-redhat-linux-g++': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/x86_64-redhat-linux-gcc': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/x86_64-redhat-linux-gcc-11': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/x86_64-redhat-linux-gnu-pkg-config': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/xargs': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/xmlcatalog': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/xmllint': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/xmlwf': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/yes': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/zcat': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/zcmp': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/zdiff': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/zdump': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/zegrep': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/zfgrep': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/zforce': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/zgrep': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/zless': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/zmore': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/bin/znew': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib/cpp': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib/.build-id': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib/debug': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib/fontconfig': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib/games': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib/gcc': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib/locale': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib/modules': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib/motd.d': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib/python3.9': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib/rpm': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib/sysctl.d': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib/sysimage': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib/systemd': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib/sysusers.d': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib/tmpfiles.d': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib/udev': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib/motd': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib/os-release': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/.libgmp.so.10.hmac': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/.libgnutls.so.30.hmac': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/.libhogweed.so.6.hmac': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/.libnettle.so.8.hmac': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/cracklib_dict.hwm': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/cracklib_dict.pwd': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/cracklib_dict.pwi': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libBrokenLocale.so': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libICE.so.6': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libSM.so.6': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libX11.so.6': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libXau.so.6': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libXext.so.6': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libXrender.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libacl.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libanl.so': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libarchive.so.13': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libasm.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libassuan.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libattr.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libaudit.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libauparse.so': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libauparse.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libblkid.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libbrotlicommon.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libbrotlidec.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libbrotlienc.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libbz2.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libcap-ng.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libcap.so.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libcom_err.so.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libcrack.so.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libcrypt.so': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libcrypt.so.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libcrypto.so.3': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libctf-nobfd.so': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libctf-nobfd.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libctf.so': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libctf.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libcurl.so': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libcurl.so.4': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libdb-5.so': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libdebuginfod.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libdrop_ambient.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libdw.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libeconf.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libelf.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libevent-2.1.so.7': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libevent_core-2.1.so.7': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libevent_extra-2.1.so.7': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libevent_openssl-2.1.so.7': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libevent_pthreads-2.1.so.7': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libexpat.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libfdisk.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libffi.so.8': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libfontconfig.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libform.so.6': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libformw.so.6': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libfreetype.so.6': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libgcc_s.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libgcrypt.so.20': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libgdbm.so.6': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libgdbm_compat.so.4': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libgio-2.0.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libglib-2.0.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libgmodule-2.0.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libgmp.so.10': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libgnutls.so.30': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libgobject-2.0.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libgomp.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libgpg-error.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libgpgme.so.11': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libgraphite2.so.3': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libgssapi_krb5.so.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libgssrpc.so.4': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libgthread-2.0.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libharfbuzz-gobject.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libharfbuzz-subset.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libharfbuzz.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libhistory.so.8': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libhogweed.so.6': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libidn2.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libimaevm.so.3': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libjpeg.so.62': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libjson-c.so.5': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libk5crypto.so.3': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libkdb5.so.10': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libkeyutils.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libkrad.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libkrb5.so.3': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libkrb5support.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libksba.so.8': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/liblber.so.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libldap.so.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libldap_r.so.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/liblz4.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/liblzma.so.5': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libmagic.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libmenu.so.6': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libmenuw.so.6': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libmodulemd.so.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libmount.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libmpc.so.3': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libmpfr.so.6': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libmvec.so': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libncurses.so.6': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libncursesw.so.6': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libnettle.so.8': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libnghttp2.so.14': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libnpth.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libnssckbi.so': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libp11-kit.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libpam.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libpam_misc.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libpamc.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libpanel.so.6': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libpanelw.so.6': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libpcre.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libpcre2-8.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libpcre2-posix.so.3': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libpcreposix.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libpkgconf.so.3': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libpng16.so.16': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libpopt.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libproj.so': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libproj.so.25': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libpsl.so.5': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libpsx.so.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libpwquality.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libreadline.so.8': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libresolv.so': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/librpm.so.9': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/librpmbuild.so.9': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/librpmio.so.9': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/X11': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/librpmsign.so.9': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libsasl2.so.3': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libsigsegv.so.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libslapi.so.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libsmartcols.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libsqlite3.so': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libsqlite3.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libssl.so.3': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libstdc++.so.6': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libsystemd.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libtasn1.so.6': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libthread_db.so': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libtic.so.6': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libtiff.so': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libtiff.so.5': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libtiffxx.so': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libtiffxx.so.5': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libtinfo.so.6': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libtss2-esys.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libtss2-fapi.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libtss2-mu.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libtss2-rc.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libtss2-sys.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libtss2-tcti-cmd.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libtss2-tcti-device.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libtss2-tcti-mssim.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libtss2-tcti-swtpm.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libtss2-tctildr.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libudev.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libunistring.so.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libusb-1.0.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libuser.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libutempter.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libuuid.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libverto.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libwebp.so.7': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libwebpdecoder.so.3': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libwebpdemux.so.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libwebpmux.so.3': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-composite.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-damage.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-dpms.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-dri2.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-dri3.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-glx.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-present.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-randr.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-record.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-render.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-res.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-screensaver.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-shape.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-shm.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-sync.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-xf86dri.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-xfixes.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-xinerama.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-xinput.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-xkb.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-xselinux.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-xtest.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-xv.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-xvmc.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxml2.so.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libyaml-0.so.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libz.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libzstd.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/p11-kit-proxy.so': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/p11-kit-trust.so': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/audit': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/bfd-plugins': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/bpf': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/cmake': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/engines-3': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/fipscheck': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/games': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/gawk': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/gconv': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/gio': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/girepository-1.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/krb5': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libdnf': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libuser': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/lua': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/ossl-modules': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/pkcs11': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/pkgconfig': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/pm-utils/module.d': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/pm-utils/power.d': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/pm-utils/sleep.d': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/python3.9': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/rpm-plugins': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/sasl2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/security': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libXext.so.6.4.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/.libgmp.so.10.4.0.hmac': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libXrender.so.1.3.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/.libgnutls.so.30.33.1.hmac': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libacl.so.1.1.2301': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/.libhogweed.so.6.5.hmac': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libanl.a': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libctf.la': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/.libnettle.so.8.5.hmac': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libblkid.so.1.1.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/Mcrt1.o': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libbz2.so.1.0.8': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/Scrt1.o': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libc.so.6': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/crt1.o': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libc.so': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/crti.o': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libcap-ng.so.0.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/crtn.o': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libc_nonshared.a': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/gcrt1.o': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libcap.so.2.48': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/grcrt1.o': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libasm-0.189.so': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/ld-linux-x86-64.so.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libarchive.so.13.5.3': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libBrokenLocale.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libassuan.so.0.8.5': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libICE.so.6.3.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libattr.so.1.1.2501': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libSM.so.6.0.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libaudit.so.1.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libSegFault.so': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libauparse.so.0.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libX11.so.6.4.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libbfd-2.35.2-42.el9.so': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libXau.so.6.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libcom_err.so.2.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libanl.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libdb-5.3.so': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libharfbuzz.so.0.20704.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libbrotlicommon.so.1.0.9': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libhistory.so.8.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libbrotlidec.so.1.0.9': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libhogweed.so.6.5': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libbrotlienc.so.1.0.9': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libidn2.so.0.3.7': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libc_malloc_debug.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libmagic.so.1.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libcomps.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libm.so.6': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libcrack.so.2.9.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libmcheck.a': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libcrypt.so.2.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libmemusage.so': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libcrypto.so.3.5.8': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libmenu.so.6.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libctf-nobfd.la': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libimaevm.so.3.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libctf-nobfd.so.0.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libmenuw.so.6.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libctf.so.0.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libmpc.so.3.2.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libcurl.so.4.7.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libjbig.so.2.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libdebuginfod-0.189.so': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libnss_systemd.so.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libdl.a': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libp11-kit.so.0.3.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libdl.so.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libpam.so.0.85.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libdnf.so.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libjbig85.so.2.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libdrop_ambient.so.0.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libmodulemd.so.2.13.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libdw-0.189.so': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libmount.so.1.1.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libeconf.so.0.4.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libmpfr.so.6.1.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libelf-0.189.so': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libjpeg.so.62.3.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libevent-2.1.so.7.0.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libjson-c.so.5.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libevent_core-2.1.so.7.0.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libk5crypto.so.3.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libevent_extra-2.1.so.7.0.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libharfbuzz-gobject.so.0.20704.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libevent_openssl-2.1.so.7.0.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libharfbuzz-subset.so.0.20704.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libevent_pthreads-2.1.so.7.0.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libmvec.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libexpat.so.1.8.10': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libncurses.so.6.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libfdisk.so.1.1.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libncursesw.so.6.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libffi.so.8.1.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libkdb5.so.10.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libfontconfig.so.1.12.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libnettle.so.8.5': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libform.so.6.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libnss_compat.so.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libformw.so.6.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libkeyutils.so.1.10': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libfreetype.so.6.17.4': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libpamc.so.0.82.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libg.a': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libkrad.so.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libgcc_s-11-20240719.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libnghttp2.so.14.20.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libgcrypt.so.20.4.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libnpth.so.0.1.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libgdbm.so.6.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libkrb5.so.3.3': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libgdbm_compat.so.4.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libkrb5support.so.0.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libgio-2.0.so.0.6800.4': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libksba.so.8.13.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libglib-2.0.so.0.6800.4': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/liblber.so.2.0.200': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libgmodule-2.0.so.0.6800.4': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libnss_dns.so.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libgmp.so.10.4.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libnss_files.so.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libgnutls.so.30.33.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libldap.so.2.0.200': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libgobject-2.0.so.0.6800.4': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libopcodes-2.35.2-42.el9.so': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libgomp.so.1.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libldap_r.so.2.0.200': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libgpg-error.so.0.32.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libnss_myhostname.so.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libgpgme.so.11.24.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/liblua-5.4.so': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libgraphite2.so.3.2.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/liblz4.so.1.9.3': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libgssapi_krb5.so.2.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libnss_resolve.so.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libgssrpc.so.4.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/liblzma.so.5.2.5': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libgthread-2.0.so.0.6800.4': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libpanel.so.6.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libm.so': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libpthread.a': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libudev.so.1.7.5': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libpam_misc.so.0.82.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libwebp.so.7.1.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libpanelw.so.6.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libwebpdecoder.so.3.1.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libpcprofile.so': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libwebpdemux.so.2.0.7': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libpcre.so.1.2.12': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libwebpmux.so.3.0.6': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libpcre2-8.so.0.11.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libtss2-tctildr.so.0.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libpcre2-posix.so.3.0.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libunistring.so.2.1.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libpcreposix.so.0.0.7': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-composite.so.0.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libpkgconf.so.3.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-damage.so.0.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libpng16.so.16.37.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-dpms.so.0.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libpopt.so.0.0.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-dri2.so.0.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libproj.so.25.9.6.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-dri3.so.0.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libpsl.so.5.3.3': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-glx.so.0.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libpsx.so.2.48': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-present.so.0.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libpthread.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libusb-1.0.so.0.3.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libpwquality.so.1.0.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-randr.so.0.1.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libpython3.9.so.1.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-record.so.0.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libpython3.so': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-render.so.0.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libreadline.so.8.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/librepo.so.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-res.so.0.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libresolv.so.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-screensaver.so.0.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/librpm.so.9.1.3': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-shape.so.0.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/librpmbuild.so.9.1.3': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-shm.so.0.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/librpmio.so.9.1.3': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-sync.so.1.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/librpmsign.so.9.1.3': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/librt.a': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/librt.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-xf86dri.so.0.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libsasl2.so.3.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-xfixes.so.0.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libselinux.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-xinerama.so.0.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libsemanage.so.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-xinput.so.0.1.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libsepol.so.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-xkb.so.1.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libsigsegv.so.2.0.6': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-xselinux.so.0.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libslapi.so.2.0.200': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libuser.so.1.5.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libsmartcols.so.1.1.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libsolv.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-xtest.so.0.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libsolvext.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-xv.so.0.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libsqlite3.so.0.8.6': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb-xvmc.so.0.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libssl.so.3.5.8': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxcb.so.1.1.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libstdc++.so.6.0.29': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libxml2.so.2.9.13': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libsystemd.so.0.35.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libyaml-0.so.2.0.9': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libtasn1.so.6.6.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libz.so.1.2.11': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libthread_db.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libzstd.so.1.5.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libtic.so.6.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/rcrt1.o': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libtiff.so.5.8.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libtiffxx.so.5.8.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libtinfo.so.6.2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libutempter.so.1.2.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libtss2-esys.so.0.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libutil.a': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libtss2-fapi.so.1.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libtss2-mu.so.0.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libtss2-rc.so.0.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libtss2-sys.so.1.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libutil.so.1': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libtss2-tcti-cmd.so.0.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libtss2-tcti-device.so.0.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libuuid.so.1.3.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libtss2-tcti-mssim.so.0.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libverto.so.1.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/lib64/libtss2-tcti-swtpm.so.0.0.0': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/adduser': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/clock': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/mkdict': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/packer': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/update-alternatives': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/vigr': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/runuser': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/addgnupghome': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/sasldblistusers2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/addpart': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/saslpasswd2': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/agetty': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/setcap': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/alternatives': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/mkhomedir_helper': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/applygnupgdefaults': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/sfdisk': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/blkdiscard': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/sulogin': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/blkid': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/swaplabel': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/blkzone': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/swapoff': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/blockdev': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/swapon': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/capsh': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/switch_root': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/cfdisk': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/unix_chkpwd': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/chcpu': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/unix_update': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/chgpasswd': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/useradd': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/chpasswd': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/userdel': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/chroot': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/mkfs.minix': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/cracklib-check': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/pwconv': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/cracklib-format': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/pwhistory_helper': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/cracklib-packer': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/pwunconv': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/cracklib-unpacker': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/readprofile': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/create-cracklib-dict': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/userhelper': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/ctrlaltdel': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/usermod': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/delpart': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/vipw': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/faillock': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/wipefs': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/fdformat': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/zic': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/fdisk': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/zramctl': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/findfs': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/fsck': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/fsck.cramfs': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/fsck.minix': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/fsfreeze': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/fstrim': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/g13-syshelp': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/getcap': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/getpcaps': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/groupadd': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/groupdel': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/groupmems': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/groupmod': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/grpck': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/grpconv': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/grpunconv': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/hwclock': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/iconvconfig': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/lchage': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/ldattach': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/ldconfig': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/lgroupadd': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/lgroupdel': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/lgroupmod': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/lid': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/lnewusers': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/losetup': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/lpasswd': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/luseradd': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/luserdel': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/lusermod': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/mkfs': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/mkfs.cramfs': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/mkswap': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/newusers': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/nologin': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/resizepart': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/pam_console_apply': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/rfkill': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/pam_namespace_helper': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/rtcwake': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/pam_timestamp_check': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/partx': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/pivot_root': Permission denied
+rm: cannot remove '/tmp/localwork-51394/rootfs/usr/sbin/pwck': Permission denied
+== deployed: /scratch/markov3/users/mxa1026/containers/sif/rshiny.sif ==
+-rwxr-xr-x 1 mxa1026 hpcadmin 3371057152 Sep 22 10:40 /scratch/markov3/users/mxa1026/containers/sif/rshiny.sif
+== build done: 2026-09-22T10:41:40-04:00 ==
