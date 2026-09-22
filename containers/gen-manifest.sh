@@ -9,7 +9,7 @@ APPTAINER="/mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/bin/apptaine
 
 declare -A APPS=(
   [rshiny]="radiant esquisse pavian shinyheatmaply shinymethyl isee idep shinygo start example_shiny"
-  [datasci]="mlflow gradio streamlit label-studio dask ray tensorboard galaxy"
+  [datasci]="mlflow streamlit label-studio ray tensorboard galaxy"
   [imaging]="napari fiji qgis cellprofiler"
   [paraview]="paraview"
   [spark]="spark"

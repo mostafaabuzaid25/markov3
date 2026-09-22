@@ -44,6 +44,8 @@ export R_LIBS_USER="$RLIB"   # optional user packages — not required
 
 echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 
+echo "$(date -Is) [DIAG] app=shinyheatmaply host=$(hostname) job=${SLURM_JOB_ID:-NA} user=$USER store=${APP_STORE:-NA} port=${port:-NA} display=${DISPLAY:-NA} exe=/opt/rshiny/bin/Rscript"; /opt/rshiny/bin/Rscript --version 2>&1 | head -1 | sed 's/^/[DIAG] version: /' || true
+
 wd="<%= context.working_dir %>"
 [ -n "$wd" ] && [ -d "$wd" ] && cd "$wd" || cd "$HOME"
 
@@ -51,12 +53,13 @@ echo "$(date): launching shinyHeatmaply on 0.0.0.0:${port} (cwd: $PWD)"
 set -x
 exec /opt/rshiny/bin/Rscript - <<'RSCRIPT'
 port <- as.integer(Sys.getenv("port"))
-options(shiny.port = port, shiny.host = "0.0.0.0")
-fn <- shinyHeatmaply::shinyHeatmaply
-fmls <- names(formals(fn))
-args <- list()
-if ("data" %in% fmls || "..." %in% fmls) args$data <- as.matrix(mtcars)
-if ("port" %in% fmls) args$port <- port
-if ("host" %in% fmls) args$host <- "0.0.0.0"
-do.call(fn, args)
+# runGadget() honors shiny.port; the inner runApp() honors shiny.host.
+# browser=no-op: launch_heatmaply -> runGadget -> browserViewer ->
+# browseURL(getOption("browser")) — a function option is invoked, so a
+# no-op keeps the server alive headless instead of erroring.
+options(shiny.port = port, shiny.host = "0.0.0.0",
+        browser = function(url) invisible(NULL))
+# shinyHeatmaply exports launch_heatmaply() (a gadget); there is no
+# shinyHeatmaply::shinyHeatmaply().
+shinyHeatmaply::launch_heatmaply(as.matrix(mtcars), viewerType = "browserViewer")
 RSCRIPT

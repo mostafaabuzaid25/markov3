@@ -10,9 +10,9 @@ APPTAINER_VER="1.3.0-1.el7"
 declare -A IMG=(
 [ansys_workbench]=rhel9-xfce.sif [cellprofiler]=imaging.sif [chatoss]=fedora42-xfce.sif
 [chimerax]=rhel9-xfce.sif [codeserver]=codeserver.sif [cops]=rhel9-xfce.sif
-[dask]=datasci.sif [desktop]=rhel9-xfce.sif [esquisse]=rshiny.sif
+[desktop]=rhel9-xfce.sif [esquisse]=rshiny.sif
 [example_shiny]=rshiny.sif [fiji]=imaging.sif [galaxy]=datasci.sif
-[gradio]=datasci.sif [idep]=rshiny.sif [isee]=rshiny.sif
+[idep]=rshiny.sif [isee]=rshiny.sif
 [jupyter]=bc_jupyter.sif [label-studio]=datasci.sif [mathematica]=rhel9-xfce.sif
 [matlab]=rhel9-xfce.sif [mlflow]=datasci.sif [napari]=imaging.sif
 [openwebui]=rhel9-ollama.sif [paraview]=paraview.sif [pavian]=rshiny.sif

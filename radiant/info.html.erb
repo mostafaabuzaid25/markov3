@@ -6,7 +6,7 @@
     <p><strong>Radiant</strong> — University Research Computing / Markov3.
       Radiant is developed by Vincent Nijs (radiant-rstats); this app serves it from a
       Singularity container using the cluster R&nbsp;4.5.2 modules.
-      The first launch installs the Radiant packages into your scratch library
+      All dependencies are baked into the app image; per-session state lives at <code>/scratch/markov3/users/$USER/radiant</code>.
       (<code>~/.local/share/ondemand/radiant</code>) and can take a few minutes.</p>
     <details>
       <summary>Session logs</summary>

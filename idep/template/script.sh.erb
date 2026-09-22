@@ -44,6 +44,18 @@ export R_LIBS_USER="$RLIB"   # optional user packages — not required
 
 echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 
+echo "$(date -Is) [DIAG] app=idep host=$(hostname) job=${SLURM_JOB_ID:-NA} user=$USER store=${APP_STORE:-NA} port=${port:-NA} display=${DISPLAY:-NA} exe=/opt/rshiny/bin/Rscript"; /opt/rshiny/bin/Rscript --version 2>&1 | head -1 | sed 's/^/[DIAG] version: /' || true
+
+# iDEP database: shared scratch runtime — run_app.R reads IDEP_DATABASE
+# as the PARENT dir of data113/; per-species .db files download lazily
+# into data113/db/ (world-writable so the first user populates the cache).
+export IDEP_DATABASE="/scratch/markov3/users/idep-runtime"
+if [ ! -f "$IDEP_DATABASE/data113/demo/orgInfo.db" ]; then
+    echo "ERROR: iDEP database missing at $IDEP_DATABASE/data113" >&2
+    exit 1
+fi
+echo "$(date): iDEP database: $IDEP_DATABASE/data113"
+
 # app source baked at /opt/apps/idep and installed into the env at build
 cd /opt/apps/idep
 echo "$(date): launching iDEP on 0.0.0.0:${port}"

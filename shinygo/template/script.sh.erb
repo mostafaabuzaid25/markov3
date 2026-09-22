@@ -44,6 +44,18 @@ export R_LIBS_USER="$RLIB"   # optional user packages — not required
 
 echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 
+echo "$(date -Is) [DIAG] app=shinygo host=$(hostname) job=${SLURM_JOB_ID:-NA} user=$USER store=${APP_STORE:-NA} port=${port:-NA} display=${DISPLAY:-NA} exe=/opt/rshiny/bin/Rscript"; /opt/rshiny/bin/Rscript --version 2>&1 | head -1 | sed 's/^/[DIAG] version: /' || true
+
+# ShinyGO database: shared scratch runtime — global.R reads IDEP_DATABASE
+# as the dir containing convertIDs.db + pathwayDB/ + geneInfo/ + motif/.
+# NOTE trailing slash: global.R does paste0(datapath, "convertIDs.db").
+export IDEP_DATABASE="/scratch/markov3/users/shinygo-runtime/data104b/"
+if [ ! -f "$IDEP_DATABASE/convertIDs.db" ]; then
+    echo "ERROR: ShinyGO database missing at $IDEP_DATABASE (need convertIDs.db)." >&2
+    exit 1
+fi
+echo "$(date): ShinyGO database: $IDEP_DATABASE"
+
 # app source baked at /opt/apps/shinygo (pinned commit)
 cd /opt/apps/shinygo
 echo "$(date): launching ShinyGO on 0.0.0.0:${port}"

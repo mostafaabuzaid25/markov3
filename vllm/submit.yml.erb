@@ -3,10 +3,11 @@
     if Integer(num_gpu) > 0
         slurm_args += [ "--gpus-per-node", "#{num_gpu}" ]
     end
-    # STARTUP-PERF TEST IMAGE — production images live under
-    # /scratch/markov3/users/mxa1026/containers/sif/ (rule.md); scratch override for
-    # dependency-complete startup benchmarking only.
-    image = "/scratch/markov3/users/mxa1026/containers/sif/vllm.sif"
+    # vllm.sif's baked env shipped torch cu130 — incompatible with the
+    # cluster's CUDA 12.8 driver. The app now runs on datasci.sif with
+    # the cu128 env bound from scratch (provisioned once by
+    # containers/vllm-env-provision.slurm).
+    image = "/scratch/markov3/users/mxa1026/containers/sif/datasci.sif"
     nv_flag = Integer(num_gpu) > 0 ? "--nv" : ""
 %>
 ---
@@ -41,6 +42,9 @@ batch_connect:
 
     # Session dir + home + scratch + tmp for the persistent venv/data
     APPTAINER_BIND="$PWD,$HOME,/scratch,$TMPDIR"
+    # cu128 vLLM env (torch 2.8.0/vllm 0.11.0) on shared scratch —
+    # bound at /opt/envs/vllm so its shebangs/$ORIGIN resolve.
+    APPTAINER_BIND="$APPTAINER_BIND,/scratch/markov3/users/vllm-runtime/env:/opt/envs/vllm"
 
     # Libraries and commands to bind for GPU/Nvidia functionality
     <% if Integer(num_gpu) > 0 %>

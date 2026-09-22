@@ -115,11 +115,11 @@ mkdir -p "$XDG_CACHE_HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME"
 rm -rf "$EXT_DIR"/continue.continue-* "$HOME/.continue" \
     "$CODE_SERVER_DATAROOT/User/globalStorage/continue.continue"
 
-# Pre-staged AI extensions on scratch -> user's code-server ext dir.
+# Pre-staged AI extension on scratch -> user's code-server ext dir.
 # A real gallery install wins; our staged copy is only a fallback.
+# Kilo Code was retired — Cline is the single AI coding assistant.
 STAGED_EXT="/scratch/markov3/users/vscodium-web-ext"
-for pair in "saoudrizwan.claude-dev:saoudrizwan.claude-dev-4.0.12" \
-            "kilocode.kilo-code:kilocode.kilo-code-5.16.2"; do
+for pair in "saoudrizwan.claude-dev:saoudrizwan.claude-dev-4.0.12"; do
     ext_id="${pair%%:*}"
     staged="${pair##*:}"
     if ! find "$EXT_DIR" -maxdepth 1 -name "${ext_id}-*" -print -quit | grep -q . \
@@ -127,6 +127,9 @@ for pair in "saoudrizwan.claude-dev:saoudrizwan.claude-dev-4.0.12" \
         ln -sfn "$STAGED_EXT/$staged" "$EXT_DIR/${staged}-universal"
     fi
 done
+# Remove any previously-staged Kilo Code install/state from past sessions.
+rm -rf "$EXT_DIR"/kilocode.kilo-code-* \
+    "$CODE_SERVER_DATAROOT/User/globalStorage/kilocode.kilo-code"
 
 # --- Cline provider config: OpenAI-compatible against the session's
 # authenticated API proxy (api key = OOD session UUID). Cline 4.x stores
@@ -190,55 +193,6 @@ with open(sec_path, "w") as f:
 os.chmod(sec_path, 0o600)
 PYEOF
 
-# --- Kilo Code provider seed: same authenticated proxy + model as Cline.
-# Kilo stores provider profiles in extension globalState, which code-server
-# persists to User/globalStorage/state.vscdb (sqlite ItemTable). Without a
-# profile it defaults to the Kilo cloud gateway — unreachable from compute
-# nodes (no egress) → "Connection error" / provider errors. Seed it before
-# code-server starts so the extension reads a ready profile on activation.
-python3 - <<'PYEOF'
-import json, os, sqlite3, uuid
-
-db = os.path.expanduser("~/.local/share/code-server/User/globalStorage/state.vscdb")
-os.makedirs(os.path.dirname(db), exist_ok=True)
-
-profile = {
-    "id": str(uuid.uuid4()),
-    "apiProvider": "openai",
-    "openAiBaseUrl": "http://127.0.0.1:%s/v1" % os.environ.get("OLLAMA_API_PORT", "11434"),
-    "openAiApiKey": os.environ.get("SESSION_ID", ""),
-    "openAiModelId": "qwen2.5-coder:32b",
-    "openAiCustomModelInfo": {
-        "maxTokens": 8192, "contextWindow": 131072,
-        "supportsImages": False, "supportsPromptCache": False,
-    },
-}
-
-con = sqlite3.connect(db)
-con.execute("CREATE TABLE IF NOT EXISTS ItemTable (key TEXT PRIMARY KEY, value BLOB)")
-row = con.execute("SELECT value FROM ItemTable WHERE key=?",
-                  ("kilocode.kilo-code",)).fetchone()
-try:
-    gs = json.loads(row[0]) if row else {}
-except Exception:
-    gs = {}
-gs.update({
-    "providerProfiles": {
-        "currentApiConfigName": "markov3-ollama",
-        "apiConfigs": {"markov3-ollama": profile},
-        "modeApiConfigs": {},
-        "migrations": {"providerProfileMigration": True},
-    },
-    "firstInstallCompleted": True,
-    "telemetrySetting": "disabled",
-    "enableCheckpoints": False,
-})
-con.execute("INSERT OR REPLACE INTO ItemTable(key, value) VALUES (?, ?)",
-            ("kilocode.kilo-code", json.dumps(gs)))
-con.commit()
-con.close()
-PYEOF
-
 # --- User settings: telemetry off, no welcome tab, quiet startup ---
 mkdir -p "$CODE_SERVER_DATAROOT/User"
 cat > "$CODE_SERVER_DATAROOT/User/settings.json" <<SETEOF
@@ -271,7 +225,7 @@ echo -e "T3_app_launch	$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 set -x
 
 # Extension host heap — the default ~4GB V8 limit OOMs when AI extensions
-# (Cline + Kilo) index a home-dir workspace. 8GB is still small vs the job's
+# (Cline) index a home-dir workspace. 8GB is still small vs the job's
 # memory request and only bounds worst-case growth.
 export NODE_OPTIONS="--max-old-space-size=8192${NODE_OPTIONS:+ $NODE_OPTIONS}"
 

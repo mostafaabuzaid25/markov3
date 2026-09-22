@@ -6,7 +6,7 @@
     <p><strong>ShinyGO</strong> — University Research Computing / Markov3.
       Upstream app developed by Xijin Ge's lab (SDSU); this app serves the pinned source clone
       from a Singularity container using the cluster R&nbsp;4.5.2 + Bioconductor&nbsp;3.22 modules.
-      First launch installs R packages into <code>~/.local/share/ondemand/shinygo</code> (scratch-backed).</p>
+      R packages are baked into the app image; per-session state lives at <code>/scratch/markov3/users/$USER/shinygo</code>.</p>
     <details>
       <summary>Session logs</summary>
       <% if File.exist?(output_file) %>

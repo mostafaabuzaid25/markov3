@@ -41,9 +41,30 @@ cd "${HOME}"
 #
 set -x
 
-export PATH=/opt/envs/qgis/bin:$PATH
+# The image's /opt/envs/qgis env lost ~25k files in the build (qt plugin
+# tree, proj.db, the qgis python module — micromamba extraction dropped
+# them). A clean conda-forge env is provisioned on shared scratch; it
+# runs at its real path (/scratch is already bound).
+QGIS_ENV=/scratch/markov3/users/qgis-runtime/env
+if [ -x "$QGIS_ENV/bin/qgis" ]; then
+    export PATH="$QGIS_ENV/bin:$PATH"
+elif [ -x /opt/envs/qgis/bin/qgis ]; then
+    export PATH=/opt/envs/qgis/bin:$PATH   # fallback: image env
+else
+    echo "ERROR: no qgis binary in scratch env or image." >&2
+    exit 1
+fi
 export LIBGL_ALWAYS_SOFTWARE=1
-export QT_XKB_CONFIG_ROOT=/usr/share/X11/xkb
+export QT_XKB_CONFIG_ROOT="${QT_XKB_CONFIG_ROOT:-/usr/share/X11/xkb}"
+[ -d "$QT_XKB_CONFIG_ROOT" ] || QT_XKB_CONFIG_ROOT="$(dirname "$(command -v qgis)")/../share/X11/xkb"
+# proj/gdal data — the env carries its own; point explicitly so the
+# container's (possibly missing) system copies aren't picked up.
+export PROJ_LIB="$(dirname "$(command -v qgis)")/../share/proj"
+export GDAL_DATA="$(dirname "$(command -v qgis)")/../share/gdal"
+# Qt plugin tree — conda envs keep it at <env>/plugins; pointing explicitly
+# avoids picking up an incompatible/missing system Qt plugin path.
+QBIN="$(dirname "$(command -v qgis)")"
+[ -d "$QBIN/../plugins/platforms" ] && export QT_PLUGIN_PATH="$QBIN/../plugins"
 
 
 # Launch QGIS maximized — the watchdog keeps every real window maximized
@@ -57,6 +78,9 @@ export QT_XKB_CONFIG_ROOT=/usr/share/X11/xkb
   done
   echo -e "T4_timeout\t$(ts)" >> "$PWD/timing.tsv" ) &
 echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
+
+echo "$(date -Is) [DIAG] app=qgis host=$(hostname) job=${SLURM_JOB_ID:-NA} user=$USER port=${port:-NA} display=${DISPLAY:-NA} exe=$(command -v qgis || echo MISSING)"
+(command -v qgis >/dev/null && qgis --version 2>&1 | head -1 | sed 's/^/[DIAG] version: /') || true
 qgis &
 APP_PID=$!
 (

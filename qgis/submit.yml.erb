@@ -5,7 +5,7 @@
       slurm_args += [ "--gpus-per-node", "#{num_gpu}" ]
     end
 
-    # MATLAB runs in the rhel9-xfce desktop container
+    # QGIS runs in the imaging container (Qt5 conda env at /opt/envs/qgis)
     # STARTUP-PERF TEST IMAGE — production images live under
     # /scratch/markov3/users/mxa1026/containers/sif/ (rule.md); scratch override for
     # dependency-complete startup benchmarking only.
@@ -72,11 +72,11 @@ batch_connect:
     tr -d '-' < /proc/sys/kernel/random/uuid > "$PWD/machine-id"
     APPTAINER_BIND="$APPTAINER_BIND,$PWD/machine-id:/etc/machine-id"
 
-    # qgis conda env — created once from conda-forge into scratch and
-    # used at its real path (its prefix) inside
-    # this rhel9-xfce desktop image.
-    # qgis conda env lives on scratch at its own prefix — /scratch is
-    # already bound above, no extra bind needed.
+    # The image's /opt/envs/qgis/plugins dir is EMPTY — the micromamba
+    # build silently dropped qt-main's plugin subtree, so Qt finds no
+    # xcb platform plugin and QGIS renders a blank screen. The plugin
+    # tree was extracted from the exact qt-main pkg to scratch; bind it.
+    APPTAINER_BIND="$APPTAINER_BIND,/scratch/markov3/users/qgis-runtime/qt-plugins:/opt/envs/qgis/plugins"
 
     # Slurm files/paths we need to bind so job control works from Desktop terminal
     SLURM_DIRS="/etc/slurm,/var/run/munge,/usr/lib64/slurm"

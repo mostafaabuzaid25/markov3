@@ -27,8 +27,11 @@ mkdir -p "$APP_HOME"
 export XDG_CACHE_HOME="$APP_STORE/xdg-cache"
 export XDG_CONFIG_HOME="$APP_STORE/xdg-config"
 export XDG_DATA_HOME="$APP_STORE/xdg-data"
-mkdir -p "$XDG_CACHE_HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME"
- "$APP_HOME/artifacts"
+mkdir -p \
+    "$XDG_CACHE_HOME" \
+    "$XDG_CONFIG_HOME" \
+    "$XDG_DATA_HOME" \
+    "$APP_HOME/artifacts"
 
 # readiness probe (background): writes T4 when the HTTP port serves
 ( for i in $(seq 1 480); do
@@ -39,6 +42,8 @@ mkdir -p "$XDG_CACHE_HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME"
   echo -e "T4_timeout\t$(ts)" >> "$PWD/timing.tsv" ) &
 
 echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
+
+echo "$(date -Is) [DIAG] app=mlflow host=$(hostname) job=${SLURM_JOB_ID:-NA} user=$USER store=${APP_STORE:-NA} port=${port:-NA} display=${DISPLAY:-NA} exe=$(command -v /opt/envs/mlflow/bin/mlflow || echo /opt/envs/mlflow/bin/mlflow)"; $(command -v /opt/envs/mlflow/bin/mlflow || echo /opt/envs/mlflow/bin/mlflow) --version 2>&1 | head -1 | sed 's/^/[DIAG] version: /' || true
 
 echo "$(date): MLflow tracking server on 0.0.0.0:${port}"
 echo "$(date): backend store: sqlite:///$APP_HOME/mlruns.db  artifacts: $APP_HOME/artifacts"

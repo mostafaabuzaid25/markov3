@@ -1,8 +1,0 @@
----
-name: "Gradio"
-category: Interactive Apps
-subcategory: Machine Learning
-role: batch_connect
-description: |
-  Gradio — build and serve ML demo web apps from a GPU compute node.
-  Runs your app.py, or a starter demo you can edit.

@@ -68,7 +68,7 @@ Cold = first launch on a node (SIF not page-cached); warm = repeat launch.
 | Test SIF | Base | Apps | Baked runtime |
 |---|---|---|---|
 | `rshiny.sif` | rockylinux:9 + micromamba | radiant, esquisse, pavian, shinyheatmaply, shinymethyl, isee, idep, shinygo, start, example_shiny | R 4.5 + shiny + CRAN/Bioconda pkgs at `/opt/rshiny`; app sources at `/opt/apps/` (idep, shinygo, start); radiant/pavian via minicran at build |
-| `datasci.sif` | rockylinux:9 | mlflow, gradio, streamlit, label-studio, dask, ray, tensorboard, galaxy | `/opt/envs/<app>` micromamba envs |
+| `datasci.sif` | rockylinux:9 | mlflow, streamlit, label-studio, ray, tensorboard, galaxy | `/opt/envs/<app>` micromamba envs |
 | `imaging.sif` | localimage rhel9-xfce.sif | napari, fiji, qgis, cellprofiler | `/opt/envs/<app>` conda envs + `/opt/fiji` + JRE 11 (xfce/VNC stack from base) |
 | `paraview.sif` | localimage rhel9-xfce.sif | paraview | `/opt/paraview` binary kit 6.0.1 |
 | `spark.sif` | rockylinux:9 | spark | `/opt/spark` conda env: openjdk 21, pyspark 4.0.1, jupyterlab |

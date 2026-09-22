@@ -40,17 +40,22 @@ mkdir -p "$XDG_CACHE_HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME"
 
 echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 
+echo "$(date -Is) [DIAG] app=ray host=$(hostname) job=${SLURM_JOB_ID:-NA} user=$USER store=${APP_STORE:-NA} port=${port:-NA} display=${DISPLAY:-NA} exe=/opt/envs/ray/bin/ray"; /opt/envs/ray/bin/ray --version 2>&1 | head -1 | sed 's/^/[DIAG] version: /' || true
+
 # Session-local Ray head node. Dashboard is what OOD proxies; GCS and
 # raylet ports are auto-assigned on the node only.
-export RAY_TMPDIR="$APP_HOME/ray_tmp"
+# temp-dir holds AF_UNIX sockets — must be SHORT (<107B path limit) and
+# session-local, so $TMPDIR (not the long scratch APP_HOME path).
+RAY_TMPDIR="${TMPDIR:-/tmp}/ray"
 mkdir -p "$RAY_TMPDIR"
 export RAY_usage_stats=0
 
-echo "$(date): starting Ray head (dashboard on 0.0.0.0:${port})"
+echo "$(date): starting Ray head (dashboard on 0.0.0.0:${port}, tmp: $RAY_TMPDIR)"
 set -x
 exec /opt/envs/ray/bin/ray start --head --block \
     --dashboard-host 0.0.0.0 \
     --dashboard-port "$port" \
     --num-cpus "${SLURM_CPUS_PER_TASK:-4}" \
+    --object-store-memory 2000000000 \
     --temp-dir "$RAY_TMPDIR" \
     --disable-usage-stats

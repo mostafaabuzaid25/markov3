@@ -47,10 +47,9 @@ set -x
 export PATH="/opt/relion/bin:$PATH"
 
 # The GUI is himena-relion (hanjinliu/himena-relion) — a himena Qt plugin
-# for RELION 5.x, running from its own scratch-provisioned env. It
-# replaces relion_schemegui, which bioconda ships as a scheme editor,
-# not the classic project GUI.
-# himena + himena-relion baked in the image (STARTUP-PERF)
+# for RELION 5.x, bound from the shared scratch runtime at
+# /opt/envs/himena (submit.yml.erb). It replaces relion_schemegui, which
+# bioconda ships as a scheme editor, not the classic project GUI.
 export HIMENA_ROOT="/opt/envs/himena"
 export PATH="$HIMENA_ROOT/bin:$PATH"
 export LIBGL_ALWAYS_SOFTWARE=1
@@ -85,6 +84,9 @@ himena relion list 2>/dev/null | grep -q himena-relion || \
   done
   echo -e "T4_timeout\t$(ts)" >> "$PWD/timing.tsv" ) &
 echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
+
+echo "$(date -Is) [DIAG] app=relion host=$(hostname) job=${SLURM_JOB_ID:-NA} user=$USER port=${port:-NA} display=${DISPLAY:-NA} exe=$(command -v himena || echo MISSING)"
+(command -v himena >/dev/null && himena --version 2>&1 | head -1 | sed 's/^/[DIAG] version: /') || true
 himena relion &
 APP_PID=$!
 (

@@ -5,7 +5,7 @@
   <div class="card-body">
     <p><strong>Galaxy</strong> — University Research Computing / Markov3.
       Galaxy is developed by the Galaxy Project; this app runs inside a Singularity container.
-      Single-user Galaxy via galaxy-app with sqlite backend; first start migrates the DB and can take several minutes. Persistent state lives under <code>~/.local/share/ondemand/galaxy</code> (scratch-backed).</p>
+      Single-user Galaxy via galaxy-app with sqlite backend; first start migrates its sqlite database under <code>/scratch/markov3/users/$USER/galaxy</code> and can take several minutes. Persistent state lives under <code>~/.local/share/ondemand/galaxy</code> (scratch-backed).</p>
     <details>
       <summary>Session logs</summary>
       <% if File.exist?(output_file) %>

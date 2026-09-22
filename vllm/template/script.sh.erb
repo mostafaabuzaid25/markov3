@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# --- vLLM OpenAI-compatible server inside vllm.sif — STARTUP-PERF TEST image ---
-# Runtime baked (/opt/envs/vllm (vllm + torch/CUDA wheels)). No env creation, no package installs at
-# launch. User state stays on scratch.
+# --- vLLM OpenAI-compatible server inside datasci.sif — STARTUP-PERF TEST image ---
+# Runtime is a scratch-provisioned env bound at /opt/envs/vllm
+# (/scratch/markov3/users/vllm-runtime/env: torch 2.8.0+cu128, vllm 0.11.0,
+# transformers 4.57.6). No env creation, no package installs at launch.
+# User state stays on scratch.
 ts(){ date +%s%3N; }
 echo -e "T2_container_start\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 
@@ -31,6 +33,18 @@ mkdir -p "$XDG_CACHE_HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME"
 # early, then conda libicu needs CXXABI_1.3.15 it lacks.
 export LD_PRELOAD="/opt/py311/lib/libstdc++.so.6${LD_PRELOAD:+:$LD_PRELOAD}"
 
+# torch.compile/triton need a host C compiler; the image ships none.
+# conda-forge toolchain on shared scratch provides cc/gcc/ld + sysroot.
+VLLM_CC=/scratch/markov3/users/vllm-runtime/compilers
+if [ -x "$VLLM_CC/bin/x86_64-conda-linux-gnu-cc" ]; then
+    export PATH="$VLLM_CC/bin:$PATH"
+    export CC="$VLLM_CC/bin/x86_64-conda-linux-gnu-cc"
+    export CXX="$VLLM_CC/bin/x86_64-conda-linux-gnu-c++"
+else
+    echo "WARN: no compiler toolchain at $VLLM_CC — torch.compile will fail;"
+    echo "      serving would need --enforce-eager (slower inference)." >&2
+fi
+
 # Model + caches on scratch — never in the SIF
 export HF_HOME="$APP_HOME/hf"
 export HF_HUB_CACHE="$APP_HOME/hf/hub"
@@ -46,6 +60,8 @@ mkdir -p "$HF_HUB_CACHE"
   echo -e "T4_timeout\t$(ts)" >> "$PWD/timing.tsv" ) &
 
 echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
+
+echo "$(date -Is) [DIAG] app=vllm host=$(hostname) job=${SLURM_JOB_ID:-NA} user=$USER store=${APP_STORE:-NA} port=${port:-NA} display=${DISPLAY:-NA} exe=/opt/envs/vllm/bin/vllm"; /opt/envs/vllm/bin/vllm --version 2>&1 | head -1 | sed 's/^/[DIAG] version: /' || true
 
 MODEL="<%= context.model.to_s.empty? ? 'Qwen/Qwen2.5-0.5B-Instruct' : context.model %>"
 echo "$(date): vLLM OpenAI-compatible server for $MODEL on 0.0.0.0:${port}"

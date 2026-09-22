@@ -5,11 +5,11 @@
       slurm_args += [ "--gpus-per-node", "#{num_gpu}" ]
     end
 
-    # RELION + himena GUI run in the relion-test container
-    # STARTUP-PERF TEST IMAGE — production images live under
-    # /scratch/markov3/users/mxa1026/containers/sif/ (rule.md); scratch override for
-    # dependency-complete startup benchmarking only.
-    image = "/scratch/markov3/users/mxa1026/containers/sif/relion-test.sif"
+    # RELION runs on the XFCE/VNC image — relion-test.sif has NO
+    # TurboVNC/XFCE stack (vncserver missing → session dies at once).
+    # RELION env and the himena GUI env are bind-mounted from the shared
+    # scratch runtime at /opt/relion and /opt/envs/himena.
+    image = "/scratch/markov3/users/mxa1026/containers/sif/rhel9-xfce.sif"
 
     # Set --nv flag depending on request of GPUs
     nv_flag = ""
@@ -72,8 +72,10 @@ batch_connect:
     tr -d '-' < /proc/sys/kernel/random/uuid > "$PWD/machine-id"
     APPTAINER_BIND="$APPTAINER_BIND,$PWD/machine-id:/etc/machine-id"
 
-    # RELION + himena env is baked into relion-test.sif at /opt/relion —
-    # no scratch bind needed (STARTUP-PERF test image).
+    # RELION bioconda env + himena GUI env live on shared scratch —
+    # bind them over the (empty) image paths.
+    APPTAINER_BIND="$APPTAINER_BIND,/scratch/markov3/users/relion-runtime:/opt/relion"
+    APPTAINER_BIND="$APPTAINER_BIND,/scratch/markov3/users/relion-runtime/himena-env/himena:/opt/envs/himena"
 
     # Slurm files/paths we need to bind so job control works from Desktop terminal
     SLURM_DIRS="/etc/slurm,/var/run/munge,/usr/lib64/slurm"

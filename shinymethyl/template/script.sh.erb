@@ -44,6 +44,8 @@ export R_LIBS_USER="$RLIB"   # optional user packages — not required
 
 echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 
+echo "$(date -Is) [DIAG] app=shinymethyl host=$(hostname) job=${SLURM_JOB_ID:-NA} user=$USER store=${APP_STORE:-NA} port=${port:-NA} display=${DISPLAY:-NA} exe=/opt/rshiny/bin/Rscript"; /opt/rshiny/bin/Rscript --version 2>&1 | head -1 | sed 's/^/[DIAG] version: /' || true
+
 cd "$HOME"
 echo "$(date): launching shinyMethyl on 0.0.0.0:${port}"
 set -x
@@ -52,5 +54,10 @@ port <- as.integer(Sys.getenv("port"))
 options(shiny.port = port, shiny.host = "0.0.0.0")
 library(shinyMethyl)
 library(shinyMethylData)
-runShinyMethyl(summary.tcga.raw, summary.tcga.norm)
+# summary.tcga.raw / .norm contain the same 369 samples but in different
+# column order; runShinyMethyl() only re-sorts the first set and then
+# requires identical order, so order BOTH by sample name first.
+raw  <- shinyMethyl::orderByName(summary.tcga.raw)
+norm <- shinyMethyl::orderByName(summary.tcga.norm)
+runShinyMethyl(raw, norm)
 RSCRIPT

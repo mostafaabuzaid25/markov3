@@ -16,7 +16,13 @@ micromamba create -y -p /opt/py311 -c conda-forge \
 
 /opt/py311/bin/python -m venv /opt/envs/vllm
 /opt/envs/vllm/bin/python -m pip install --quiet --upgrade pip
-/opt/envs/vllm/bin/python -m pip install --quiet vllm || {
+# Cluster driver supports CUDA 12.8 — a cu130 torch wheel (the current
+# vllm default dep) fails with "NVIDIA driver too old". Pin the
+# vllm 0.11.0 / torch 2.8.0 pair with the cu128 wheel index.
+/opt/envs/vllm/bin/python -m pip install --quiet \
+    torch==2.8.0 --index-url https://download.pytorch.org/whl/cu128 || {
+    echo "FATAL: torch cu128 install failed" >&2; exit 1; }
+/opt/envs/vllm/bin/python -m pip install --quiet vllm==0.11.0 || {
     echo "FATAL: vllm install failed" >&2; exit 1; }
 
 micromamba clean -afy

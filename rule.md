@@ -142,7 +142,7 @@ capability-based subcategories, and each has its own requirements:
 |---|---|---|---|
 | `AI` | App's product IS chat-model inference (Open WebUI, ChatOSS, Code Server AI) | required | `markov_gpu`, `num_gpu ≥ 1` |
 | `AI Infrastructure` | Model/compute backends (vLLM, Ray) | forbidden — app is its own backend | required by vLLM; optional for Ray |
-| `Machine Learning` | ML tooling/frameworks (MLflow, Gradio, TensorBoard) | not required | CPU by default |
+| `Machine Learning` | ML tooling/frameworks (MLflow, TensorBoard) | not required | CPU by default |
 | `Data Science` | Data apps/labeling (Label Studio, Streamlit) | not required | CPU by default |
 
 GPU is mandatory only where the workload requires it. An app that serves
@@ -185,7 +185,7 @@ and `num_gpu ≥ 1` apply only where the capability table requires them:
    `num_gpu ≥ 1`, `--nv`, and the NVIDIA lib/bin binds (see
    `openwebui/submit.yml.erb`). Other subcategories request GPU only
    where the workload needs it (vLLM yes; MLflow/Label Studio/
-   Streamlit/Gradio/TensorBoard no; Ray optional).
+   Streamlit/TensorBoard no; Ray optional).
 4. **Models on scratch** — `OLLAMA_MODELS=/scratch/markov3/users/$USER/ollama/models`,
    pre-seeded once from the shared runtime's `models/` via `cp -asn`;
    pull missing models under `flock` on the model store (concurrent
