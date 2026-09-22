@@ -244,6 +244,13 @@ else
         || fail "Requested ChatOSS model $CHATOSS_MODEL could not be downloaded."
 fi
 
+# Metadata parse gate — a pulled model can still be unreadable (bad
+# registry publish / unsupported tensor layout → "size overflow" 500s at
+# generate time). `ollama show` parses the GGUF header in ~1s; fail early
+# with an actionable message instead of letting the app 500 on first chat.
+ollama show "$CHATOSS_MODEL" >/dev/null 2>&1 \
+    || fail "Model $CHATOSS_MODEL is unreadable by this Ollama build (GGUF metadata parse failed). Pick another model in the session form."
+
 # Warm the model into VRAM so the first chat isn't a cold load. Non-fatal:
 # Ollama is healthy, the app can still load it lazily.
 curl -sf "http://${OLLAMA_HOST}/api/generate" \
@@ -340,6 +347,7 @@ echo "$(date): ChatOSS config seeded — ollama=$OLLAMA_BASE_URL model=$CHATOSS_
 # ---------------------------------------------------------------------------
 cat > "$PWD/chatoss-launch.sh" <<LAUNCHEOF
 #!/bin/bash
+ts(){ date +%s%3N; }
 LOG="$CHATOSS_LOGS/chatoss.log"
 exec >>"\$LOG" 2>&1
 echo "=== \$(date) ChatOSS $CHATOSS_VERSION launch ==="
@@ -350,9 +358,9 @@ export OLLAMA_HOST="$OLLAMA_HOST"
 export OLLAMA_MODELS="$OLLAMA_MODELS"
 export OLLAMA_BASE_URL="$OLLAMA_BASE_URL"
 # Ollama watchdog — the app may manage/kill the backend process itself
-# (its launch server spawns `ollama serve` from PATH, which inherits
+# (its launch server spawns "ollama serve" from PATH, which inherits
 # OLLAMA_HOST and can collide on our port). Keep the endpoint alive:
-# if it stops answering, respawn `ollama serve`. If the app's own spawn
+# if it stops answering, respawn "ollama serve". If the app's own spawn
 # owns the port, health checks pass and the watchdog stays out of the way.
 (
   while true; do
@@ -372,13 +380,13 @@ if [ -z "\${DISPLAY:-}" ]; then
     echo "ERROR: DISPLAY not set — desktop not ready"; exit 1
 fi
 # GUI readiness: T4 when the ChatOSS window is mapped
-( for i in $(seq 1 480); do
+( for i in \$(seq 1 480); do
     wmctrl -l 2>/dev/null | grep -qi "chatoss\|ChatOSS" && \
-        { echo -e "T4_ready\t$(ts)" >> "$PWD/timing.tsv"; exit 0; }
+        { echo -e "T4_ready\t\$(ts)" >> "$PWD/timing.tsv"; exit 0; }
     sleep 0.5
   done
-  echo -e "T4_timeout\t$(ts)" >> "$PWD/timing.tsv" ) &
-echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
+  echo -e "T4_timeout\t\$(ts)" >> "$PWD/timing.tsv" ) &
+echo -e "T3_app_launch\t\$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 exec "$CHATOSS_RUN"
 LAUNCHEOF
 chmod +x "$PWD/chatoss-launch.sh"

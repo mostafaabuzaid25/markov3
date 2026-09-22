@@ -55,7 +55,7 @@ attributes:
       - [ "ChatOSS Latest",              "juliusai/chatoss:latest" ]
       - [ "ChatOSS 0.5B — lightweight",  "juliusai/chatoss:0.5b" ]
       - [ "ChatOSS 1.1B — general",      "juliusai/chatoss:1.1b" ]
-      - [ "ChatOSS 20B — large",         "juliusai/chatoss:20b" ]
+      - [ "GPT-OSS 20B — large",         "gpt-oss:latest" ]
 form:
   - bc_vnc_idle
   - bc_account
