@@ -103,6 +103,12 @@ if [ -d /scratch/markov3/users ] && [ ! -L "$CODE_SERVER_DATAROOT" ]; then
 fi
 EXT_DIR="$CODE_SERVER_DATAROOT/extensions"
 mkdir -p "$EXT_DIR"
+# XDG dirs -> scratch (persistent per-user; keeps $HOME clean)
+export XDG_CACHE_HOME="$CODE_SERVER_STORE/xdg-cache"
+export XDG_CONFIG_HOME="$CODE_SERVER_STORE/xdg-config"
+export XDG_DATA_HOME="$CODE_SERVER_STORE/xdg-data"
+mkdir -p "$XDG_CACHE_HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME"
+
 
 # Continue is retired in favor of Cline -- purge the extension and its
 # config so it never loads alongside Cline.

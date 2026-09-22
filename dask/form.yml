@@ -43,5 +43,6 @@ form:
   - num_cores
   - num_mem
   - working_dir
+  - num_gpu
   - bc_email_on_started
 submit: "submit.yml.erb"

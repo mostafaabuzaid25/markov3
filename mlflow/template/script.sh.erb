@@ -22,7 +22,13 @@ if [ -d /scratch/markov3/users ] && [ ! -L "$APP_HOME" ]; then
     fi
     ln -sfn "$APP_STORE" "$APP_HOME"
 fi
-mkdir -p "$APP_HOME" "$APP_HOME/artifacts"
+mkdir -p "$APP_HOME"
+# XDG dirs -> scratch (persistent per-user; keeps $HOME clean)
+export XDG_CACHE_HOME="$APP_STORE/xdg-cache"
+export XDG_CONFIG_HOME="$APP_STORE/xdg-config"
+export XDG_DATA_HOME="$APP_STORE/xdg-data"
+mkdir -p "$XDG_CACHE_HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME"
+ "$APP_HOME/artifacts"
 
 # readiness probe (background): writes T4 when the HTTP port serves
 ( for i in $(seq 1 480); do
