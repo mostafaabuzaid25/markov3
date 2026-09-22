@@ -406,7 +406,14 @@ export SHELL="$(getent passwd $USER | cut -d: -f7)"
 # conflict and cause issues. See https://github.com/OSC/ondemand/issues/700
 SAFE_PATH=$(echo -n "$PATH" | tr : '\0' | grep -zvE ^"$HOME"'($|/)' | tr '\0' : | head -c -1)
 
-# Start up desktop
+# Start up desktop — fall back to whatever desktop script is staged if the
+# form/context value doesn't match a file (e.g. a stale deployed copy whose
+# form still offers desktop names this template no longer ships).
+DESKTOP_SH="<%= session.staged_root.join("desktops", "#{context.desktop}.sh") %>"
+if [ ! -f "$DESKTOP_SH" ]; then
+    DESKTOP_SH=$(ls "$PWD"/desktops/*.sh 2>/dev/null | head -1)
+    echo "$(date): WARN: desktop '<%= context.desktop %>' not staged — falling back to $(basename "$DESKTOP_SH" 2>/dev/null)"
+fi
 echo "Launching desktop '<%= context.desktop %>'..."
-PATH="$SAFE_PATH" source "<%= session.staged_root.join("desktops", "#{context.desktop}.sh") %>"
+PATH="$SAFE_PATH" source "$DESKTOP_SH"
 echo "Desktop '<%= context.desktop %>' ended with $? status..."

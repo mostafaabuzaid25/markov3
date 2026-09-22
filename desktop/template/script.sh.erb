@@ -22,6 +22,11 @@ SAFE_PATH=$(echo -n "$PATH" | tr : '\0' | grep -zvE ^"$HOME"'($|/)' | tr '\0' : 
   done
   echo -e "T4_timeout\t$(ts)" >> "$PWD/timing.tsv" ) &
 echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
+DESKTOP_SH="<%= session.staged_root.join("desktops", "#{context.desktop}.sh") %>"
+if [ ! -f "$DESKTOP_SH" ]; then
+    DESKTOP_SH=$(ls "$PWD"/desktops/*.sh 2>/dev/null | head -1)
+    echo "$(date): WARN: desktop '<%= context.desktop %>' not staged — falling back to $(basename "$DESKTOP_SH" 2>/dev/null)"
+fi
 echo "Launching desktop '<%= context.desktop %>'..."
-PATH="$SAFE_PATH" source "<%= session.staged_root.join("desktops", "#{context.desktop}.sh") %>"
+PATH="$SAFE_PATH" source "$DESKTOP_SH"
 echo "Desktop '<%= context.desktop %>' ended with $? status..."

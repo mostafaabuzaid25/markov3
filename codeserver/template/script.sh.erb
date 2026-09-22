@@ -190,6 +190,55 @@ with open(sec_path, "w") as f:
 os.chmod(sec_path, 0o600)
 PYEOF
 
+# --- Kilo Code provider seed: same authenticated proxy + model as Cline.
+# Kilo stores provider profiles in extension globalState, which code-server
+# persists to User/globalStorage/state.vscdb (sqlite ItemTable). Without a
+# profile it defaults to the Kilo cloud gateway — unreachable from compute
+# nodes (no egress) → "Connection error" / provider errors. Seed it before
+# code-server starts so the extension reads a ready profile on activation.
+python3 - <<'PYEOF'
+import json, os, sqlite3, uuid
+
+db = os.path.expanduser("~/.local/share/code-server/User/globalStorage/state.vscdb")
+os.makedirs(os.path.dirname(db), exist_ok=True)
+
+profile = {
+    "id": str(uuid.uuid4()),
+    "apiProvider": "openai",
+    "openAiBaseUrl": "http://127.0.0.1:%s/v1" % os.environ.get("OLLAMA_API_PORT", "11434"),
+    "openAiApiKey": os.environ.get("SESSION_ID", ""),
+    "openAiModelId": "qwen2.5-coder:32b",
+    "openAiCustomModelInfo": {
+        "maxTokens": 8192, "contextWindow": 131072,
+        "supportsImages": False, "supportsPromptCache": False,
+    },
+}
+
+con = sqlite3.connect(db)
+con.execute("CREATE TABLE IF NOT EXISTS ItemTable (key TEXT PRIMARY KEY, value BLOB)")
+row = con.execute("SELECT value FROM ItemTable WHERE key=?",
+                  ("kilocode.kilo-code",)).fetchone()
+try:
+    gs = json.loads(row[0]) if row else {}
+except Exception:
+    gs = {}
+gs.update({
+    "providerProfiles": {
+        "currentApiConfigName": "markov3-ollama",
+        "apiConfigs": {"markov3-ollama": profile},
+        "modeApiConfigs": {},
+        "migrations": {"providerProfileMigration": True},
+    },
+    "firstInstallCompleted": True,
+    "telemetrySetting": "disabled",
+    "enableCheckpoints": False,
+})
+con.execute("INSERT OR REPLACE INTO ItemTable(key, value) VALUES (?, ?)",
+            ("kilocode.kilo-code", json.dumps(gs)))
+con.commit()
+con.close()
+PYEOF
+
 # --- User settings: telemetry off, no welcome tab, quiet startup ---
 mkdir -p "$CODE_SERVER_DATAROOT/User"
 cat > "$CODE_SERVER_DATAROOT/User/settings.json" <<SETEOF
@@ -220,6 +269,11 @@ echo ""
 echo -e "T3_app_launch	$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 
 set -x
+
+# Extension host heap — the default ~4GB V8 limit OOMs when AI extensions
+# (Cline + Kilo) index a home-dir workspace. 8GB is still small vs the job's
+# memory request and only bounds worst-case growth.
+export NODE_OPTIONS="--max-old-space-size=8192${NODE_OPTIONS:+ $NODE_OPTIONS}"
 
 # code-server serves relative URLs so it survives /rnode/ prefix stripping
 # natively -- no local proxy needed (unlike codium-server).
