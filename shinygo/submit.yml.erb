@@ -1,9 +1,9 @@
 <%
     slurm_args = [ "-c", "#{num_cores}", "--mem", "#{num_mem}gb" ]
     # STARTUP-PERF TEST IMAGE — production images live under
-    # /usr/local/ha/containers/ (rule.md); scratch override for
+    # /scratch/markov3/users/mxa1026/containers/sif/ (rule.md); scratch override for
     # dependency-complete startup benchmarking only.
-    image = "/scratch/markov3/users/mxa1026/containers/rshiny.sif"
+    image = "/scratch/markov3/users/mxa1026/containers/sif/rshiny.sif"
 %>
 ---
 script:
@@ -31,7 +31,7 @@ batch_connect:
     export PORT="${port}"
 
     # Unset inside the container so nested singularity calls behave
-    unset SINGULARITY_BIND
+    unset APPTAINER_BIND
     %s
     #
     # END: RUNS IN CONTAINER
@@ -40,8 +40,8 @@ batch_connect:
 
     # Session dir + home + scratch store (R runtime is baked
     # into rshiny.sif — no host /usr/local bind)
-    SINGULARITY_BIND="$PWD,$HOME,/scratch,/mnt/vstor,/run,$TMPDIR"
-    export SINGULARITY_BIND
+    APPTAINER_BIND="$PWD,$HOME,/scratch,/mnt/vstor,/run,$TMPDIR"
+    export APPTAINER_BIND
 
     echo -e "T1_singularity_invoke	$(date +%s%3N)" >> "$PWD/timing.tsv"
-    /usr/local/software/singularity/4.3.1/bin/singularity run <%= image %> /bin/bash container.sh
+    /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/bin/apptainer run <%= image %> /bin/bash container.sh

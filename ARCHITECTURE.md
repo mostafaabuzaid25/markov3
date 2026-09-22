@@ -196,3 +196,39 @@ whole class of problems. **Deleted**; codeserver is the IDE path.
 
 GPU-only constraint (all AI apps): `type_partition` offers only
 `markov_gpu`; `num_gpu` min/default 1 — CPU inference was unusable.
+
+## STARTUP-PERF test deployment (scratch-only, Apptainer)
+
+Full doc: `docs/SIF_STARTUP_TEST.md`. All Batch Connect apps point at
+`/scratch/markov3/users/mxa1026/containers/sif/*.sif` and invoke the
+OOD-managed Apptainer at
+`/mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/bin/apptainer`
+(there is no `apptainer` module/PATH entry). Test root layout, per-app
+build/log/work dirs, and the bench harness live under
+`/scratch/markov3/users/mxa1026/containers/` — see `APP_INVENTORY.md`,
+`APP_IMAGE_MAP.md`, `BUILD_REPORT.md` there.
+
+### Building images on this cluster (hard-won)
+
+| Symptom | Cause | Working approach |
+|---|---|---|
+| `--fakeroot` "no valid mapping entry" | empty `/etc/subuid`+`subgid` | `unshare -Ur` (userns → fake root) |
+| `unsquashfs` all threads `futex_do_wait` | unsquashfs 4.4 + userns on compute kernels | extract via `apptainer exec base.sif tar -C / --one-file-system -cf - . \| tar -x` |
+| `unsquashfs` FATAL "failed to create hardlink" | hardlink ordering bug at any -processors count | same tar-pipe path |
+| plain `squashfuse_ll` mount fails in Slurm job | fusermount blocked in job context | apptainer's setuid starter does the mount |
+| `mount --bind /dev` in `unshare -Ur` → EPERM | `-Ur` alone does NOT create a mount ns | `unshare -Urmpf` (add `-m`) |
+| bind-mounting real `/dev` in userns | devtmpfs owned by init userns | tmpfs `dev/` + `mknod` null/zero/urandom |
+| `apptainer build dir.sif rootfs/` corrupts | apptainer 1.3 dir-packer tar bug | `mksquashfs -all-root` + `sif new` + `sif add --datatype 4 --parttype 1 --partfs 1 --partarch 2 --groupid 1` + `sif setprim 1` |
+| tar extract FATALs on `/etc/shadow-` | unreadable files → nonzero exit | `tar --ignore-failed-read` + verify `rootfs/bin/bash` exists |
+| micromamba solve 1h45m no progress | conda-forge+bioconda channels in one huge create | core create on conda-forge only; `micromamba install` bioconda pkgs as a second step, always with `r-base=<ver>` pinned (unpinned solves silently downgrade R) |
+
+Build scripts: `containers/build-test.slurm` (docker defs),
+`containers/build-local.slurm` + `build-local-inner.sh` +
+`build-local-chroot.sh` (localimage-derived defs).
+
+### Benchmark
+
+`containers/bench-launch.slurm <app> <sif> <ready-url|-> <cmd...>` —
+writes `T0..T5` TSV + metadata to `$BUILD_ROOT/logs/<app>/spin/`.
+`containers/collect-timing.sh` aggregates bench TSVs and real OOD session
+`timing.tsv` files, deriving queue wait from sacct separately.

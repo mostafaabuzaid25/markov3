@@ -1,36 +1,57 @@
 #!/bin/bash
-# Inner pipeline for build-local.slurm.
-# Extract: `singularity exec` (setuid starter mounts the image) + tar pipe —
-# plain unsquashfs wedges/hardlink-fails on this cluster and plain
-# squashfuse_ll can't use /dev/fuse inside Slurm jobs.
-# post.sh: `unshare -Ur` + bind-mounts + chroot into rootfs.
-# Repack: `unshare -Ur` singularity build (mksquashfs is pure userspace).
+# Inner pipeline for build-local.slurm — plain-user steps only.
+#   extract: apptainer exec base.sif tar | tar -x   -> $WORK/rootfs (scratch)
+#   post+pack: rsync rootfs to node-local $SLURM_TMPDIR (NFS scratch cannot
+#              host rpm unpacks: no xattr/mknod/capability semantics),
+#              chroot post.sh there, mksquashfs + sif assemble there.
+#   artifacts: <name>.sif -> BUILD_ROOT/sif/, rootfs synced back to scratch.
 set -e
-NAME="$1"; BASE="$2"; POST="$3"; TMP_BUILD="$4"
+NAME="$1"; BASE="$2"; POST="$3"; WORK="$4"; APPTAINER="$5"
 SING="/usr/local/software/singularity/4.3.1/bin/singularity"
-cd "$TMP_BUILD"
+cd "$WORK"
 
-LOCAL_BASE="$TMP_BUILD/base.sif"
-cp "$BASE" "$LOCAL_BASE"
-mkdir -p rootfs
-"$SING" exec "$LOCAL_BASE" tar -C / --one-file-system -cf - . | \
-    tar -xf - -C rootfs || { echo 'FATAL: rootfs extract failed'; exit 1; }
-echo '== extracted; running post.sh inside chroot =='
-cp "$POST" rootfs/post.sh
-chmod +x rootfs/post.sh
-cp -L /etc/resolv.conf rootfs/etc/resolv.conf 2>/dev/null || true
-unshare -Ur /bin/bash -c "
+LOCAL_BASE="$WORK/base.sif"
+if [ "${RESUME:-0}" = "1" ] && [ -x rootfs/bin/bash ]; then
+    echo '== RESUME: rootfs already extracted, skipping extract =='
+else
+    cp "$BASE" "$LOCAL_BASE"
+    mkdir -p rootfs
+    set +e
+    "$APPTAINER" exec "$LOCAL_BASE" tar --ignore-failed-read -C / \
+        --one-file-system -cf - . | tar -xf - -C rootfs
     set -e
-    cd '$TMP_BUILD'
-    mount --bind /dev rootfs/dev
-    mount --bind /proc rootfs/proc 2>/dev/null || true
-    mount --bind /sys  rootfs/sys  2>/dev/null || true
-    mount -t tmpfs tmpfs rootfs/run 2>/dev/null || true
-    /usr/sbin/chroot rootfs /bin/bash -c '
-        export PATH=/usr/local/bin:/usr/bin:/bin:/usr/local/sbin:/usr/sbin:/sbin
-        bash /post.sh'
-" || { echo 'FATAL: post.sh failed'; exit 1; }
-rm -f rootfs/post.sh
-echo '== packing SIF =='
-unshare -Ur "$SING" build "${NAME}.sif" rootfs || {
-    echo 'FATAL: sif pack failed'; exit 1; }
+    # tar as unprivileged user skips unreadable files (shadow etc.) —
+    # verify the tree is complete enough rather than trusting its rc.
+    [ -x rootfs/bin/bash ] && [ -d rootfs/usr/lib64 ] || {
+        echo 'FATAL: rootfs extract failed'; exit 1; }
+fi
+
+# post+pack must run on node-local POSIX fs (xattr/mknod ok in userns)
+LOCALWORK="${SLURM_TMPDIR:-/tmp}/localwork-$SLURM_JOB_ID"
+mkdir -p "$LOCALWORK"
+echo '== staging rootfs to node-local =='
+rsync -a --delete rootfs/ "$LOCALWORK/rootfs/" || cp -a rootfs "$LOCALWORK/"
+cp "$POST" "$LOCALWORK/rootfs/post.sh"
+chmod +x "$LOCALWORK/rootfs/post.sh"
+cp -L /etc/resolv.conf "$LOCALWORK/rootfs/etc/resolv.conf" 2>/dev/null || true
+
+echo '== running post.sh inside chroot (node-local) =='
+CHROOT_SH="$(dirname "$0")/build-local-chroot.sh"
+unshare -Urmpf /bin/bash "$CHROOT_SH" "$LOCALWORK" || {
+    echo 'FATAL: post.sh failed'; exit 1; }
+rm -f "$LOCALWORK/rootfs/post.sh"
+
+echo '== packing SIF (node-local) =='
+cd "$LOCALWORK"
+mksquashfs rootfs "${NAME}.sqfs" -all-root -noappend -comp gzip \
+    -processors 4 || { echo 'FATAL: mksquashfs failed'; exit 1; }
+rm -f "${NAME}.sif"
+"$SING" sif new "${NAME}.sif" || exit 1
+"$SING" sif add "${NAME}.sif" "${NAME}.sqfs" --datatype 4 --parttype 1 \
+    --partfs 1 --partarch 2 --groupid 1 || { echo 'FATAL: sif add failed'; exit 1; }
+"$SING" sif setprim 1 "${NAME}.sif" || { echo 'FATAL: setprim failed'; exit 1; }
+mv -f "${NAME}.sif" "$WORK/${NAME}.sif"
+echo '== sync modified rootfs back to scratch (resume-able) =='
+rsync -a --delete "$LOCALWORK/rootfs/" "$WORK/rootfs/" 2>/dev/null || true
+cd "$WORK"
+rm -rf "$LOCALWORK" || true

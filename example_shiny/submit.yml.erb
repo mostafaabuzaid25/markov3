@@ -6,9 +6,9 @@
     end
 
     # STARTUP-PERF TEST IMAGE — production images live under
-    # /usr/local/ha/containers/ (rule.md); scratch override for
+    # /scratch/markov3/users/mxa1026/containers/sif/ (rule.md); scratch override for
     # dependency-complete startup benchmarking only.
-    image = "/scratch/markov3/users/mxa1026/containers/rshiny.sif"
+    image = "/scratch/markov3/users/mxa1026/containers/sif/rshiny.sif"
     nv_flag = num_gpu.to_i > 0 ? "--nv" : ""
 %>
 
@@ -41,10 +41,10 @@ batch_connect:
 
     # Unset these inside the container to make running singularity
     # inside the container mimic running it on the native OS
-    unset SINGULARITY_BIND
+    unset APPTAINER_BIND
 
     mkdir -p $TMPDIR/.singularity/cache
-    export SINGULARITY_CACHEDIR=$TMPDIR/.singularity/cache
+    export APPTAINER_CACHEDIR=$TMPDIR/.singularity/cache
     %s
     #
     # END: RUNS IN CONTAINER
@@ -54,12 +54,12 @@ batch_connect:
     CTRSCRIPT
 
     # Session dir + user data — R/Shiny runtime is baked in the SIF.
-    SINGULARITY_BIND="$PWD,$HOME,/run,/scratch,/mnt/vstor,/var/lib/sss/pipes/,/etc/pam.d/system-auth,$TMPDIR"
+    APPTAINER_BIND="$PWD,$HOME,/run,/scratch,/mnt/vstor,/var/lib/sss/pipes/,/etc/pam.d/system-auth,$TMPDIR"
 
     # Without exporting this variable here, the SIngularity command
     # below does not bind the file paths. We unset the variable
     # in the script that runs inside the container.
-    export SINGULARITY_BIND
+    export APPTAINER_BIND
 
     echo -e "T1_singularity_invoke	$(date +%s%3N)" >> "$PWD/timing.tsv"
-    /usr/local/software/singularity/4.3.1/bin/singularity run <%= nv_flag %> <%= image %> /bin/bash container.sh
+    /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/bin/apptainer run <%= nv_flag %> <%= image %> /bin/bash container.sh

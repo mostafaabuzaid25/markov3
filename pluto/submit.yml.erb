@@ -4,9 +4,9 @@
         slurm_args += [ "--gpus-per-node", "#{num_gpu}" ]
     end
     # STARTUP-PERF TEST IMAGE — production images live under
-    # /usr/local/ha/containers/ (rule.md); scratch override for
+    # /scratch/markov3/users/mxa1026/containers/sif/ (rule.md); scratch override for
     # dependency-complete startup benchmarking only.
-    image = "/scratch/markov3/users/mxa1026/containers/pluto.sif"
+    image = "/scratch/markov3/users/mxa1026/containers/sif/pluto.sif"
     nv_flag = Integer(num_gpu) > 0 ? "--nv" : ""
 %>
 ---
@@ -40,17 +40,17 @@ batch_connect:
     CTRSCRIPT
 
     # Session dir + home + scratch + tmp for the persistent venv/data
-    SINGULARITY_BIND="$PWD,$HOME,/scratch,$TMPDIR"
+    APPTAINER_BIND="$PWD,$HOME,/scratch,$TMPDIR"
 
     # Libraries and commands to bind for GPU/Nvidia functionality
     <% if Integer(num_gpu) > 0 %>
     NVIDIA_DRIVERS=`find /usr/lib64/ -type f -name "libnv*" -or -name "libcuda*" | tr '\n' ','`
     NVIDIA_COMMANDS=`find /usr/bin/ -type f -name "nvidia*" | tr '\n' ','`
-    SINGULARITY_BIND="$SINGULARITY_BIND,$NVIDIA_DRIVERS,$NVIDIA_COMMANDS"
+    APPTAINER_BIND="$APPTAINER_BIND,$NVIDIA_DRIVERS,$NVIDIA_COMMANDS"
     <% end %>
-    export SINGULARITY_BIND
+    export APPTAINER_BIND
 
-    export SINGULARITYENV_SESSION_STAGED_DIR="$PWD"
+    export APPTAINERENV_SESSION_STAGED_DIR="$PWD"
 
     echo -e "T1_singularity_invoke	$(date +%s%3N)" >> "$PWD/timing.tsv"
-    /usr/local/software/singularity/4.3.1/bin/singularity run <%= nv_flag %> <%= image %> /bin/bash container.sh
+    /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/bin/apptainer run <%= nv_flag %> <%= image %> /bin/bash container.sh

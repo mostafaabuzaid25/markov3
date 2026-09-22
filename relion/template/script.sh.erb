@@ -67,10 +67,11 @@ HIMENA_BIN="$(command -v himena || true)"
   exit 1
 }
 
-# Register the "relion" himena profile + plugin (idempotent, cheap if
-# the profile already exists in the persisted config).
+# Register the "relion" himena profile + plugin — only if missing (the
+# plugin is baked into the image; this guards a stale persisted config).
 himena --new relion 2>/dev/null || true
-himena relion --install himena-relion 2>/dev/null || true
+himena relion list 2>/dev/null | grep -q himena-relion || \
+    himena relion --install himena-relion 2>/dev/null || true
 
 # Launch the RELION GUI maximized — the watchdog keeps every real window
 # maximized (>=400px wide, so dialogs stay floating). App exit ends the

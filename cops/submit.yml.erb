@@ -1,5 +1,5 @@
 <%
-  image = "/usr/local/ha/containers/rhel9-xfce.sif"
+  image = "/scratch/markov3/users/mxa1026/containers/sif/rhel9-xfce.sif"
 %>
 ---
 script:
@@ -36,8 +36,8 @@ batch_connect:
     CTRSCRIPT
 
     # Bind the staged app directory so proxy.py and container.sh are available
-    SINGULARITY_BIND="$PWD"
-    export SINGULARITY_BIND
+    APPTAINER_BIND="$PWD"
+    export APPTAINER_BIND
 
     echo -e "T1_singularity_invoke	$(date +%s%3N)" >> "$PWD/timing.tsv"
-    /usr/local/software/singularity/4.3.1/bin/singularity run <%= image %> /bin/bash container.sh
+    /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/bin/apptainer run <%= image %> /bin/bash container.sh

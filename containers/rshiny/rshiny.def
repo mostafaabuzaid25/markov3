@@ -17,40 +17,56 @@ wget -qO- https://micro.mamba.pm/api/micromamba/linux-64/latest | \
     tar -xj -C /usr/local/bin --strip-components=1 bin/micromamba
 export MAMBA_ROOT_PREFIX=/opt/mamba
 
-# --- core env: R 4.5 + verified app packages -------------------------
-micromamba create -y -p /opt/rshiny -c conda-forge -c bioconda \
+# --- core env: R 4.5 + Shiny (conda-forge ONLY — adding bioconda to the
+# create makes the libsolv SAT problem explode; bioconda pkgs go in a
+# separate install step below where the existing env constrains it) ----
+micromamba create -y -p /opt/rshiny -c conda-forge \
     r-base=4.5 r-shiny r-dt r-plotly r-ggplot2 r-dplyr r-tidyr \
     r-reshape2 r-rlang r-glue r-htmlwidgets r-remotes r-golem \
-    r-esquisse r-shinyheatmaply r-heatmaply \
-    bioconductor-isee bioconductor-shinymethyl bioconductor-shinymethyldata \
-    bioconductor-deseq2 bioconductor-edger bioconductor-limma \
-    bioconductor-singlecellexperiment bioconductor-summarizedexperiment || {
+    r-esquisse r-shinyheatmaply r-heatmaply || {
         echo "FATAL: core rshiny env solve failed" >&2; exit 1; }
 
-# --- best-effort extras: missing ones just fall back to runtime install
-for pkg in \
-    r-shinywidgets r-shinybusy r-config r-golem r-igraph r-ggraph \
+# --- Bioconductor packages (single incremental solve) -----------------
+micromamba install -y -p /opt/rshiny -c conda-forge -c bioconda \
+    r-base=4.5 \
+    bioconductor-isee bioconductor-shinymethyl bioconductor-shinymethyldata \
+    bioconductor-deseq2 bioconductor-edger bioconductor-limma \
+    bioconductor-singlecellexperiment bioconductor-summarizedexperiment \
+    bioconductor-scater bioconductor-complexheatmap \
+    bioconductor-biocparallel bioconductor-genomicranges \
+    bioconductor-annotationdbi bioconductor-org.hs.eg.db \
+    bioconductor-enrichplot bioconductor-clusterprofiler \
+    bioconductor-reactomepa bioconductor-dose bioconductor-impute \
+    bioconductor-preprocesscore || {
+        echo "FATAL: bioconductor install failed" >&2; exit 1; }
+
+# --- best-effort Bioconductor extras (idep/start enrichment stack) ----
+BIOC_EXTRAS="bioconductor-fgsea bioconductor-gsva bioconductor-gage \
+    bioconductor-qusage bioconductor-pcatools \
+    bioconductor-interactivecomplexheatmap bioconductor-egsea \
+    bioconductor-qubic bioconductor-pgsea"
+micromamba install -y -p /opt/rshiny -c conda-forge -c bioconda \
+    r-base=4.5 $BIOC_EXTRAS || \
+for pkg in $BIOC_EXTRAS; do
+    micromamba install -y -p /opt/rshiny -c conda-forge -c bioconda \
+        r-base=4.5 "$pkg" 2>/dev/null || echo "SKIP $pkg (not on bioconda)"
+done
+
+# --- best-effort extras: one-shot first, per-pkg fallback -------------
+CRAN_EXTRAS="r-shinywidgets r-shinybusy r-config r-igraph r-ggraph \
     r-tidygraph r-visnetwork r-networkd3 r-dendextend r-ggforce \
     r-ggthemes r-gplots r-sqlite r-rsqlite r-dbplyr r-ggvis r-nmf \
     r-caret r-e1071 r-randomforest r-factoextra r-ggrepel r-cowplot \
     r-patchwork r-promises r-future r-memoise r-cachem r-fastmap \
-    r-waiter r-bslib r-thematic r-sass r-fontawesome \
-    bioconductor-fgsea bioconductor-gsva bioconductor-gage \
-    bioconductor-qusage bioconductor-pcatools bioconductor-complexheatmap \
-    bioconductor-interactivecomplexheatmap bioconductor-egsea \
-    bioconductor-biocparallel bioconductor-genomicranges \
-    bioconductor-annotationdbi bioconductor-org.hs.eg.db \
-    bioconductor-enrichplot bioconductor-clusterprofiler \
-    bioconductor-reactomepa bioconductor-dose \
-    bioconductor-scater r-gridextra \
+    r-waiter r-bslib r-thematic r-sass r-fontawesome r-gridextra \
     r-psych r-polycor r-ranger r-xgboost r-mnormt r-checkmate \
     r-snowballc r-biclust r-htmltable r-fastcluster r-tidytext \
-    r-ggalt r-wgcna bioconductor-qubic bioconductor-pgsea \
-    bioconductor-impute bioconductor-preprocesscore \
-    r-rcolorbrewer r-pheatmap r-shinybs r-markdown r-scales \
-    r-readr r-colourpicker r-curl r-openssl r-httr r-xml2 ; do
-    micromamba install -y -p /opt/rshiny -c conda-forge -c bioconda "$pkg" \
-        2>/dev/null || echo "SKIP $pkg (not on conda-forge)"
+    r-ggalt r-wgcna r-rcolorbrewer r-pheatmap r-shinybs r-markdown \
+    r-scales r-readr r-colourpicker r-curl r-openssl r-httr r-xml2"
+micromamba install -y -p /opt/rshiny -c conda-forge r-base=4.5 $CRAN_EXTRAS || \
+for pkg in $CRAN_EXTRAS; do
+    micromamba install -y -p /opt/rshiny -c conda-forge \
+        r-base=4.5 "$pkg" 2>/dev/null || echo "SKIP $pkg (not on conda-forge)"
 done
 
 # --- bake app sources (pinned upstream commits) ----------------------

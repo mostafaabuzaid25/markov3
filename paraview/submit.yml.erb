@@ -7,9 +7,9 @@
 
     # MATLAB runs in the rhel9-xfce desktop container
     # STARTUP-PERF TEST IMAGE — production images live under
-    # /usr/local/ha/containers/ (rule.md); scratch override for
+    # /scratch/markov3/users/mxa1026/containers/sif/ (rule.md); scratch override for
     # dependency-complete startup benchmarking only.
-    image = "/scratch/markov3/users/mxa1026/containers/paraview.sif"
+    image = "/scratch/markov3/users/mxa1026/containers/sif/paraview.sif"
 
     # Set --nv flag depending on request of GPUs
     nv_flag = ""
@@ -47,10 +47,10 @@ batch_connect:
 
     # Unset these inside the container to make running singularity
     # inside the container mimic running it on the native OS
-    unset SINGULARITY_BIND
+    unset APPTAINER_BIND
 
     mkdir -p $TMPDIR/.singularity/cache
-    export SINGULARITY_CACHEDIR=$TMPDIR/.singularity/cache
+    export APPTAINER_CACHEDIR=$TMPDIR/.singularity/cache
 
     # This defines the slurm user and group in the container so
     # slurm commands will work
@@ -65,33 +65,33 @@ batch_connect:
     CTRSCRIPT
 
     # Basic paths we need to bind into the container for functionality
-    SINGULARITY_BIND="$HOME,/run,/scratch,/mnt/vstor,/var/lib/sss/pipes/,/etc/pam.d/system-auth,$TMPDIR,$TMPDIR/log:/var/log"
+    APPTAINER_BIND="$HOME,/run,/scratch,/mnt/vstor,/var/lib/sss/pipes/,/etc/pam.d/system-auth,$TMPDIR,$TMPDIR/log:/var/log"
     # The SIF is read-only, but dbus/xfconf need a valid
     # /etc/machine-id inside the container — generate a
     # per-session one on the host and bind-mount it in.
     tr -d '-' < /proc/sys/kernel/random/uuid > "$PWD/machine-id"
-    SINGULARITY_BIND="$SINGULARITY_BIND,$PWD/machine-id:/etc/machine-id"
+    APPTAINER_BIND="$APPTAINER_BIND,$PWD/machine-id:/etc/machine-id"
 
     # Slurm files/paths we need to bind so job control works from Desktop terminal
     SLURM_DIRS="/etc/slurm,/var/run/munge,/usr/lib64/slurm"
     SLURM_COMMANDS="/usr/bin/squeue,/usr/bin/sbatch,/usr/bin/sinfo,/usr/bin/sacct,/usr/bin/sdiag,/usr/bin/sprio,/usr/bin/scontrol"
     SLURM_LIBS=`find /usr/lib64/ -type f -name "libreadline*" -or -name "libhistory*" -or -name "libtinfo*" -or -name "libmunge*" | tr '\n' ','`
-    SINGULARITY_BIND="$SINGULARITY_BIND,$SLURM_DIRS,$SLURM_COMMANDS,$SLURM_LIBS"
+    APPTAINER_BIND="$APPTAINER_BIND,$SLURM_DIRS,$SLURM_COMMANDS,$SLURM_LIBS"
 
     # Libraries and commands we need to bind into container to support GPU/Nvidia functionality
     <% if Integer(num_gpu) > 0 %>
     NVIDIA_DRIVERS=`find  /usr/lib64/ -type f -name "libnv*" -or -name "libcuda*" | tr '\n' ','`
     NVIDIA_COMMANDS=`find /usr/bin/ -type f -name "nvidia*" | tr '\n' ','`
-    SINGULARITY_BIND="$SINGULARITY_BIND,$NVIDIA_DRIVERS,$NVIDIA_COMMANDS"
+    APPTAINER_BIND="$APPTAINER_BIND,$NVIDIA_DRIVERS,$NVIDIA_COMMANDS"
     <% end %>
 
     # Without exporting this variable here, the SIngularity command
     # below does not bind the file paths. We unset the variable
     # in the script that runs inside the container.
-    export SINGULARITY_BIND
+    export APPTAINER_BIND
 
     # Create the log directory we will bind
     mkdir $TMPDIR/log
 
     echo -e "T1_singularity_invoke	$(date +%s%3N)" >> "$PWD/timing.tsv"
-    /usr/local/software/singularity/4.3.1/bin/singularity run <%= nv_flag %> <%= image %> /bin/bash container.sh
+    /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/bin/apptainer run <%= nv_flag %> <%= image %> /bin/bash container.sh
