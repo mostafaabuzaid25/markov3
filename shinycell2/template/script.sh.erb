@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# shinycell2 — dedicated SIF runtime. No installs at launch.
+set -euo pipefail
+ts(){ date +%s%3N; }
+cd "${HOME}"
+export APP_NAME="shinycell2"
+export APP_STORE="/scratch/markov3/users/${USER}/apps/shinycell2"
+export TIMING_TSV="$PWD/timing.tsv"
+export APP_HEALTH_URL="/"
+export APP_HEALTH_TIMEOUT=300
+export SC2_APP_DIR="<%= app_dir %>"
+export APP_BACKEND_CMD="/opt/app/start-backend.sh"
+exec /opt/ood/bin/start-web.sh

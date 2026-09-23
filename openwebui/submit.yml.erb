@@ -25,7 +25,8 @@ script:
     <%- end %>
     - "--time=0-<%= bc_num_hours.blank? ? 1 : bc_num_hours.to_i %>"
 batch_connect:
-  template: "basic"
+  template: "vnc"
+  websockify_cmd: '/usr/bin/websockify'
   script_wrapper: |
     # STARTUP-PERF T0: job script begins on compute node
     echo -e "T0_wrapper_start	$(date +%%s%%3N)" >> "$PWD/timing.tsv"

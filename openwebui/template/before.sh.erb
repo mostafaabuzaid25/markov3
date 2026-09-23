@@ -1,10 +1,10 @@
 # before.sh — runs on the compute node before the container starts.
-# Three independent ports: OOD-facing proxy / Apache TLS / app backend.
-# `port` = the OOD-facing port — the basic template writes it to
-# connection.yml and view.html.erb builds /rnode/<host>/<port>/ from it.
+# The OOD vnc template assigns `port` = 5900+display (the Xvnc RFB port)
+# BEFORE sourcing this file, and websockify proxies to localhost:$port —
+# never reassign `port` here. The web chain uses OOD_PORT/TLS_PORT/
+# BACKEND_PORT instead; find_port never returns the already-bound VNC port.
 export host=$(hostname)
 export OOD_PORT=$(find_port "${host}")
-export port="${OOD_PORT}"
 export TLS_PORT=$(find_port "${host}")
 export BACKEND_PORT=$(find_port "${host}")
 while [ "$TLS_PORT" = "$OOD_PORT" ]; do TLS_PORT=$(find_port "${host}"); done

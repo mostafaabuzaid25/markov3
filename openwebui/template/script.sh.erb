@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# openwebui — dedicated SIF runtime. No installs at launch: everything baked.
-# Chain: app backend (loopback) <- Apache TLS <- OOD proxy <- browser.
+# openwebui — dedicated SIF runtime, VNC kiosk edition. The web chain
+# (backend + Apache TLS + OOD proxy) runs supervised in the background;
+# the desktop session launches a firefox --kiosk pointed at the app.
 set -euo pipefail
 ts(){ date +%s%3N; }
 SESSION_DIR="$PWD"
@@ -10,9 +11,95 @@ export APP_STORE="/scratch/markov3/users/${USER}/apps/openwebui"
 export TIMING_TSV="$PWD/timing.tsv"
 export APP_HEALTH_URL="/"
 export APP_HEALTH_TIMEOUT=600
-# Session-staged backend override: puts DATA_DIR on node-local $TMPDIR
-# (sqlite WAL/chroma cannot take NFS cross-host locks). Remove once the
-# baked /opt/app/start-backend.sh carries the same fix.
+
+# Session-staged backend override: DATA_DIR on node-local $TMPDIR
+# (sqlite cannot take NFS cross-host locks). Remove once the baked
+# /opt/app/start-backend.sh carries the same fix.
 chmod +x "$SESSION_DIR/start-backend.sh" 2>/dev/null || true
 export APP_BACKEND_CMD="$SESSION_DIR/start-backend.sh"
-exec /opt/ood/bin/start-web.sh
+
+# Web chain (backend + Apache + proxy + readiness gate) in background.
+/opt/ood/bin/start-web.sh &
+
+# ---------------------------------------------------------------------------
+# Loading page: opens instantly so the desktop isn't empty while Open WebUI
+# boots; polls the backend and auto-navigates when ready.
+cat > "$SESSION_DIR/loading.html" <<LOADEOF
+<!doctype html>
+<meta charset="utf-8">
+<title>Starting Open WebUI…</title>
+<style>
+  body{background:#0d1117;color:#e6edf3;font-family:sans-serif;display:flex;
+       flex-direction:column;align-items:center;justify-content:center;height:100vh;margin:0}
+  .spin{width:48px;height:48px;border:4px solid #30363d;border-top-color:#58a6ff;
+        border-radius:50%;animation:s 1s linear infinite;margin-bottom:24px}
+  @keyframes s{to{transform:rotate(360deg)}}
+</style>
+<div class="spin"></div>
+<h2>Starting Open WebUI…</h2>
+<p>The backend is still coming up on this compute node.<br>This page will continue automatically.</p>
+<script>
+  const url = "http://127.0.0.1:${BACKEND_PORT}/";
+  async function waitForWebUI() {
+    for (;;) {
+      try { await fetch(url, {cache: "no-store", mode: "no-cors"}); location.replace(url); return; }
+      catch (e) { await new Promise(r => setTimeout(r, 2000)); }
+    }
+  }
+  waitForWebUI();
+</script>
+LOADEOF
+
+# Kiosk launcher: firefox fullscreen at the backend (plain http — the
+# self-signed session cert would need a profile exception).
+cat > "$SESSION_DIR/kiosk.sh" <<'KIOSKEOF'
+#!/bin/bash
+PROFILE="${TMPDIR:-/tmp}/markov3-ood/firefox-profile"
+mkdir -p "$PROFILE"
+cat > "$PROFILE/user.js" <<'PREFS'
+user_pref("browser.shell.checkDefaultBrowser", false);
+user_pref("browser.aboutwelcome.enabled", false);
+user_pref("browser.sessionstore.resume_from_crash", false);
+user_pref("datareporting.policy.dataSubmissionEnabled", false);
+user_pref("toolkit.telemetry.reportingpolicy.firstRun", false);
+// Software rendering: on GPU nodes (--nv binds /dev/dri) Firefox probes
+// the NVIDIA card and renders a black kiosk window — force software
+// WebRender/canvas. Same fix class as ChatOSS's LIBGL_ALWAYS_SOFTWARE.
+user_pref("gfx.webrender.software", true);
+user_pref("gfx.canvas.accelerated", false);
+user_pref("layers.acceleration.disabled", true);
+// Kiosk lock-in: route ALL web traffic through a dead proxy so external
+// links can never navigate away from the app. Exempt only localhost and
+// the model registries (ollama.com, huggingface.co) so the catalog can
+// be browsed; model pulls happen server-side and are unaffected.
+user_pref("network.proxy.type", 1);
+user_pref("network.proxy.http", "127.0.0.1");
+user_pref("network.proxy.http_port", 9);
+user_pref("network.proxy.ssl", "127.0.0.1");
+user_pref("network.proxy.ssl_port", 9);
+user_pref("network.proxy.socks", "127.0.0.1");
+user_pref("network.proxy.socks_port", 9);
+user_pref("network.proxy.socks_version", 5);
+user_pref("network.proxy.share_proxy_settings", true);
+user_pref("network.proxy.no_proxies_on", "localhost, 127.0.0.1, ::1, ollama.com, .ollama.com, huggingface.co, .huggingface.co, hf.co, .hf.co, cas-bridge.xethub.hf.co, .xethub.hf.co, cdn-lfs.huggingface.co, .cdn-lfs.huggingface.co");
+PREFS
+[ -z "${DISPLAY:-}" ] && { echo "ERROR: DISPLAY not set — desktop not ready"; exit 1; }
+export LIBGL_ALWAYS_SOFTWARE=1
+exec firefox --kiosk --profile "$PROFILE" "LOADING_URL"
+KIOSKEOF
+sed -i "s|LOADING_URL|file://$SESSION_DIR/loading.html|" "$SESSION_DIR/kiosk.sh"
+chmod +x "$SESSION_DIR/kiosk.sh"
+export KIOSK_SCRIPT="$SESSION_DIR/kiosk.sh"
+
+# ---------------------------------------------------------------------------
+# XFCE kiosk desktop
+export SHELL="$(getent passwd $USER | cut -d: -f7)"
+SAFE_PATH=$(echo -n "$PATH" | tr : '\0' | grep -zvE ^"$HOME"'($|/)' | tr '\0' : | head -c -1)
+DESKTOP_SH="<%= session.staged_root.join("desktops", "#{context.desktop}.sh") %>"
+if [ ! -f "$DESKTOP_SH" ]; then
+    DESKTOP_SH=$(ls "$SESSION_DIR"/desktops/*.sh 2>/dev/null | head -1)
+    echo "$(date): WARN: desktop '<%= context.desktop %>' not staged — falling back to $(basename "$DESKTOP_SH" 2>/dev/null)"
+fi
+echo "Launching desktop '<%= context.desktop %>'..."
+PATH="$SAFE_PATH" source "$DESKTOP_SH"
+echo "Desktop '<%= context.desktop %>' ended with $? status..."

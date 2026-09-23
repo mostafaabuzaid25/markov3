@@ -8,6 +8,9 @@ attributes:
   bc_account:
     label: "Slurm Group (Lab Group)"
     value: "arc_staff"
+  desktop:
+    value: "rhel9-xfce"
+    widget: "hidden_field"
   type_partition:
     widget: select
     value: "markov_gpu"
@@ -40,6 +43,7 @@ attributes:
     max: 8
 form:
   - bc_account
+  - desktop
   - type_partition
   - bc_num_hours
   - num_cores
