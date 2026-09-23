@@ -1,5 +1,5 @@
 # spark.sif
-- Base: `spark.sif` (build stage only — final runtime is this SIF)
+- Base: `bc_spark.sif` (build stage only — final runtime is this SIF)
 - Type: web
 - Build: `sbatch ../build-app.slurm spark` or `./build.sh`
 - Common layer: `/opt/ood` (proxy, Apache conf, loading page, cert gen,

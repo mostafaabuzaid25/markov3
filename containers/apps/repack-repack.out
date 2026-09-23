@@ -9,3 +9,4 @@ set_attributes: failed to change uid and gids on rhel9-gnome-fixed-root/etc/polk
 set_attributes: failed to change uid and gids on rhel9-gnome-fixed-root/run/gdm, because Invalid argument
 
 set_attributes: failed to change uid and gids on rhel9-gnome-fixed-root/run/lock/lockdev, because Invalid argument
+[2026-09-22T22:47:24.012] error: *** JOB 51748 ON classc029t CANCELLED AT 2026-09-22T22:47:24 DUE to SIGNAL Terminated ***

@@ -8,9 +8,19 @@ By the end you will have a minimal, deployable app that:
 - Runs inside **its own dedicated SIF** (`containers/sif/<app>.sif`) —
   the SIF is the application runtime, built from
   `containers/apps/<app>/<app>.def` via `containers/apps/gen.sh` +
-  `sbatch containers/apps/build-app.slurm <app>`.
+  `sbatch -J build-<app> --export=ALL,DEFB64=$(base64 -w0 containers/apps/<app>/<app>.def),COMMONB64=$(tar czf - -C containers common | base64 -w0) containers/apps/build-app.slurm <app>`
+  (run from the repo root; `DEFB64` pins the exact def and `COMMONB64`
+  pins the exact common layer — never rely on the compute node re-reading
+  a just-regenerated file or freshly-edited `common/` sources; node-local
+  Lustre caches have served hours-stale copies).
 - Bakes every dependency at build time — **nothing is installed at
   session launch** (no pip/conda/npm/R/dnf, no env creation, no clones).
+- Build workspaces stay on **scratch** (`$BUILD_ROOT/build/<app>`);
+  never SSH to nodes — monitor via `squeue`/`sacct`/logs under
+  `$BUILD_ROOT/logs/<app>/`. Web images cannot `dnf` in `%post` (rpm
+  payload unpack fails `cpio: ENOTTY` under `unshare -Ur` on Lustre) —
+  they `%files`-inject the staged Apache tree
+  (`containers/payload/apache/root`) and merge it in `%post`.
 - For web apps, runs the standard chain
   `backend 127.0.0.1:$BACKEND_PORT → Apache TLS 127.0.0.1:$TLS_PORT →
   proxy.py 0.0.0.0:$OOD_PORT → OOD /rnode/` with a baked loading page

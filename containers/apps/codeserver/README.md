@@ -1,5 +1,5 @@
 # codeserver.sif
-- Base: `codeserver.sif` (build stage only — final runtime is this SIF)
+- Base: `bc_codeserver.sif` (build stage only — final runtime is this SIF)
 - Type: web
 - Build: `sbatch ../build-app.slurm codeserver` or `./build.sh`
 - Common layer: `/opt/ood` (proxy, Apache conf, loading page, cert gen,

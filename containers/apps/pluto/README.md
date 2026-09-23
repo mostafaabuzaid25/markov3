@@ -1,5 +1,5 @@
 # pluto.sif
-- Base: `pluto.sif` (build stage only — final runtime is this SIF)
+- Base: `bc_pluto.sif` (build stage only — final runtime is this SIF)
 - Type: web
 - Build: `sbatch ../build-app.slurm pluto` or `./build.sh`
 - Common layer: `/opt/ood` (proxy, Apache conf, loading page, cert gen,

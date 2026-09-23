@@ -21,6 +21,7 @@ for d in */; do
         grep -q oneshot /opt/ood/bin/supervise.sh   # common-layer freshness
         grep -q "Connection.*close" /opt/ood/proxy.py
         grep -q "RUN@@/loading\|@@RUN@@/loading" /opt/ood/apache/httpd.conf.template
+        grep -q 'REQUEST_URI.*__ood_ready' /opt/ood/apache/httpd.conf.template  # ready-endpoint stays local post-ready
         command -v bash openssl curl hostname >/dev/null
         echo OK' 2>&1)
     rc=$?

@@ -120,12 +120,38 @@ environment creation of any kind. No Python/R envs on scratch
 - **Idempotency** — first launch copies any baked seed DB
   (`/opt/app/seed/` → `apps/<app>/database/`); later launches reuse
   user data. Seed DBs contain no identity/secrets/machine state.
-- **Builds** — build in Slurm node-local `$TMPDIR` *and* set
-  `APPTAINER_TMPDIR` inside it (fakeroot on Lustre fails: rpm payload
-  unpack dies `cpio: open failed - Inappropriate ioctl`, hardlink/xattr
-  ops corrupt). `build-app.slurm` requires ≥12G + 2.5× base image free
-  and excludes small-`/tmp` nodes (classc028t has only 10G). Publish to
-  `/scratch/markov3/users/mxa1026/containers/sif/` for dev, promote to
-  `/usr/local/ha/containers/markov3/` for prod. Never `kill -9` an
-  `apptainer build` whose `cwd` is under `build/` — check the Slurm job
-  is actually dead first (scancel leaves unshare'd children briefly).
+- **Builds** — build workspaces live on **scratch**
+  (`$BUILD_ROOT/build/<app>`, `APPTAINER_TMPDIR` inside it); resumable
+  and inspectable without SSH. Never SSH to compute nodes — use
+  `squeue`/`sacct`/scratch logs only. Two Lustre-under-`unshare -Ur`
+  failure modes matter: (1) **rpm payload unpack dies**
+  `cpio: open failed - Inappropriate ioctl` → web images never run
+  `dnf` in `%post`; a pre-staged Apache file tree
+  (`containers/payload/apache/root`) is `%files`-injected to
+  `/opt/apache-payload` and merged by `%post` (`chmod u+w` target dirs +
+  `cp -a --remove-destination` — some bases ship read-only
+  dirs/files). (2) transient `ESTALE`/extraction `ENOENT` races under
+  load → `build-app.slurm` retries once, then resubmit. Pass the def
+  content via `--export=DEFB64=$(base64 -w0 <def>)` so the job builds
+  exactly what was submitted (staged-def/regen races have happened), and
+  the common layer via `COMMONB64=$(tar czf - -C containers common |
+  base64 -w0)` — `build-app.slurm` extracts it to
+  `build/<app>/common-src/`, the def `%files` copies from there, and the
+  `%post` `VERSION` check fails the build if the copy is stale anyway.
+  Node-local Lustre caches have served hours-old `common/` files into
+  `%files` — fresh inodes are the only guarantee. Two more traps: (3)
+  **app SIF must never share its base's name** — an app published to
+  `sif/<app>.sif` that also `From:`s `sif/<app>.sif` rebuilds from its
+  own previous app image; `%files <dir> /opt/ood` then nests at
+  `/opt/ood/common/` (existing-dir semantics) and every subsequent
+  build is subtly wrong. Bases are named `bc_*`/`rshiny`/`datasci`/… —
+  `emit` in `gen.sh` must never use the app's own name. (4) **dangling
+  absolute symlinks** in `%files` sources (`env/bin/python ->
+  /opt/py311/…`) fail `cp: cannot stat` on the host — remove them from
+  the staged source and recreate with `ln -sf` in `%post` where the
+  target exists.
+  Publish to `/scratch/markov3/users/mxa1026/containers/sif/` via
+  atomic `.tmp` rename; promote to `/usr/local/ha/containers/markov3/`
+  for prod. Never `kill -9` an `apptainer build` whose `cwd` is under
+  `build/` — check the Slurm job is actually dead first (scancel
+  leaves unshare'd children briefly).

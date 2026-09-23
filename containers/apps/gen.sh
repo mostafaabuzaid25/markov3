@@ -5,7 +5,9 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 SIF=/scratch/markov3/users/mxa1026/containers/sif
+PAYLOAD=/scratch/markov3/users/mxa1026/containers/payload
 COMMON=/home/mxa1026/ondemand/dev/markov3/containers/common
+BUILDROOT=/scratch/markov3/users/mxa1026/containers/build
 
 emit() {  # emit <app> <base> <type:web|vnc> [extra-def-file]
   local app="$1" base="$2" type="$3" extra="${4:-}"
@@ -17,7 +19,19 @@ emit() {  # emit <app> <base> <type:web|vnc> [extra-def-file]
     echo "From: ${SIF}/${base}.sif"
     echo ""
     echo "%files"
-    echo "    ${COMMON} /opt/ood"
+    # The common layer is staged job-side at build/<app>/common-src/ by
+    # build-app.slurm from COMMONB64 (tar+base64 in the job env). Lustre has
+    # served hours-stale reads of $COMMON to compute nodes (a stale
+    # httpd.conf.template shipped once) — fresh inodes cannot be stale.
+    # The %post VERSION check below is the final guard.
+    echo "    ${BUILDROOT}/${app}/common-src/common /opt/ood"
+    if [ "$type" = web ]; then
+      # Apache payload is pre-staged on scratch by provision-apache.slurm —
+      # rpm unpack dies under unshare -Ur on Lustre (cpio ENOTTY), so web
+      # images never run dnf in %post. %files lands it at a staging path
+      # (%files cannot merge into /); %post merges it into the rootfs.
+      echo "    $PAYLOAD/apache/root /opt/apache-payload"
+    fi
     [ -f "$app/files.txt" ] && cat "$app/files.txt"
     [ -f "$app/backend.sh" ] && echo "    $PWD/$app/backend.sh /opt/app/start-backend.sh"
     echo ""
@@ -26,17 +40,20 @@ emit() {  # emit <app> <base> <type:web|vnc> [extra-def-file]
     echo "    mkdir -p /opt/ood/loading /opt/ood/bin /opt/ood/apache /etc/markov3 /opt/app"
     echo "    chmod +x /opt/ood/bin/*.sh /opt/ood/bin/markov-hostinfo /opt/ood/proxy.py 2>/dev/null || true"
     echo "    cp /opt/ood/bin/bashrc /etc/markov3/bashrc"
-    echo "    printf 'export MARKOV3_APP_NAME=%s\n' '$app' > /etc/profile.d/markov3-ood.sh 2>/dev/null || true"
+    # Stale Lustre reads have served hours-old common-layer files into
+    # %files. The expected VERSION is baked into the def itself, so a
+    # stale copy fails loudly here instead of shipping a bad image.
+    echo "    test \"\$(cat /opt/ood/VERSION 2>/dev/null)\" = '$(cat "$COMMON/VERSION")' || { echo 'FATAL: stale common layer'; exit 1; }"
     echo "    mkdir -p /etc/profile.d && printf 'export MARKOV3_APP_NAME=%s\n' '$app' > /etc/profile.d/markov3-ood.sh"
     if [ "$type" = web ]; then
-      # noscripts: rpm scriptlets (useradd/systemd-sysusers) abort the
-      # transaction under unshare -Ur fakeroot; httpd runs as the session
-      # user anyway. Verify files land, don't mask dnf output.
-      echo "    dnf install -y --setopt=tsflags=noscripts httpd mod_ssl procps-ng util-linux findutils less which bash-completion hostname"
-      echo "    rpm -q httpd mod_ssl >/dev/null || { echo 'FATAL: httpd/mod_ssl not installed'; exit 1; }"
-      echo "    mkdir -p /etc/httpd/run /var/log/httpd"
-      echo "    dnf clean all || true"
+      # Some bases ship read-only dirs/files at payload paths. Under unshare -Ur
+      # on Lustre, real-uid permission bits still apply — make target dirs
+      # writable and let cp unlink existing (possibly read-only) files first.
+      echo "    find /etc /usr /var -type d -exec chmod u+w {} + 2>/dev/null || true"
+      echo "    cp -a --remove-destination /opt/apache-payload/. / && rm -rf /opt/apache-payload"
+      echo "    test -x /usr/sbin/httpd || { echo 'FATAL: httpd missing from payload'; exit 1; }"
       echo "    test -f /etc/httpd/modules/mod_ssl.so || { echo 'FATAL: mod_ssl missing'; exit 1; }"
+      echo "    mkdir -p /etc/httpd/run /var/log/httpd"
     fi
     [ -f "$app/backend.sh" ] && echo "    chmod +x /opt/app/start-backend.sh"
     [ -f "$app/post.sh" ] && sed 's/^/    /' "$app/post.sh"
@@ -97,6 +114,12 @@ cat > vllm/files.txt <<EOF
 EOF
 cat > vllm/post.sh <<'EOF'
 rm -rf /opt/envs/{mlflow,ray,tensorboard,streamlit,labelstudio,galaxy,dask,gradio}
+# The env's python links point at the BASE image's /opt/py311 — dangling on
+# the build host, so they are removed from the source before %files (cp
+# cannot stat them) and recreated here where /opt/py311 resolves.
+ln -sf /opt/py311/bin/python /opt/envs/vllm/bin/python
+ln -sf python /opt/envs/vllm/bin/python3
+ln -sf python /opt/envs/vllm/bin/python3.11
 # venv scripts carry the scratch build prefix in their shebangs
 for f in /opt/envs/vllm/bin/*; do
     head -1 "$f" 2>/dev/null | grep -q '^#!.*vllm-runtime/env' && \
@@ -112,6 +135,11 @@ cat > galaxy/files.txt <<EOF
 EOF
 cat > galaxy/post.sh <<'EOF'
 rm -rf /opt/envs
+# Same /opt/py311 dangling-link fix as vllm — recreated in-image where the
+# target exists (the links were removed from the source tree pre-%files).
+ln -sf /opt/py311/bin/python /opt/galaxy/.venv/bin/python
+ln -sf python /opt/galaxy/.venv/bin/python3
+ln -sf python /opt/galaxy/.venv/bin/python3.11
 for f in /opt/galaxy/.venv/bin/*; do
     head -1 "$f" 2>/dev/null | grep -q '^#!.*galaxy-runtime' && \
         sed -i '1s|.*|#!/opt/galaxy/.venv/bin/python|' "$f"
@@ -135,9 +163,18 @@ cat > idep/files.txt <<EOF
     $R/idep-runtime/data113 /opt/idep-db/data113
 EOF
 mkdir -p start
+# start: dest must NOT collide with the stale /opt/apps/start dir baked into
+# the rshiny base — %files merges into existing dirs (cp semantics), so a
+# fresh path keeps the layout deterministic.
 cat > start/files.txt <<EOF
-    $R/start-runtime/repo /opt/apps/start
+    $R/start-runtime/repo /opt/apps/start-src
     $R/rshiny-runtime/lib /opt/rshiny/lib/R/library
+    # janitor+snakecase were added to the lib after the tree was staged;
+    # compute nodes keep serving the lib/ dir listing without them. Copy
+    # by explicit path — a direct %files source never consults the parent
+    # dir listing.
+    $R/rshiny-runtime/lib/janitor /opt/rshiny/lib/R/library/janitor
+    $R/rshiny-runtime/lib/snakecase /opt/rshiny/lib/R/library/snakecase
 EOF
 mkdir -p shinygo   # data104b (23G) stays a read-only shared-scratch bind — see README
 
@@ -184,7 +221,7 @@ EOF
 mkdir -p fiji
 cat > fiji/post.sh <<'EOF'
 rm -rf /opt/envs
-test -x /opt/fiji/Fiji.app/ImageJ-linux64 || { echo 'FATAL: Fiji missing'; exit 1; }
+test -x /opt/fiji/ImageJ-linux64 || { echo 'FATAL: Fiji missing'; exit 1; }
 EOF
 
 # ---------- emit all ----------
@@ -208,11 +245,11 @@ emit radiant         rshiny         web
 emit example_shiny   rshiny         web
 emit openwebui       rhel9-ollama   web
 emit chatoss         rhel9-ollama   web
-emit codeserver      codeserver     web
+emit codeserver      bc_codeserver  web
 emit jupyter         bc_jupyter     web
 emit rstudio         bc_rstudio-fixed web
-emit pluto           pluto          web
-emit spark           spark          web
+emit pluto           bc_pluto       web
+emit spark           bc_spark       web
 emit cops            rhel9-xfce     web
 
 # vnc apps (XFCE kiosk + loading window + wmctrl gate)
@@ -221,7 +258,7 @@ emit relion          imaging        vnc
 emit napari          imaging        vnc
 emit cellprofiler    imaging        vnc
 emit fiji            imaging        vnc
-emit paraview        paraview       vnc
+emit paraview        bc_paraview    vnc
 emit ansys_workbench rhel9-xfce     vnc
 emit chimerax        rhel9-xfce     vnc
 emit mathematica     rhel9-xfce     vnc

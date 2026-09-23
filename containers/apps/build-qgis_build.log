@@ -1,4 +1,4 @@
-== build start: 2026-09-22T22:04:59-04:00 name=qgis ==
+== build start: 2026-09-22T23:26:33-04:00 name=qgis ==
 WARNING: No default remote in use, falling back to default keyserver: https://keys.openpgp.org
 INFO:    Starting build...
 INFO:    Verifying bootstrap image /scratch/markov3/users/mxa1026/containers/sif/imaging.sif
@@ -8,7 +8,6 @@ INFO:    Running post scriptlet
 + mkdir -p /opt/ood/loading /opt/ood/bin /opt/ood/apache /etc/markov3 /opt/app
 + chmod +x /opt/ood/bin/gen-cert.sh /opt/ood/bin/start-web.sh /opt/ood/bin/supervise.sh /opt/ood/bin/vnc-loading.sh /opt/ood/bin/markov-hostinfo /opt/ood/proxy.py
 + cp /opt/ood/bin/bashrc /etc/markov3/bashrc
-+ printf 'export MARKOV3_APP_NAME=%s\n' qgis
 + mkdir -p /etc/profile.d
 + printf 'export MARKOV3_APP_NAME=%s\n' qgis
 + export MAMBA_ROOT_PREFIX=/opt/mamba
@@ -17,14 +16,15 @@ INFO:    Running post scriptlet
 + rm -rf /opt/envs/qgis
 + /usr/local/bin/micromamba create -y -p /opt/envs/qgis -c conda-forge qgis
 Fetch Shard Index for conda-forge/linux-64                                                      ⧖ Starting
-Fetch Shard Index for conda-forge/linux-64                                                ✔ Done (0.1 sec)
+Fetch Shard Index for conda-forge/linux-64                                                ✔ Done (0.4 sec)
 Fetch Shard Index for conda-forge/noarch                                                        ⧖ Starting
 Fetch Shard Index for conda-forge/noarch                                                  ✔ Done (0.4 sec)
 Fetching and Parsing Packages' Shards                                                           ⧖ Starting
-Fetching and Parsing Packages' Shards                                                    ✔ Done (20.6 sec)
+Fetching and Parsing Packages' Shards                                                    ✔ Done (69.3 sec)
 
 Resolving Environment                                                                           ⧖ Starting
-Resolving Environment                                                                     ✔ Done (2.9 sec)
+Resolving Environment                                                                     ✔ Done (2.7 sec)
+error    libmamba Could not create directory '/root/.mamba/pkgs': Permission denied
 
 Transaction
 
@@ -404,8 +404,8 @@ Linking libzlib-1.3.2-h25fd6f3_3
 Linking libglvnd-1.7.0-ha4b6fd6_5
 Linking libgomp-16.2.0-he0feb66_5
 Linking libopentelemetry-cpp-headers-1.27.0-ha770c72_1
-Linking eigen-5.0.1-h19c2612_3
 Linking nlohmann_json-3.12.0-h54a6638_2
+Linking eigen-5.0.1-h19c2612_3
 Linking eigen-abi-5.0.1.80-hf414acd_3
 Linking zstd-1.5.7-hb78ec9c_7
 Linking zlib-1.3.2-h25fd6f3_3
@@ -488,8 +488,8 @@ Linking libvorbis-1.3.7-h54a6638_2
 Linking libflac-1.5.0-he200343_1
 Linking mpg123-1.33.7-h877a99e_1
 Linking nspr-4.40-h29cc59b_0
-Linking draco-1.5.7-h171cf75_1
 Linking gflags-2.3.1-h54a6638_0
+Linking draco-1.5.7-h171cf75_1
 Linking libaec-1.1.5-h088129d_0
 Linking lz4-c-1.10.0-hee9eb32_2
 Linking lerc-4.2.0-hdb68285_0
@@ -615,8 +615,8 @@ Linking font-ttf-source-code-pro-2.038-h77eed37_0
 Linking font-ttf-ubuntu-0.83-h77eed37_3
 Linking ca-certificates-2026.7.22-hbd8a1cb_0
 Linking poppler-data-0.4.12-hd8ed1ab_0
-Linking mpi-1.0.1-openmpi
 Linking _x86_64-microarch-level-4-3_x86_64_v4
+Linking mpi-1.0.1-openmpi
 Linking fonts-conda-forge-1-hc364b38_1
 Linking fonts-conda-ecosystem-1-0
 Linking orc-2.3.1-h443056b_0
@@ -637,8 +637,8 @@ Linking krb5-1.22.2-hbc21106_2
 Linking python-3.14.7-hcd007b5_106_cp314
 Linking libbtf-2.3.2-h32481e8_7100102
 Linking libldl-3.3.2-h32481e8_7100102
-Linking libamd-3.3.3-haaf9dc3_7100102
 Linking libcamd-3.3.3-h32481e8_7100102
+Linking libamd-3.3.3-haaf9dc3_7100102
 Linking libcolamd-3.3.4-h32481e8_7100102
 Linking libccolamd-3.3.4-h32481e8_7100102
 Linking librbio-4.3.4-h32481e8_7100102
@@ -698,8 +698,8 @@ Linking openldap-2.6.13-hbde042b_0
 Linking prometheus-cpp-1.3.0-h26ae035_1
 Linking hdf5-1.14.6-nompi_h19486de_110
 Linking azure-core-cpp-1.16.3-h206d751_0
-Linking poppler-26.07.0-he594abd_3
 Linking cfitsio-4.6.4-hab81a10_1
+Linking poppler-26.07.0-he594abd_3
 Linking proj-9.8.1-he0df7b0_0
 Linking libklu-2.3.5-hf24d653_7100102
 Linking libspqr-4.3.4-h852d39f_7100102
@@ -730,26 +730,26 @@ Linking libgoogle-cloud-storage-3.8.0-hdbdcf42_0
 Linking azure-storage-files-datalake-cpp-12.16.0-h1f05bef_1
 Linking libgdal-hdf5-3.13.3-h4b4a346_1
 Linking libpdal-core-2.10.2-h074c466_4
-Linking libgdal-hdf4-3.13.3-h79506db_1
-Linking libgdal-jp2openjpeg-3.13.3-hdcacc8a_1
-Linking libgdal-pdf-3.13.3-h6ac0cc8_1
-Linking libgdal-pg-3.13.3-h561a2d8_1
-Linking libgdal-xls-3.13.3-hdcacc8a_1
 Linking libgdal-adbc-3.13.3-hdcacc8a_1
-Linking libgdal-postgisraster-3.13.3-h561a2d8_1
-Linking libgdal-grib-3.13.3-h6cf191a_1
 Linking libgdal-fits-3.13.3-he67938d_1
+Linking libgdal-jp2openjpeg-3.13.3-hdcacc8a_1
+Linking libgdal-pg-3.13.3-h561a2d8_1
+Linking libgdal-pdf-3.13.3-h6ac0cc8_1
+Linking libgdal-grib-3.13.3-h6cf191a_1
+Linking libgdal-xls-3.13.3-hdcacc8a_1
+Linking libgdal-postgisraster-3.13.3-h561a2d8_1
+Linking libgdal-hdf4-3.13.3-h79506db_1
 Linking gdal-3.13.3-np2py314h8c49085_1
 Linking ceres-solver-2.2.0-cpugplh3250042_211
 Linking aws-sdk-cpp-1.11.833-hc7390e0_9
 Linking libgdal-kea-3.13.3-h4b4a346_1
-Linking libpdal-e57-2.10.2-ha509653_4
-Linking libpdal-nitf-2.10.2-h9505d29_4
-Linking libpdal-draco-2.10.2-h5e7db85_4
 Linking libpdal-cpd-2.10.2-h5e7db85_4
+Linking libpdal-e57-2.10.2-ha509653_4
+Linking libpdal-draco-2.10.2-h5e7db85_4
+Linking libpdal-nitf-2.10.2-h9505d29_4
 Linking libpdal-icebridge-2.10.2-h5e7db85_4
-Linking libgdal-netcdf-3.13.3-hf032058_1
 Linking libpdal-pgpointcloud-2.10.2-h0eee011_4
+Linking libgdal-netcdf-3.13.3-hf032058_1
 Linking libpdal-trajectory-2.10.2-h3527d10_4
 Linking tiledb-2.30.1-h9482e22_21
 Linking libarrow-25.0.0-hcc2f0d9_4_cpu
@@ -1178,10 +1178,6 @@ Cleaning lock files..
   zlib-ng-2.3.3-hce19668_1.conda                               124kB
   zstd-1.5.7-hb78ec9c_7.conda                                  601kB
 
-  /root/.mamba/pkgs
-──────────────────────────────────────────────────────────────────────
-
-
   
 ──────────────────────────────────────────────────────────────────────
 
@@ -1540,10 +1536,6 @@ Cleaning tarballs..
   zlib-ng-2.3.3-hce19668_1                               330kB
   zstd-1.5.7-hb78ec9c_7                                    2MB
 
-  /root/.mamba/pkgs
-────────────────────────────────────────────────────────────────
-
-
   
 ────────────────────────────────────────────────────────────────
 
@@ -1553,7 +1545,7 @@ INFO:    Adding labels
 INFO:    Adding environment to container
 INFO:    Adding runscript
 INFO:    Creating SIF file...
-                        INFO:    Build complete: qgis.sif
+INFO:    Build complete: qgis.sif
 == deployed: /scratch/markov3/users/mxa1026/containers/sif/qgis.sif ==
--rwxr-xr-x 1 mxa1026 hpcadmin 1845686272 Sep 22 22:08 /scratch/markov3/users/mxa1026/containers/sif/qgis.sif
-== build done: 2026-09-22T22:09:47-04:00 ==
+-rwxr-xr-x 1 mxa1026 hpcadmin 1845690368 Sep 23 04:28 /scratch/markov3/users/mxa1026/containers/sif/qgis.sif
+== build done: 2026-09-23T04:55:18-04:00 ==

@@ -4,17 +4,17 @@ Bootstrap: localimage
 From: /scratch/markov3/users/mxa1026/containers/sif/imaging.sif
 
 %files
-    /home/mxa1026/ondemand/dev/markov3/containers/common /opt/ood
+    /scratch/markov3/users/mxa1026/containers/build/fiji/common-src/common /opt/ood
 
 %post
     set -e
     mkdir -p /opt/ood/loading /opt/ood/bin /opt/ood/apache /etc/markov3 /opt/app
     chmod +x /opt/ood/bin/*.sh /opt/ood/bin/markov-hostinfo /opt/ood/proxy.py 2>/dev/null || true
     cp /opt/ood/bin/bashrc /etc/markov3/bashrc
-    printf 'export MARKOV3_APP_NAME=%s\n' 'fiji' > /etc/profile.d/markov3-ood.sh 2>/dev/null || true
+    test "$(cat /opt/ood/VERSION 2>/dev/null)" = 'v3-readyfix-20260923' || { echo 'FATAL: stale common layer'; exit 1; }
     mkdir -p /etc/profile.d && printf 'export MARKOV3_APP_NAME=%s\n' 'fiji' > /etc/profile.d/markov3-ood.sh
     rm -rf /opt/envs
-    test -x /opt/fiji/Fiji.app/ImageJ-linux64 || { echo 'FATAL: Fiji missing'; exit 1; }
+    test -x /opt/fiji/ImageJ-linux64 || { echo 'FATAL: Fiji missing'; exit 1; }
 
 %environment
     export MARKOV3_APP_NAME=fiji

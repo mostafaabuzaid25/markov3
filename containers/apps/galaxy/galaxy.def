@@ -4,7 +4,8 @@ Bootstrap: localimage
 From: /scratch/markov3/users/mxa1026/containers/sif/datasci.sif
 
 %files
-    /home/mxa1026/ondemand/dev/markov3/containers/common /opt/ood
+    /scratch/markov3/users/mxa1026/containers/build/galaxy/common-src/common /opt/ood
+    /scratch/markov3/users/mxa1026/containers/payload/apache/root /opt/apache-payload
     /scratch/markov3/users/galaxy-runtime/galaxy /opt/galaxy
     /home/mxa1026/ondemand/dev/markov3/containers/apps/galaxy/backend.sh /opt/app/start-backend.sh
 
@@ -13,15 +14,20 @@ From: /scratch/markov3/users/mxa1026/containers/sif/datasci.sif
     mkdir -p /opt/ood/loading /opt/ood/bin /opt/ood/apache /etc/markov3 /opt/app
     chmod +x /opt/ood/bin/*.sh /opt/ood/bin/markov-hostinfo /opt/ood/proxy.py 2>/dev/null || true
     cp /opt/ood/bin/bashrc /etc/markov3/bashrc
-    printf 'export MARKOV3_APP_NAME=%s\n' 'galaxy' > /etc/profile.d/markov3-ood.sh 2>/dev/null || true
+    test "$(cat /opt/ood/VERSION 2>/dev/null)" = 'v3-readyfix-20260923' || { echo 'FATAL: stale common layer'; exit 1; }
     mkdir -p /etc/profile.d && printf 'export MARKOV3_APP_NAME=%s\n' 'galaxy' > /etc/profile.d/markov3-ood.sh
-    dnf install -y --setopt=tsflags=noscripts httpd mod_ssl procps-ng util-linux findutils less which bash-completion hostname
-    rpm -q httpd mod_ssl >/dev/null || { echo 'FATAL: httpd/mod_ssl not installed'; exit 1; }
-    mkdir -p /etc/httpd/run /var/log/httpd
-    dnf clean all || true
+    find /etc /usr /var -type d -exec chmod u+w {} + 2>/dev/null || true
+    cp -a --remove-destination /opt/apache-payload/. / && rm -rf /opt/apache-payload
+    test -x /usr/sbin/httpd || { echo 'FATAL: httpd missing from payload'; exit 1; }
     test -f /etc/httpd/modules/mod_ssl.so || { echo 'FATAL: mod_ssl missing'; exit 1; }
+    mkdir -p /etc/httpd/run /var/log/httpd
     chmod +x /opt/app/start-backend.sh
     rm -rf /opt/envs
+    # Same /opt/py311 dangling-link fix as vllm — recreated in-image where the
+    # target exists (the links were removed from the source tree pre-%files).
+    ln -sf /opt/py311/bin/python /opt/galaxy/.venv/bin/python
+    ln -sf python /opt/galaxy/.venv/bin/python3
+    ln -sf python /opt/galaxy/.venv/bin/python3.11
     for f in /opt/galaxy/.venv/bin/*; do
         head -1 "$f" 2>/dev/null | grep -q '^#!.*galaxy-runtime' && \
             sed -i '1s|.*|#!/opt/galaxy/.venv/bin/python|' "$f"

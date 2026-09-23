@@ -4,7 +4,7 @@ Bootstrap: localimage
 From: /scratch/markov3/users/mxa1026/containers/sif/imaging.sif
 
 %files
-    /home/mxa1026/ondemand/dev/markov3/containers/common /opt/ood
+    /scratch/markov3/users/mxa1026/containers/build/relion/common-src/common /opt/ood
     /scratch/markov3/users/relion-runtime /opt/relion
     /scratch/markov3/users/relion-runtime/himena-env/himena /opt/envs/himena
 
@@ -13,7 +13,7 @@ From: /scratch/markov3/users/mxa1026/containers/sif/imaging.sif
     mkdir -p /opt/ood/loading /opt/ood/bin /opt/ood/apache /etc/markov3 /opt/app
     chmod +x /opt/ood/bin/*.sh /opt/ood/bin/markov-hostinfo /opt/ood/proxy.py 2>/dev/null || true
     cp /opt/ood/bin/bashrc /etc/markov3/bashrc
-    printf 'export MARKOV3_APP_NAME=%s\n' 'relion' > /etc/profile.d/markov3-ood.sh 2>/dev/null || true
+    test "$(cat /opt/ood/VERSION 2>/dev/null)" = 'v3-readyfix-20260923' || { echo 'FATAL: stale common layer'; exit 1; }
     mkdir -p /etc/profile.d && printf 'export MARKOV3_APP_NAME=%s\n' 'relion' > /etc/profile.d/markov3-ood.sh
     rm -rf /opt/envs/{cellprofiler,napari,qgis} /opt/fiji
     rm -rf /opt/relion/himena-env   # copied separately to /opt/envs/himena

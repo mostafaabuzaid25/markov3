@@ -1,4 +1,4 @@
-== build start: 2026-09-22T21:58:10-04:00 name=fiji ==
+== build start: 2026-09-22T22:21:05-04:00 name=fiji ==
 WARNING: No default remote in use, falling back to default keyserver: https://keys.openpgp.org
 INFO:    Starting build...
 INFO:    Verifying bootstrap image /scratch/markov3/users/mxa1026/containers/sif/imaging.sif
@@ -8,11 +8,15 @@ INFO:    Running post scriptlet
 + mkdir -p /opt/ood/loading /opt/ood/bin /opt/ood/apache /etc/markov3 /opt/app
 + chmod +x /opt/ood/bin/gen-cert.sh /opt/ood/bin/start-web.sh /opt/ood/bin/supervise.sh /opt/ood/bin/vnc-loading.sh /opt/ood/bin/markov-hostinfo /opt/ood/proxy.py
 + cp /opt/ood/bin/bashrc /etc/markov3/bashrc
-+ printf 'export MARKOV3_APP_NAME=%s\n' fiji
 + mkdir -p /etc/profile.d
 + printf 'export MARKOV3_APP_NAME=%s\n' fiji
 + rm -rf /opt/envs
-+ test -x /opt/fiji/Fiji.app/ImageJ-linux64
-+ echo 'FATAL: Fiji missing'
-FATAL: Fiji missing
-+ exit 1
++ test -x /opt/fiji/ImageJ-linux64
+INFO:    Adding labels
+INFO:    Adding environment to container
+INFO:    Adding runscript
+INFO:    Creating SIF file...
+INFO:    Build complete: fiji.sif
+== deployed: /scratch/markov3/users/mxa1026/containers/sif/fiji.sif ==
+-rwxr-xr-x 1 mxa1026 hpcadmin 1650143232 Sep 23 01:30 /scratch/markov3/users/mxa1026/containers/sif/fiji.sif
+== build done: 2026-09-23T01:59:52-04:00 ==

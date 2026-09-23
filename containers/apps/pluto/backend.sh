@@ -1,5 +1,5 @@
 #!/bin/bash
-export JULIA_DEPOT_PATH="${JULIA_DEPOT_PATH:-$APP_STORE/julia-depot:/opt/pluto/pluto-depot}"
+export JULIA_DEPOT_PATH="${JULIA_DEPOT_PATH:-$APP_STORE/julia-depot:/opt/pluto-depot}"
 mkdir -p "$APP_STORE/julia-depot"
 exec /opt/pluto/bin/julia -e "
 using Pluto

@@ -17,6 +17,7 @@ import sys
 REMOTE_HOST = os.environ.get("REMOTE_HOST", "192.168.216.44")
 REMOTE_PORT = int(os.environ.get("REMOTE_PORT", "443"))
 LOCAL_PORT = int(os.environ["PORT"])
+BIND_HOST = os.environ.get("BIND_HOST", "0.0.0.0")
 
 # Allow the COPS self-signed/untrusted certificate.
 SSL_CONTEXT = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
@@ -227,9 +228,9 @@ class ProxyHandler(http.server.BaseHTTPRequestHandler):
         pass
 
 
-server = http.server.ThreadingHTTPServer(("0.0.0.0", LOCAL_PORT), ProxyHandler)
+server = http.server.ThreadingHTTPServer((BIND_HOST, LOCAL_PORT), ProxyHandler)
 server.allow_reuse_address = True
 server.request_queue_size = 128
-print(f"COPS HTTP/WS proxy on 0.0.0.0:{LOCAL_PORT} -> https://{REMOTE_HOST}:{REMOTE_PORT}",
+print(f"COPS HTTP/WS proxy on {BIND_HOST}:{LOCAL_PORT} -> https://{REMOTE_HOST}:{REMOTE_PORT}",
       flush=True)
 server.serve_forever()

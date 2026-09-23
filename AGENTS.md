@@ -158,15 +158,15 @@ Location: `/home/mxa1026/ondemand/dev/markov3/cops`
 
 ### 4.1 What it does
 
-COPS is an existing HTTPS web service running at `192.168.216.44:443`. The OOD app launches a small Slurm job on Markov, starts a Python reverse proxy inside the `rhel9-xfce` container, and exposes the service through the OOD `/rnode/` reverse proxy.
+COPS is an existing HTTPS web service running at `192.168.216.44:443`. The OOD app runs the **standard 3-port chain** in its own `cops.sif`: the *backend* is the baked Python reverse proxy (`/opt/app/cops-proxy.py`) bound to `127.0.0.1:$BACKEND_PORT` forwarding to the remote service; the common layer adds Apache TLS + the OOD-facing proxy + loading gate in front.
 
 ### 4.2 File responsibilities
 
 - `form.yml.erb` — minimal form; no user-configurable fields. The form is hidden from the user and submits immediately.
-- `submit.yml.erb` — Slurm request and `batch_connect script_wrapper` that launches the Singularity container.
-- `template/before.sh.erb` — sets `host`, `port`, `PORT`, `REMOTE_HOST`, `REMOTE_PORT`, and makes `script.sh` executable.
-- `template/script.sh.erb` — runs `python3 "$PWD/proxy.py"` inside the container.
-- `template/proxy.py` — the reverse proxy.
+- `submit.yml.erb` — Slurm request and `batch_connect script_wrapper` that launches `cops.sif`.
+- `template/before.sh.erb` — standard 3-port allocation (`OOD_PORT`/`TLS_PORT`/`BACKEND_PORT`, `port=$OOD_PORT`) plus `REMOTE_HOST`/`REMOTE_PORT` for the backend.
+- `template/script.sh.erb` — standard web script: `exec /opt/ood/bin/start-web.sh` with `APP_NAME=cops`.
+- `template/proxy.py` — the reverse proxy, baked at `/opt/app/cops-proxy.py`; honors `BIND_HOST` (backend sets `127.0.0.1`).
 - `view.html.erb` — connect button linking to `/rnode/<%= host %>/<%= port %>/`.
 - `manifest.yml` — OOD app metadata.
 - `info.html.erb` — optional info shown while the job is starting.
@@ -175,8 +175,10 @@ COPS is an existing HTTPS web service running at `192.168.216.44:443`. The OOD a
 
 ```sh
 export host=$(hostname)
-export port=$(find_port "${host}")
-export PORT="${port}"
+export OOD_PORT=$(find_port "${host}")
+export TLS_PORT=$(find_port "${host}" ${OOD_PORT})
+export BACKEND_PORT=$(find_port "${host}" ${OOD_PORT} ${TLS_PORT})
+export port="${OOD_PORT}"
 export REMOTE_HOST="192.168.216.44"
 export REMOTE_PORT="443"
 chmod +x "${PWD}/script.sh" 2>/dev/null || true
@@ -187,16 +189,17 @@ chmod +x "${PWD}/script.sh" 2>/dev/null || true
 ### 4.4 `script.sh.erb`
 
 ```sh
-echo "$(date): Compute node $(hostname)"
-echo "$(date): Starting Python TLS proxy on port ${PORT} -> https://${REMOTE_HOST:-192.168.216.44}:${REMOTE_PORT:-443}"
-python3 "$PWD/proxy.py"
+export APP_NAME="cops"
+export APP_STORE="/scratch/markov3/users/${USER}/apps/cops"
+export APP_BACKEND_CMD="/opt/app/start-backend.sh"
+exec /opt/ood/bin/start-web.sh
 ```
 
 ### 4.5 `template/proxy.py`
 
 A standard-library Python HTTP/HTTPS reverse proxy. It:
 
-- Binds to `0.0.0.0:$PORT` using `http.server.ThreadingHTTPServer`.
+- Binds to `$BIND_HOST:$PORT` using `http.server.ThreadingHTTPServer` (`BIND_HOST` defaults `0.0.0.0`; the baked backend sets `127.0.0.1` since Apache TLS sits in front).
 - Strips `/rnode/<host>/<port>/` or `/node/<host>/<port>/` from incoming request paths.
 - Rewrites the `Host` header to the upstream COPS host (`192.168.216.44:443`).
 - Uses an unverified TLS context (`check_hostname=False, verify_mode=CERT_NONE`) because the COPS service uses an internal/self-signed certificate.
@@ -210,6 +213,7 @@ Proxy target defaults:
 ```python
 REMOTE_HOST = os.environ.get("REMOTE_HOST", "192.168.216.44")
 REMOTE_PORT = int(os.environ.get("REMOTE_PORT", "443"))
+BIND_HOST = os.environ.get("BIND_HOST", "0.0.0.0")   # backend sets 127.0.0.1
 ```
 
 ### 4.6 COPS known issues and lessons
@@ -365,7 +369,7 @@ Location: `/home/mxa1026/ondemand/dev/markov3/chatoss`
 
 ChatOSS (Tauri/WebKitGTK desktop AI chat client) as an OOD **VNC desktop** app — `template: "vnc"`, kiosk-style: the app is the foreground process, maximized; closing it ends the session.
 
-- **Image:** `/usr/local/ha/containers/fedora42-xfce.sif`, built from `containers/fedora42-xfce/fedora42-xfce.def` via `sbatch containers/fedora42-xfce/build.slurm`. **Fedora, not RHEL 9** — the ChatOSS RPM links `libwebkit2gtk-4.1.so.0`/`libsoup-3.0.so.0`, and RHEL 9's repos (AppStream/BaseOS/CRB/EPEL, verified) carry only the older `webkit2gtk3` 4.0 API. Fedora 42 ships `webkit2gtk4.1` natively. The image is a minimal kiosk XFCE stack (`xfwm4`/`xfsettingsd`/`xfconf`/`xfdesktop`/`wmctrl`, no panel) + TurboVNC/websockify + the checksum-verified RPM baked in. Build in Slurm's node-local `$TMPDIR` — `--fakeroot` rpm unpack fails on /scratch.
+- **Image:** `/usr/local/ha/containers/fedora42-xfce.sif`, built from `containers/fedora42-xfce/fedora42-xfce.def` via `sbatch containers/fedora42-xfce/build.slurm`. **Fedora, not RHEL 9** — the ChatOSS RPM links `libwebkit2gtk-4.1.so.0`/`libsoup-3.0.so.0`, and RHEL 9's repos (AppStream/BaseOS/CRB/EPEL, verified) carry only the older `webkit2gtk3` 4.0 API. Fedora 42 ships `webkit2gtk4.1` natively. The image is a minimal kiosk XFCE stack (`xfwm4`/`xfsettingsd`/`xfconf`/`xfdesktop`/`wmctrl`, no panel) + TurboVNC/websockify + the checksum-verified RPM baked in. Builds use scratch workspaces (site policy — no node-local TMPDIR builds, no SSH debugging). Note: `rpm`/`dnf` *transaction* payload unpack fails `cpio: ENOTTY` under `unshare -Ur` on Lustre — use `rpm2cpio | cpio` payload extraction or a staged file tree instead.
 - **RPM, not AppImage:** pinned artifact `ChatOSS-1.26.5-1.x86_64.rpm` (SHA-256 `1950ce80…a472d`). Its binary needs only **GLIBC_2.34, no GLIBCXX** — RHEL 9-native; it links the *system* `libwebkit2gtk-4.1.so.0`/`libgtk-3.so.0`. The earlier `GLIBC_2.35`/`GLIBCXX_3.4.30` failures came from the AppImage's *bundled Ubuntu* libs. **Never** patch host glibc/libstdc++ or use `LD_LIBRARY_PATH` hacks.
 - **Payload extraction, not install:** `rpm2cpio | cpio`, checksum-verified — into the image at build time (`/usr/bin/chat-oss`), or per-user as fallback. No rpm db, no root, no host changes.
 - **Per-user fallback / version-override:** `~/.local/share/ondemand/chatoss/` (symlink → `/scratch/markov3/users/$USER/chatoss`; $HOME quota is small). Layout: `versions/<v>/root/` (payload + `.complete`), `current` symlink, `cache/` (RPM), `data|config/` (XDG), `env/`, `state/`, `logs/`. Resolution: image `chat-oss` → extracted `versions/<v>/root` → download+sha256+extract under `flock` (atomic `.tmp`→rename). Bump `CHATOSS_VERSION`/`CHATOSS_SHA256` in `script.sh.erb` to roll out a release.

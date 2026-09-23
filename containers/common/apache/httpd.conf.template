@@ -56,12 +56,17 @@ RewriteEngine on
 RewriteCond "@@RUN@@/ready" !-f
 RewriteRule !^/__ood_ready$ /index.html [PT,L]
 
-# Ready: proxy everything, WebSockets via ws:// so the upgrade is relayed.
+# Ready: proxy everything EXCEPT /__ood_ready (it must keep answering
+# 200 from the marker — otherwise the loading page can never observe the
+# transition; a proxied 404 from the backend would pin users on loading).
+# WebSockets via ws:// so the upgrade is relayed.
 RewriteCond "@@RUN@@/ready" -f
 RewriteCond %{HTTP:Upgrade} =websocket [NC]
+RewriteCond %{REQUEST_URI} !^/__ood_ready$
 RewriteRule ^/(.*)$ ws://127.0.0.1:@@BACKEND_PORT@@/$1 [P,L]
 
 RewriteCond "@@RUN@@/ready" -f
+RewriteCond %{REQUEST_URI} !^/__ood_ready$
 RewriteRule ^/(.*)$ http://127.0.0.1:@@BACKEND_PORT@@/$1 [P,L]
 
 ProxyPassReverse / http://127.0.0.1:@@BACKEND_PORT@@/

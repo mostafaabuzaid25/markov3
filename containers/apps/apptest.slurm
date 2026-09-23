@@ -13,7 +13,8 @@ SIF=/scratch/markov3/users/mxa1026/containers/sif/${APP}.sif
 WORK=/scratch/markov3/users/mxa1026/apptest-${APP}-${SLURM_JOB_ID}
 mkdir -p "$WORK"
 cd "$WORK"
-export host=$(hostname)
+# hostname(1) is not guaranteed in the job env — prefer Slurm's node name.
+export host="${SLURMD_NODENAME:-$(hostname 2>/dev/null || cat /proc/sys/kernel/hostname)}"
 
 # --- emulate OOD before.sh: three unique ports + session dir ---
 port=4$((RANDOM % 5000 + 1000))
@@ -38,6 +39,8 @@ chmod +x script.sh
 # jupyter-family: before.sh normally renders config.py — emulate the bits
 # script.sh depends on (CONFIG_FILE, SERVER_TYPE, NOTEBOOK_ROOT).
 if [ "$APP" = jupyter ] || [ "$APP" = spark ]; then
+    # the crude ERB strip turned SERVER_TYPE's default into "test"
+    sed -i 's/^export SERVER_TYPE=.*/export SERVER_TYPE="lab"/' script.sh
     export CONFIG_FILE="$WORK/config.py" SERVER_TYPE=lab NOTEBOOK_ROOT="$WORK"
     cat > "$CONFIG_FILE" <<PYEOF
 c.NotebookApp.ip = '127.0.0.1'
@@ -53,7 +56,8 @@ PYEOF
 fi
 
 # --- run inside the app SIF ---
-export APPTAINER_BIND="$WORK,$HOME,/scratch,$TMPDIR"
+# HOME is already $WORK — bind it once plus scratch + TMPDIR (session runtime state).
+export APPTAINER_BIND="$WORK,/scratch,$TMPDIR"
 echo "== apptest: $APP sif=$SIF work=$WORK ports=$OOD_PORT/$TLS_PORT/$BACKEND_PORT =="
 "$APPT" exec "$SIF" bash -c '
     set -e
@@ -79,13 +83,22 @@ echo "== apptest: $APP sif=$SIF work=$WORK ports=$OOD_PORT/$TLS_PORT/$BACKEND_PO
     done
     echo "ready: ${ready:-TIMEOUT} after ~$((i/2))s"
     if [ -n "$ready" ]; then
-        # post-ready: the real app must answer through the whole chain
-        code=$(curl -sS -o '"$WORK"'/page.out -w "%{http_code}" "http://127.0.0.1:'"$OOD_PORT"'/" || true)
+        # post-ready: the real app must answer through the whole chain.
+        # jupyter-family serves only under its base_url (/node/HOST/PORT/);
+        # everything else answers at /.
+        APP_PATH="/"
+        [ "'"$APP"'" = jupyter ] || [ "'"$APP"'" = spark ] && APP_PATH="/node/'"$host"'/'"$port"'/"
+        code=$(curl -sS -o '"$WORK"'/page.out -w "%{http_code}" "http://127.0.0.1:'"$OOD_PORT"'$APP_PATH" || true)
         echo "app-through-chain HTTP: $code"
         [ "$code" = 200 ] || [ "$code" = 302 ] && echo "RESULT: PASS" || echo "RESULT: FAIL(http=$code)"
     else
         echo "RESULT: FAIL(no-ready)"
     fi
     tail -40 '"$WORK"'/session.log
+    # inner service logs (backend/httpd/proxy) land under $TMPDIR/markov3-ood,
+    # which is the bind-mounted host $TMPDIR — readable after the session dies.
+    for f in '"$TMPDIR"'/markov3-ood/logs/*.log; do
+        [ -f "$f" ] && { echo "--- $f"; tail -15 "$f"; }
+    done
     kill $SESS 2>/dev/null; sleep 2; kill -9 $SESS 2>/dev/null
 ' 2>&1 | tee "$WORK/test.log"

@@ -4,7 +4,8 @@ Bootstrap: localimage
 From: /scratch/markov3/users/mxa1026/containers/sif/bc_jupyter.sif
 
 %files
-    /home/mxa1026/ondemand/dev/markov3/containers/common /opt/ood
+    /scratch/markov3/users/mxa1026/containers/build/jupyter/common-src/common /opt/ood
+    /scratch/markov3/users/mxa1026/containers/payload/apache/root /opt/apache-payload
     /home/mxa1026/ondemand/dev/markov3/containers/apps/jupyter/backend.sh /opt/app/start-backend.sh
 
 %post
@@ -12,13 +13,13 @@ From: /scratch/markov3/users/mxa1026/containers/sif/bc_jupyter.sif
     mkdir -p /opt/ood/loading /opt/ood/bin /opt/ood/apache /etc/markov3 /opt/app
     chmod +x /opt/ood/bin/*.sh /opt/ood/bin/markov-hostinfo /opt/ood/proxy.py 2>/dev/null || true
     cp /opt/ood/bin/bashrc /etc/markov3/bashrc
-    printf 'export MARKOV3_APP_NAME=%s\n' 'jupyter' > /etc/profile.d/markov3-ood.sh 2>/dev/null || true
+    test "$(cat /opt/ood/VERSION 2>/dev/null)" = 'v3-readyfix-20260923' || { echo 'FATAL: stale common layer'; exit 1; }
     mkdir -p /etc/profile.d && printf 'export MARKOV3_APP_NAME=%s\n' 'jupyter' > /etc/profile.d/markov3-ood.sh
-    dnf install -y --setopt=tsflags=noscripts httpd mod_ssl procps-ng util-linux findutils less which bash-completion hostname
-    rpm -q httpd mod_ssl >/dev/null || { echo 'FATAL: httpd/mod_ssl not installed'; exit 1; }
-    mkdir -p /etc/httpd/run /var/log/httpd
-    dnf clean all || true
+    find /etc /usr /var -type d -exec chmod u+w {} + 2>/dev/null || true
+    cp -a --remove-destination /opt/apache-payload/. / && rm -rf /opt/apache-payload
+    test -x /usr/sbin/httpd || { echo 'FATAL: httpd missing from payload'; exit 1; }
     test -f /etc/httpd/modules/mod_ssl.so || { echo 'FATAL: mod_ssl missing'; exit 1; }
+    mkdir -p /etc/httpd/run /var/log/httpd
     chmod +x /opt/app/start-backend.sh
 
 %environment
