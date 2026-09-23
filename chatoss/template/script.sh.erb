@@ -1,18 +1,408 @@
 #!/usr/bin/env bash
-# chatoss — dedicated SIF runtime. No installs at launch: everything baked.
-# Chain: app backend (loopback) <- Apache TLS <- OOD proxy <- browser.
-set -euo pipefail
 ts(){ date +%s%3N; }
-SESSION_DIR="$PWD"
+echo -e "T2_container_start\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
+
+# Runs INSIDE the fedora42-xfce.sif container (see submit.yml.erb
+# script_wrapper).
+#
+# ChatOSS ships as an RPM whose payload links the *system* WebKitGTK 4.1 —
+# Fedora carries webkit2gtk4.1 natively (RHEL 9 has no such package), and
+# the image has the RPM baked in at build time (checksum-verified
+# rpm2cpio extraction).
+# The per-user path below is the fallback (older image) and the
+# version-override path (bump CHATOSS_VERSION): it downloads the pinned
+# RPM, verifies SHA-256, and extracts under flock into a versioned dir —
+# never into the host RPM db, never via FUSE.
+
+set -uo pipefail
+
+# Singularity leaks a "Singularity> " PS1 into the container env — shells
+# spawned by the app (ChatOSS's built-in terminal, xterm, …) inherit it and
+# show a bare "Singularity>" prompt. Give every session child a real prompt.
+export PS1='[\u@\h \W]\$ '
+
+# ---------------------------------------------------------------------------
+# Version/paths — bump CHATOSS_VERSION (+CHATOSS_SHA256) to roll out a release.
+# ---------------------------------------------------------------------------
+CHATOSS_VERSION="1.26.5"
+CHATOSS_RPM_NAME="ChatOSS-${CHATOSS_VERSION}-1.x86_64.rpm"
+CHATOSS_SHA256="1950ce80dfa509e2ce1947b3c35aa1f2b073a7f9d7fc88b304afb513f89a472d"
+CHATOSS_URL="https://github.com/pagecow/chat-oss-releases/releases/download/v${CHATOSS_VERSION}/${CHATOSS_RPM_NAME}"
+
+# Persistent app store (rule.md layout): the extracted RPM payload,
+# XDG state, models symlink and logs all live under apps/chatoss.
+CHATOSS_ROOT="/scratch/markov3/users/${USER}/apps/chatoss"
+CHATOSS_STORE="$CHATOSS_ROOT"
+mkdir -p "$CHATOSS_ROOT"
+CHATOSS_VER_DIR="$CHATOSS_ROOT/versions/$CHATOSS_VERSION"   # .../root holds the payload tree
+CHATOSS_RPM="$CHATOSS_ROOT/cache/$CHATOSS_RPM_NAME"
+CHATOSS_LOGS="$CHATOSS_ROOT/logs"
+
+mkdir -p "$CHATOSS_ROOT/versions" "$CHATOSS_ROOT/cache" \
+         "$CHATOSS_ROOT/config" "$CHATOSS_ROOT/data" \
+         "$CHATOSS_ROOT/env" "$CHATOSS_ROOT/state" "$CHATOSS_LOGS"
+
+fail() {
+    echo ""
+    echo "ERROR: $*" >&2
+    echo "ChatOSS cannot start. See output above for details." >&2
+    exit 1
+}
+
+# ---------------------------------------------------------------------------
+# Diagnostics
+# ---------------------------------------------------------------------------
+echo "=== ChatOSS session ==="
+echo "Compute node : $(hostname)"
+echo "Slurm job    : ${SLURM_JOB_ID:-none}"
+echo "Image        : ${CHATOSS_IMAGE:-unknown}"
+echo "ChatOSS ver  : $CHATOSS_VERSION"
+echo "Install root : $CHATOSS_ROOT"
+echo "GPUs         : ${NUM_GPU:-0}"
+echo "Ollama port  : ${OLLAMA_LOCAL_PORT:-default}"
+echo "Model        : ${CHATOSS_MODEL:-juliusai/chatoss:latest}"
+echo "glibc        : $(ldd --version 2>/dev/null | head -1)"
+
+# Session cleanup: kill the per-session Ollama when the script exits.
+trap 'kill ${OLLAMA_PID:-} 2>/dev/null' EXIT
+
+# ---------------------------------------------------------------------------
+# Dependency discovery (per repo rule: modules first). ChatOSS's deps live
+# in the image, but log what the module tree offers so a future version
+# needing extra libs can resolve them without a rebuild.
+# ---------------------------------------------------------------------------
+if [[ $(type -t module) == "function" ]]; then
+    echo "$(date): module tree probe (informational):"
+    for m in webkit2gtk gtk3 glib2 mamba micromamba python; do
+        avail=$(module avail -t "$m" 2>&1 | grep -iv "^$" | tr '\n' ' ')
+        echo "  module avail $m -> ${avail:-none}"
+    done
+else
+    echo "$(date): module command not available in container (informational)"
+fi
+
+# ---------------------------------------------------------------------------
+# Idempotent install: image -> extracted version dir -> download+verify+
+# extract (flock-guarded, atomic). CHATOSS_RUN = what we exec;
+# CHATOSS_BIN  = ELF used for the ldd check.
+# ---------------------------------------------------------------------------
+find_binary() {
+    # Discover the real binary inside an extracted RPM payload tree —
+    # do not hardcode the path beyond the conventional usr/bin.
+    find "$1" -type f -path "*/usr/bin/*" -name "chat-oss" -print -quit 2>/dev/null
+}
+
+install_from_rpm() {
+    local rpm="$1" tmp="$CHATOSS_ROOT/versions/.extract.$$"
+    echo "$CHATOSS_SHA256  $rpm" | sha256sum -c - >/dev/null 2>&1 \
+        || { echo "$(date): checksum FAILED for $rpm"; return 1; }
+    mkdir -p "$tmp/root" || return 1
+    ( cd "$tmp/root" && rpm2cpio "$rpm" | cpio -idm --quiet ) || { rm -rf "$tmp"; return 1; }
+    [ -n "$(find_binary "$tmp")" ] || { rm -rf "$tmp"; return 1; }
+    rm -rf "$CHATOSS_VER_DIR.tmp"
+    mv "$tmp" "$CHATOSS_VER_DIR.tmp" \
+        && mv "$CHATOSS_VER_DIR.tmp" "$CHATOSS_VER_DIR" \
+        && touch "$CHATOSS_VER_DIR/.complete" \
+        && ln -sfn "versions/$CHATOSS_VERSION" "$CHATOSS_ROOT/current"
+    local rc=$?
+    rm -rf "$tmp"
+    return $rc
+}
+
+if command -v chat-oss >/dev/null 2>&1; then
+    CHATOSS_RUN="$(command -v chat-oss)"
+    CHATOSS_BIN="$CHATOSS_RUN"
+    echo "$(date): using image-provided ChatOSS ($CHATOSS_RUN)"
+elif [ -f "$CHATOSS_VER_DIR/.complete" ] && \
+     CHATOSS_BIN="$(find_binary "$CHATOSS_VER_DIR")" && [ -n "$CHATOSS_BIN" ]; then
+    CHATOSS_RUN="$CHATOSS_BIN"
+    echo "$(date): reusing extracted ChatOSS $CHATOSS_VERSION ($CHATOSS_VER_DIR)"
+else
+    # Serialized install — two sessions racing first-launch share the lock.
+    (
+        flock -w 600 9 || { echo "$(date): install lock timeout"; exit 97; }
+
+        # Re-check inside the lock: the other job may have finished.
+        if [ -f "$CHATOSS_VER_DIR/.complete" ] && [ -n "$(find_binary "$CHATOSS_VER_DIR")" ]; then
+            exit 0
+        fi
+        rm -rf "$CHATOSS_VER_DIR"   # drop any incomplete/partial extraction
+
+        if [ ! -f "$CHATOSS_RPM" ] || ! install_from_rpm "$CHATOSS_RPM"; then
+            rm -f "$CHATOSS_RPM"
+            echo "$(date): downloading $CHATOSS_URL"
+            if curl -fsSL -o "$CHATOSS_RPM.part" "$CHATOSS_URL"; then
+                mv "$CHATOSS_RPM.part" "$CHATOSS_RPM"
+            else
+                rm -f "$CHATOSS_RPM.part"
+                echo "$(date): download failed"
+                exit 98
+            fi
+            install_from_rpm "$CHATOSS_RPM" || { echo "$(date): extract failed"; exit 99; }
+        fi
+    ) 9>"$CHATOSS_ROOT/.install.lock"
+    rc=$?
+    case $rc in
+        0)  CHATOSS_BIN="$(find_binary "$CHATOSS_VER_DIR")"
+            CHATOSS_RUN="$CHATOSS_BIN"
+            [ -n "$CHATOSS_RUN" ] || fail "ChatOSS binary not found in $CHATOSS_VER_DIR after install"
+            ;;
+        97) fail "another session held the ChatOSS install lock for 10 minutes — retry, or remove $CHATOSS_ROOT/.install.lock if stale" ;;
+        98) fail "no cached ChatOSS RPM and download failed (no internet on the compute node?). Place $CHATOSS_RPM_NAME in $CHATOSS_ROOT/cache/ and retry." ;;
+        *)  fail "ChatOSS RPM checksum verification or extraction failed — corrupt or wrong release in $CHATOSS_ROOT/cache/" ;;
+    esac
+fi
+
+[ -x "$CHATOSS_RUN" ] || fail "ChatOSS executable missing: $CHATOSS_RUN"
+
+# Verify the binary's shared-library deps resolve inside the container
+# before we ever try to launch it on the desktop. On failure, report
+# exactly which requirement is unresolved (never silently swap images).
+MISSING="$(ldd "$CHATOSS_BIN" 2>/dev/null | awk '/not found/{print $1}' | sort -u | tr '\n' ' ')"
+
+# Highest GLIBC/GLIBCXX the container actually provides.
+GLIBC_HAVE="$(ldd --version 2>/dev/null | awk 'NR==1{print $NF}')"
+CXX_SO="$(ldconfig -p 2>/dev/null | awk '/libstdc\+\+\.so\.6/{print $NF; exit}')"
+GLIBCXX_HAVE="$(strings "${CXX_SO:-/usr/lib64/libstdc++.so.6}" 2>/dev/null | grep -oE 'GLIBCXX_[0-9.]+' | sort -Vu | tail -1 | sed 's/GLIBCXX_//')"
+BADVER="$(objdump -T "$CHATOSS_BIN" 2>/dev/null | grep -oE 'GLIBC_2\.[0-9]+|GLIBCXX_[0-9.]+' | sort -Vu | while read -r sym; do
+    base="${sym%%_*}"; ver="${sym##*_}"
+    if [ "$base" = "GLIBC" ]; then have="$GLIBC_HAVE"; else have="$GLIBCXX_HAVE"; fi
+    [ -n "$have" ] && [ "$(printf '%s\n%s\n' "$ver" "$have" | sort -V | head -1)" = "$ver" ] || echo "$sym"
+done | tr '\n' ' ')"
+if [ -n "$MISSING" ] || [ -n "$BADVER" ]; then
+    echo "$(date): unresolved ABI dependencies:"
+    [ -n "$MISSING" ] && echo "  missing libraries: $MISSING"
+    [ -n "$BADVER" ]  && echo "  symbol versions newer than image provides: $BADVER"
+    fail "ChatOSS cannot run in ${CHATOSS_IMAGE:-this image} — the listed libraries/symbol versions are unresolved. They must come from the image or a user-space environment; the host OS must not be modified."
+fi
+echo "$(date): dependency check OK — $CHATOSS_BIN libs resolved"
+
+# ---------------------------------------------------------------------------
+# Session-local Ollama backend (repo rule: AI apps wire Ollama in).
+# Same pattern as openwebui/codeserver: the /usr/local host bind masks any
+# image-provided ollama, so stage the shared runtime from scratch first.
+# ---------------------------------------------------------------------------
+export PATH="$CHATOSS_ROOT/bin:$PATH"
+if ! command -v ollama >/dev/null 2>&1 && [ -d /scratch/markov3/users/ollama-runtime ]; then
+    mkdir -p "$CHATOSS_ROOT/bin" "$CHATOSS_ROOT/lib"
+    ln -sfn /scratch/markov3/users/ollama-runtime/bin/ollama "$CHATOSS_ROOT/bin/ollama"
+    ln -sfn /scratch/markov3/users/ollama-runtime/lib/ollama "$CHATOSS_ROOT/lib/ollama"
+fi
+command -v ollama >/dev/null 2>&1 || fail "ollama not found — neither in the image nor at /scratch/markov3/users/ollama-runtime"
+
+# Multi-GB models live on scratch, not $HOME.
+export OLLAMA_MODELS="/scratch/markov3/users/${USER}/ollama/models"
+mkdir -p "$OLLAMA_MODELS"
+# Seed the store with the shared runtime's pre-pulled models once (real
+# dirs + symlinked blobs: instant, and new pulls still land in real dirs).
+if [ ! -f "$OLLAMA_MODELS/.preseeded" ] && [ -d /scratch/markov3/users/ollama-runtime/models ]; then
+    cp -asn /scratch/markov3/users/ollama-runtime/models/. "$OLLAMA_MODELS/" 2>/dev/null
+    touch "$OLLAMA_MODELS/.preseeded"
+fi
+
+CHATOSS_MODEL="${CHATOSS_MODEL:-juliusai/chatoss:latest}"
+export OLLAMA_HOST="127.0.0.1:${OLLAMA_LOCAL_PORT:-11434}"
+export OLLAMA_BASE_URL="http://${OLLAMA_HOST}"
+export OLLAMA_KEEP_ALIVE="-1"   # keep the model resident in VRAM
+
+echo "$(date): Ollama backend: $OLLAMA_BASE_URL (model: $CHATOSS_MODEL)"
+ollama serve &
+OLLAMA_PID=$!
+
+echo -n "$(date): waiting for Ollama"
+OLLAMA_OK=0
+for i in $(seq 1 60); do
+    if curl -sf "http://${OLLAMA_HOST}/api/version" >/dev/null 2>&1; then OLLAMA_OK=1; break; fi
+    sleep 2
+done
+echo ""
+[ "$OLLAMA_OK" = 1 ] || fail "Ollama did not become ready on $OLLAMA_HOST"
+echo "$(date): Ollama ready"
+
+# Pull the selected ChatOSS model only if missing. flock on the shared
+# model store serializes concurrent first launches by the same user.
+if ollama list 2>/dev/null | awk 'NR>1 {print $1}' | grep -qx "$CHATOSS_MODEL"; then
+    echo "$(date): model cache hit — $CHATOSS_MODEL"
+else
+    echo "$(date): model cache miss — pulling $CHATOSS_MODEL (one-time)"
+    (
+        flock -w 1800 9 || exit 97
+        ollama list 2>/dev/null | awk 'NR>1 {print $1}' | grep -qx "$CHATOSS_MODEL" || \
+            ollama pull "$CHATOSS_MODEL"
+    ) 9>"$OLLAMA_MODELS/.pull.lock" \
+        || fail "Requested ChatOSS model $CHATOSS_MODEL could not be downloaded."
+fi
+
+# Metadata parse gate — a pulled model can still be unreadable (bad
+# registry publish / unsupported tensor layout → "size overflow" 500s at
+# generate time). `ollama show` parses the GGUF header in ~1s; fail early
+# with an actionable message instead of letting the app 500 on first chat.
+ollama show "$CHATOSS_MODEL" >/dev/null 2>&1 \
+    || fail "Model $CHATOSS_MODEL is unreadable by this Ollama build (GGUF metadata parse failed). Pick another model in the session form."
+
+# Warm the model into VRAM so the first chat isn't a cold load. Non-fatal:
+# Ollama is healthy, the app can still load it lazily.
+curl -sf "http://${OLLAMA_HOST}/api/generate" \
+    -d "{\"model\":\"$CHATOSS_MODEL\",\"prompt\":\"\",\"keep_alive\":-1}" \
+    >/dev/null 2>&1 &
+echo "$(date): model warm-up submitted (background)"
+
+# ---------------------------------------------------------------------------
+# Persistent user environment (survives sessions). Tauri/ChatOSS honours
+# XDG_* — redirect them under the app root so config, data and cache are
+# separated from the rest of the home directory.
+# ---------------------------------------------------------------------------
+export XDG_DATA_HOME="$CHATOSS_ROOT/data"
+export XDG_CONFIG_HOME="$CHATOSS_ROOT/config"
+export XDG_CACHE_HOME="$CHATOSS_ROOT/cache"
+
+# One-time migration: adopt data created by a non-OOD install
+# (Tauri stores it at ~/.local/share/com.chatoss.desktop).
+if [ -d "$HOME/.local/share/com.chatoss.desktop" ] && \
+   [ ! -e "$XDG_DATA_HOME/com.chatoss.desktop" ]; then
+    mv "$HOME/.local/share/com.chatoss.desktop" "$XDG_DATA_HOME/"
+    echo "$(date): migrated existing ChatOSS data into $XDG_DATA_HOME"
+fi
+
+# ---------------------------------------------------------------------------
+# Pre-seed ChatOSS config so the app boots straight into a wired session —
+# no "Get started / Sign up" gate, no manual server entry:
+#   launch-ollama-host.json     — Settings ▸ Local Servers ▸ Ollama URL
+#                                  (Ollama also serves the OpenAI-compatible
+#                                  /v1 API — one URL covers both)
+#   launch-default-model.json   — default chat model
+#   custom-providers.json       — OpenAI-compatible provider entry
+#                                  ({id,label,baseUrl,apiKey,models,local})
+#                                  pointing at the session Ollama /v1 API
+#   localstorage                — chatoss.settings.v1 / chatoss.model.v1
+# All values are rewritten every launch so the dynamic Ollama port is
+# always current; the rest of the user's settings are preserved.
+# ---------------------------------------------------------------------------
+CHATOSS_DATA="$XDG_DATA_HOME/com.chatoss.desktop"
+mkdir -p "$CHATOSS_DATA/ChatOSS" "$CHATOSS_DATA/localstorage"
+
+printf '"%s"' "$OLLAMA_BASE_URL" > "$CHATOSS_DATA/ChatOSS/launch-ollama-host.json"
+printf '"%s"' "$CHATOSS_MODEL"   > "$CHATOSS_DATA/ChatOSS/launch-default-model.json"
+
+# OpenAI-compatible provider: Ollama natively serves the OpenAI /v1 API
+# (chat/completions, models). Register the session endpoint as a custom
+# provider so ChatOSS treats it as a wired backend.
+python3 - "$CHATOSS_DATA/ChatOSS/custom-providers.json" <<'PYEOF'
+import json, os, sys
+entry = {
+    "id": "ollama-session",
+    "label": "Ollama (session GPU)",
+    "baseUrl": os.environ["OLLAMA_BASE_URL"] + "/v1",
+    "apiKey": "ollama",
+    "models": [os.environ["CHATOSS_MODEL"]],
+    "local": True,
+}
+path = sys.argv[1]
+try:
+    providers = json.load(open(path))
+    if not isinstance(providers, list):
+        providers = []
+except Exception:
+    providers = []
+providers = [p for p in providers if isinstance(p, dict) and p.get("id") != entry["id"]]
+providers.insert(0, entry)
+json.dump(providers, open(path, "w"))
+PYEOF
+python3 - "$CHATOSS_DATA/localstorage/tauri_localhost_0.localstorage" <<'PYEOF'
+import json, os, sqlite3
+path = os.sys.argv[1]
+host = os.environ["OLLAMA_BASE_URL"]
+model = os.environ["CHATOSS_MODEL"]
+db = sqlite3.connect(path)
+db.execute("create table if not exists ItemTable (key TEXT UNIQUE ON CONFLICT REPLACE, value BLOB NOT NULL ON CONFLICT FAIL)")
+def upsert(k, v):
+    db.execute("insert or replace into ItemTable (key, value) values (?, ?)",
+               (k, v.encode("utf-16-le")))
+row = db.execute("select value from ItemTable where key='chatoss.settings.v1'").fetchone()
+try:
+    settings = json.loads(row[0].decode("utf-16-le")) if row else {}
+except Exception:
+    settings = {}
+settings["ollamaHost"] = host
+upsert("chatoss.settings.v1", json.dumps(settings))
+upsert("chatoss.model.v1", model)
+db.commit(); db.close()
+PYEOF
+echo "$(date): ChatOSS config seeded — ollama=$OLLAMA_BASE_URL model=$CHATOSS_MODEL"
+
+# ---------------------------------------------------------------------------
+# Launcher — executed by the desktop script as the session foreground app.
+# Re-exports XDG so it doesn't depend on env inheritance.
+# ---------------------------------------------------------------------------
+cat > "$PWD/chatoss-launch.sh" <<LAUNCHEOF
+#!/bin/bash
+ts(){ date +%s%3N; }
+LOG="$CHATOSS_LOGS/chatoss.log"
+exec >>"\$LOG" 2>&1
+echo "=== \$(date) ChatOSS $CHATOSS_VERSION launch ==="
+export XDG_DATA_HOME="$XDG_DATA_HOME"
+export XDG_CONFIG_HOME="$XDG_CONFIG_HOME"
+export XDG_CACHE_HOME="$XDG_CACHE_HOME"
+export OLLAMA_HOST="$OLLAMA_HOST"
+export OLLAMA_MODELS="$OLLAMA_MODELS"
+export OLLAMA_BASE_URL="$OLLAMA_BASE_URL"
+# Ollama watchdog — the app may manage/kill the backend process itself
+# (its launch server spawns "ollama serve" from PATH, which inherits
+# OLLAMA_HOST and can collide on our port). Keep the endpoint alive:
+# if it stops answering, respawn "ollama serve". If the app's own spawn
+# owns the port, health checks pass and the watchdog stays out of the way.
+(
+  while true; do
+    curl -sf "http://$OLLAMA_HOST/api/version" >/dev/null 2>&1 \
+      || ollama serve >>"$CHATOSS_LOGS/ollama-watchdog.log" 2>&1 &
+    sleep 8
+  done
+) &
+echo "\$(date): ollama watchdog armed on $OLLAMA_HOST"
+# WebKitGTK's DMABUF renderer requires GPU/GL — under VNC there is none
+# and the webview crashes. And on GPU nodes (--nv binds /dev/dri) WebKit
+# otherwise probes the NVIDIA card and renders a blank window — force
+# software GL for the UI. Ollama still uses the GPU via CUDA (unaffected).
+export WEBKIT_DISABLE_DMABUF_RENDERER=1
+export LIBGL_ALWAYS_SOFTWARE=1
+if [ -z "\${DISPLAY:-}" ]; then
+    echo "ERROR: DISPLAY not set — desktop not ready"; exit 1
+fi
+# GUI readiness: T4 when the ChatOSS window is mapped
+( for i in \$(seq 1 480); do
+    wmctrl -l 2>/dev/null | grep -qi "chatoss\|ChatOSS" && \
+        { echo -e "T4_ready\t\$(ts)" >> "$PWD/timing.tsv"; exit 0; }
+    sleep 0.5
+  done
+  echo -e "T4_timeout\t\$(ts)" >> "$PWD/timing.tsv" ) &
+echo -e "T3_app_launch\t\$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
+exec "$CHATOSS_RUN"
+LAUNCHEOF
+chmod +x "$PWD/chatoss-launch.sh"
+export CHATOSS_LAUNCHER="$PWD/chatoss-launch.sh"
+echo "$(date): ChatOSS will run via ${CHATOSS_LAUNCHER}"
+
+# ---------------------------------------------------------------------------
+# XFCE desktop (same conventions as the desktop / Open WebUI apps)
+# ---------------------------------------------------------------------------
 cd "${HOME}"
-export APP_NAME="chatoss"
-export APP_STORE="/scratch/markov3/users/${USER}/apps/chatoss"
-export TIMING_TSV="$PWD/timing.tsv"
-export APP_HEALTH_URL="/"
-export APP_HEALTH_TIMEOUT=600
-# Session-staged backend override: puts DATA_DIR on node-local $TMPDIR
-# (sqlite WAL/chroma cannot take NFS cross-host locks). Remove once the
-# baked /opt/app/start-backend.sh carries the same fix.
-chmod +x "$SESSION_DIR/start-backend.sh" 2>/dev/null || true
-export APP_BACKEND_CMD="$SESSION_DIR/start-backend.sh"
-exec /opt/ood/bin/start-web.sh
+
+# Ensure that the user's configured login shell is used
+export SHELL="$(getent passwd $USER | cut -d: -f7)"
+
+# use a safe PATH to boot the desktop because dbus-launch can be
+# in another location from a python/conda installation and that will
+# conflict and cause issues. See https://github.com/OSC/ondemand/issues/700
+SAFE_PATH=$(echo -n "$PATH" | tr : '\0' | grep -zvE ^"$HOME"'($|/)' | tr '\0' : | head -c -1)
+
+# Start up desktop — fall back to whatever desktop script is staged if the
+# form/context value doesn't match a file (e.g. a stale deployed copy whose
+# form still offers desktop names this template no longer ships).
+DESKTOP_SH="<%= session.staged_root.join("desktops", "#{context.desktop}.sh") %>"
+if [ ! -f "$DESKTOP_SH" ]; then
+    DESKTOP_SH=$(ls "$PWD"/desktops/*.sh 2>/dev/null | head -1)
+    echo "$(date): WARN: desktop '<%= context.desktop %>' not staged — falling back to $(basename "$DESKTOP_SH" 2>/dev/null)"
+fi
+echo "Launching desktop '<%= context.desktop %>'..."
+PATH="$SAFE_PATH" source "$DESKTOP_SH"
+echo "Desktop '<%= context.desktop %>' ended with $? status..."

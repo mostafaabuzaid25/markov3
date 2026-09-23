@@ -4,6 +4,5 @@ category: Interactive Apps
 subcategory: AI
 role: batch_connect
 description: |
-  ChatOSS — an Open WebUI chat frontend with a session-local Ollama
-  backend on a Markov3 GPU node. Your conversations and data stay on
-  the cluster.
+  The ChatOSS desktop AI chat client in a remote desktop session —
+  maximized, kiosk-style. Your conversations and data stay on the cluster.
