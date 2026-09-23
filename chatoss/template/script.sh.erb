@@ -201,6 +201,17 @@ if [ ! -f "$OLLAMA_MODELS/.preseeded" ] && [ -d /scratch/markov3/users/ollama-ru
 fi
 
 CHATOSS_MODEL="${CHATOSS_MODEL:-juliusai/chatoss:latest}"
+# ChatOSS's built-in "local model server" manages its backend at the
+# compiled-in default localhost:11434 — it rewrites launch-ollama-host.json
+# and spawns `ollama serve` itself. Run our instance on 11434 so the app's
+# spawn collides (EADDRINUSE) and it adopts the already-live endpoint;
+# keep the random before.sh port only if 11434 is already bound (e.g. a
+# second concurrent session on the same node).
+if (exec 3<>/dev/tcp/127.0.0.1/11434) 2>/dev/null; then
+    exec 3>&- 3<&-
+else
+    OLLAMA_LOCAL_PORT=11434
+fi
 export OLLAMA_HOST="127.0.0.1:${OLLAMA_LOCAL_PORT:-11434}"
 export OLLAMA_BASE_URL="http://${OLLAMA_HOST}"
 export OLLAMA_KEEP_ALIVE="-1"   # keep the model resident in VRAM
