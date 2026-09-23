@@ -2049,3 +2049,5 @@ INFO:    Running post scriptlet
 + echo 'FATAL: vllm env broken after relocate'
 FATAL: vllm env broken after relocate
 + exit 1
+FATAL:   While performing build: while running engine: exit status 1
+FATAL: apptainer build failed
