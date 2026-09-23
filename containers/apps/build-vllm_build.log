@@ -1842,3 +1842,6 @@ rm: cannot remove '/scratch/markov3/users/mxa1026/containers/build/vllm/apptmp/b
 WARNING: No default remote in use, falling back to default keyserver: https://keys.openpgp.org
 INFO:    Starting build...
 INFO:    Verifying bootstrap image /scratch/markov3/users/mxa1026/containers/sif/datasci.sif
+INFO:    Copying /scratch/markov3/users/mxa1026/containers/build/vllm/common-src/common to /opt/ood
+INFO:    Copying /scratch/markov3/users/mxa1026/containers/payload/apache/root to /opt/apache-payload
+INFO:    Copying /scratch/markov3/users/vllm-runtime/env to /opt/envs/vllm
