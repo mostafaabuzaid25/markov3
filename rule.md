@@ -38,6 +38,17 @@ app + runtime + all dependencies        |
 - **`$TMPDIR/markov3-ood/`** = ephemeral only: Apache pid/logs, TLS
   key/cert, `ready` marker, Unix sockets, D-Bus, XDG_RUNTIME_DIR,
   generated configs.
+- **sqlite on NFS is forbidden for live DBs** — `webui.db`-style sqlite
+  in WAL mode cannot take cross-host shm locks (`sqlite3.OperationalError:
+  locking protocol`), and a crashed session leaves poisoned `-shm`/`-wal`
+  on scratch that kills the next session's migrations. Pattern (see
+  `chatoss/template/start-backend.sh`): keep the live DB under
+  `$TMPDIR`, seed it from `$APP_STORE/data` at start (drop any copied
+  `-shm`), and checkpoint back every ~60s with `VACUUM INTO` — never raw
+  `cp` of a live WAL db, and never copy `-shm`/`-wal` files (they carry
+  host-local lock state). Apps with scratch sqlite: chatoss, openwebui
+  (fixed); galaxy, label-studio, mlflow (same exposure — apply the
+  pattern when touched).
 
 **Forbidden at session launch** — these belong in the `.def` `%post`:
 `pip install`, `micromamba/conda install|create`, `R install.packages()`,

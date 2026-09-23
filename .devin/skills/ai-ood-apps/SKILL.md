@@ -36,6 +36,11 @@ By the end you will have a minimal, deployable app that:
   `/scratch/markov3/users/$USER/apps/<app>/` and ephemeral session
   state under `$TMPDIR/markov3-ood/` — never app envs on scratch, never
   runtime state in `$HOME/.local`.
+- sqlite DBs (WAL mode especially) cannot live on scratch/NFS while in
+  use — cross-host shm locks fail with `locking protocol`. Keep the live
+  DB on `$TMPDIR`, seed from `$APP_STORE/data` at start, checkpoint back
+  periodically with `VACUUM INTO` (see `chatoss/template/start-backend.sh`
+  and rule.md "sqlite on NFS is forbidden for live DBs").
 - Or launches a full desktop via NoVNC (VNC apps bake XFCE+kiosk and
   use `/opt/ood/bin/vnc-loading.sh` until the app window maps).
 
