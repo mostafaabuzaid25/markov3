@@ -1845,3 +1845,207 @@ INFO:    Verifying bootstrap image /scratch/markov3/users/mxa1026/containers/sif
 INFO:    Copying /scratch/markov3/users/mxa1026/containers/build/vllm/common-src/common to /opt/ood
 INFO:    Copying /scratch/markov3/users/mxa1026/containers/payload/apache/root to /opt/apache-payload
 INFO:    Copying /scratch/markov3/users/vllm-runtime/env to /opt/envs/vllm
+INFO:    Copying /scratch/markov3/users/vllm-runtime/compilers to /opt/compilers
+INFO:    Copying /home/mxa1026/ondemand/dev/markov3/containers/apps/vllm/backend.sh to /opt/app/start-backend.sh
+INFO:    Running post scriptlet
++ set -e
++ mkdir -p /opt/ood/loading /opt/ood/bin /opt/ood/apache /etc/markov3 /opt/app
++ chmod +x /opt/ood/bin/gen-cert.sh /opt/ood/bin/start-web.sh /opt/ood/bin/supervise.sh /opt/ood/bin/vnc-loading.sh /opt/ood/bin/markov-hostinfo /opt/ood/proxy.py
++ cp /opt/ood/bin/bashrc /etc/markov3/bashrc
+++ cat /opt/ood/VERSION
++ test v3-readyfix-20260923 = v3-readyfix-20260923
++ mkdir -p /etc/profile.d
++ printf 'export MARKOV3_APP_NAME=%s\n' vllm
++ find /etc /usr /var -type d -exec chmod u+w '{}' +
++ true
++ cp -a --remove-destination /opt/apache-payload/. /
++ rm -rf /opt/apache-payload
++ test -x /usr/sbin/httpd
++ test -f /etc/httpd/modules/mod_ssl.so
++ mkdir -p /etc/httpd/run /var/log/httpd
++ chmod +x /opt/app/start-backend.sh
++ rm -rf /opt/envs/mlflow /opt/envs/ray /opt/envs/tensorboard /opt/envs/streamlit /opt/envs/labelstudio /opt/envs/galaxy /opt/envs/dask /opt/envs/gradio
++ ln -sf /opt/py311/bin/python /opt/envs/vllm/bin/python
++ ln -sf python /opt/envs/vllm/bin/python3
++ ln -sf python /opt/envs/vllm/bin/python3.11
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/Activate.ps1
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/activate
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/activate.csh
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/activate.fish
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/agent-detector
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/cbor2
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/cffi-gen-src
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/cpuinfo
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/detect-installer-test
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/dotenv
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/email_validator
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/f2py
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/fastapi
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/get_gprof
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/get_objgraph
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/gguf-convert-endian
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/gguf-dump
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/gguf-editor-gui
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/gguf-new-metadata
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/gguf-set-metadata
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/hf
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/httpx
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/httpx2
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/huggingface-cli
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/idna
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/isympy
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/json-playground
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/jsonschema
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/markdown-it
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/mistral_common
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/ninja
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/normalizer
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/numba
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/numpy-config
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/pip
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/pip3
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/pip3.11
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/proton
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/proton-viewer
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/pybase64
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/pygmentize
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/python
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/python3
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/python3.11
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/ray
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/serve
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/tiny-agents
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/torchfrtrace
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/torchrun
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/tqdm
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/transformers
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/transformers-cli
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/tune
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/typer
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/undill
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/uvicorn
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/vllm
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/watchfiles
++ grep -q '^#!.*vllm-runtime/env'
++ for f in /opt/envs/vllm/bin/*
++ head -1 /opt/envs/vllm/bin/websockets
++ grep -q '^#!.*vllm-runtime/env'
++ /opt/envs/vllm/bin/vllm --version
++ echo 'FATAL: vllm env broken after relocate'
+FATAL: vllm env broken after relocate
++ exit 1
