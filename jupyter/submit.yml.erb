@@ -3,7 +3,7 @@
     slurm_args = [ "-c", "#{num_cores}", "--mem", "#{num_mem}gb", "--gpus-per-node", "#{num_gpu}" ]
 
     # Desktop container path derived from requested desktop
-    image = "/scratch/markov3/users/mxa1026/containers/sif/bc_jupyter.sif"
+    image = "/scratch/markov3/users/mxa1026/containers/sif/jupyter.sif"
 
     # Set --nv flag depending on request of GPUs
     nv_flag = ""
@@ -24,6 +24,8 @@ script:
 
 batch_connect:
   template: "basic"
+  conn_params:
+    - password
   script_wrapper: |
     # STARTUP-PERF T0: job script begins on compute node
     echo -e "T0_wrapper_start	$(date +%%s%%3N)" >> "$PWD/timing.tsv"

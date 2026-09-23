@@ -1,0 +1,25 @@
+# /etc/markov3/bashrc — immutable interactive shell for Markov3 OOD
+# containers. Sourced via: bash --noprofile --rcfile /etc/markov3/bashrc -i
+# Host bashrc/profile are intentionally NOT read.
+
+# prompt: [markov3/<app> user@host cwd]$  — never pretend to be the host.
+APP_TAG="${MARKOV3_APP_NAME:-container}"
+PS1="[markov3/${APP_TAG} \u@\h \W]\$ "
+
+# sane basics
+alias ll='ls -alF'
+alias la='ls -A'
+export LESS=-R
+export EDITOR=vi
+umask 022
+
+# app binaries first; system dirs stay available
+[ -d /opt/app/bin ] && PATH="/opt/app/bin:$PATH"
+[ -n "${MARKOV3_EXTRA_PATH:-}" ] && PATH="${MARKOV3_EXTRA_PATH}:$PATH"
+export PATH
+
+# optional user customization — loaded AFTER immutable defaults; a broken
+# file can never break session startup.
+USER_RC="/scratch/markov3/users/${USER}/shell/bashrc"
+[ -f "$USER_RC" ] && source "$USER_RC" 2>/dev/null || true
+unset USER_RC APP_TAG

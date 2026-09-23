@@ -49,17 +49,12 @@ fi
 #
 set -x
 
-# The image's /opt/envs/qgis env lost ~25k files in the build (qt plugin
-# tree, proj.db, the qgis python module — micromamba extraction dropped
-# them). A clean conda-forge env is provisioned on shared scratch; it
-# runs at its real path (/scratch is already bound).
-QGIS_ENV=/scratch/markov3/users/qgis-runtime/env
-if [ -x "$QGIS_ENV/bin/qgis" ]; then
-    export PATH="$QGIS_ENV/bin:$PATH"
-elif [ -x /opt/envs/qgis/bin/qgis ]; then
-    export PATH=/opt/envs/qgis/bin:$PATH   # fallback: image env
+# QGIS + full Qt env are baked into qgis.sif at /opt/envs/qgis (built by
+# containers/apps/qgis — the old imaging.sif env was missing ~25k files).
+if [ -x /opt/envs/qgis/bin/qgis ]; then
+    export PATH=/opt/envs/qgis/bin:$PATH
 else
-    echo "ERROR: no qgis binary in scratch env or image." >&2
+    echo "ERROR: no qgis binary in qgis.sif (/opt/envs/qgis)." >&2
     exit 1
 fi
 export LIBGL_ALWAYS_SOFTWARE=1
@@ -80,7 +75,7 @@ QBIN="$(dirname "$(command -v qgis)")"
 
 # GUI readiness: T4 when the main window is mapped (wmctrl)
 ( for i in $(seq 1 480); do
-    wmctrl -l 2>/dev/null | grep -qiE "QGIS" && \
+    wmctrl -l 2>/dev/null | grep -iE "QGIS" | grep -qviE "starting" && \
         { echo -e "T4_ready\t$(ts)" >> "$PWD/timing.tsv"; exit 0; }
     sleep 0.5
   done
@@ -89,6 +84,8 @@ echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 
 echo "$(date -Is) [DIAG] app=qgis host=$(hostname) job=${SLURM_JOB_ID:-NA} user=$USER port=${port:-NA} display=${DISPLAY:-NA} exe=$(command -v qgis || echo MISSING)"
 (command -v qgis >/dev/null && qgis --version 2>&1 | head -1 | sed 's/^/[DIAG] version: /') || true
+# loading window until the real QGIS window maps (no grey blank desktop)
+/opt/ood/bin/vnc-loading.sh "QGIS" "QGIS" &
 qgis &
 APP_PID=$!
 (

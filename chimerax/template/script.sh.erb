@@ -40,9 +40,10 @@ cd "${HOME}"
 #
 set -x
 
-# ChimeraX runs from the upstream linux tarball provisioned into the
-# shared scratch store (self-contained python + Qt runtime).
-CX_ROOT="$(ls -d /scratch/markov3/users/chimerax-runtime/ChimeraX-* 2>/dev/null | head -1)"
+# ChimeraX: prefer the copy baked into chimerax.sif at /opt/chimerax;
+# fall back to the license-gated upstream tarball on shared scratch.
+CX_ROOT="$(ls -d /opt/chimerax/ChimeraX-* /opt/chimerax 2>/dev/null | while read d; do [ -x "$d/bin/ChimeraX" ] || [ -x "$d/bin/chimerax" ] && { echo "$d"; break; }; done)"
+[ -n "$CX_ROOT" ] || CX_ROOT="$(ls -d /scratch/markov3/users/chimerax-runtime/ChimeraX-* 2>/dev/null | head -1)"
 [ -n "$CX_ROOT" ] || CX_ROOT="/scratch/markov3/users/chimerax-runtime"
 export LIBGL_ALWAYS_SOFTWARE=1
 export QT_XKB_CONFIG_ROOT=/usr/share/X11/xkb

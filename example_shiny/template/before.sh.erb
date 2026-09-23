@@ -1,25 +1,11 @@
-# Create app directory on local disk
-export APP_DIR="$PWD/app"
-mkdir -p "$APP_DIR"
-
-# Stage the Shiny app files
-umask 077
-cat > "$APP_DIR/app.R" << 'RSCRIPT'
-<%= File.read(session.staged_root.join("app", "app.R")) %>
-RSCRIPT
-
-cat > "$PWD/launcher.R" << 'EOF'
-shiny::runApp(appDir = Sys.getenv("APP_DIR"), port = as.numeric(Sys.getenv("port")), host = "0.0.0.0", launch.browser = FALSE)
-EOF
-
-# Clean the environment
-module purge
-
-# Export the module function if it exists
-[[ $(type -t module) == "function" ]] && export -f module
-
-# Find available port to run server on
-export port=$(find_port ${host})
-
-# Generate password
-export password="$(create_passwd 32)"
+# before.sh — runs on the compute node before the container starts.
+# Three independent ports: OOD-facing proxy / Apache TLS / app backend.
+# No two sessions on a node can collide — find_port picks free ports.
+export host=$(hostname)
+export port=$(find_port "${host}")
+export OOD_PORT="$port"
+export TLS_PORT=$(find_port "${host}")
+export BACKEND_PORT=$(find_port "${host}")
+while [ "$TLS_PORT" = "$port" ]; do TLS_PORT=$(find_port "${host}"); done
+while [ "$BACKEND_PORT" = "$port" ] || [ "$BACKEND_PORT" = "$TLS_PORT" ]; do BACKEND_PORT=$(find_port "${host}"); done
+chmod +x "${PWD}/script.sh" 2>/dev/null || true

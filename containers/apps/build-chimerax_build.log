@@ -1,0 +1,17 @@
+== build start: 2026-09-22T20:43:40-04:00 name=chimerax ==
+WARNING: No default remote in use, falling back to default keyserver: https://keys.openpgp.org
+INFO:    Starting build...
+INFO:    Verifying bootstrap image /scratch/markov3/users/mxa1026/containers/sif/rhel9-xfce.sif
+INFO:    Copying /home/mxa1026/ondemand/dev/markov3/containers/common to /opt/ood
+INFO:    Running post scriptlet
++ set -e
++ mkdir -p /opt/ood/loading /opt/ood/bin /opt/ood/apache /etc/markov3 /opt/app
++ chmod +x /opt/ood/bin/gen-cert.sh /opt/ood/bin/start-web.sh /opt/ood/bin/supervise.sh /opt/ood/bin/vnc-loading.sh /opt/ood/bin/markov-hostinfo /opt/ood/proxy.py
++ cp /opt/ood/bin/bashrc /etc/markov3/bashrc
++ printf 'export MARKOV3_APP_NAME=%s\n' chimerax
++ mkdir -p /etc/profile.d
++ printf 'export MARKOV3_APP_NAME=%s\n' chimerax
+INFO:    Adding labels
+INFO:    Adding environment to container
+INFO:    Adding runscript
+INFO:    Creating SIF file...

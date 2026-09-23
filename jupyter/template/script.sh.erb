@@ -1,33 +1,16 @@
 #!/usr/bin/env bash
-# Set working directory to home directory
-cd "${HOME}"
-
-# If R was requested, load the module now
-if [[ $R_VERSION != "0" ]]; then
-    module load $R_VERSION
-fi
-
-# Launch the Jupyter Notebook Server
-# Jupyter state -> scratch (persistent per-user; keeps $HOME clean)
-SCRATCH_USER="/scratch/markov3/users/${USER}/jupyter"
-export JUPYTER_DATA_DIR="$SCRATCH_USER/jupyter-data"
-export JUPYTER_RUNTIME_DIR="$SCRATCH_USER/jupyter-runtime"
-export JUPYTER_CONFIG_DIR="$SCRATCH_USER/jupyter-config"
-export XDG_CACHE_HOME="$SCRATCH_USER/xdg-cache"
-export XDG_CONFIG_HOME="$SCRATCH_USER/xdg-config"
-export XDG_DATA_HOME="$SCRATCH_USER/xdg-data"
-mkdir -p "$JUPYTER_DATA_DIR" "$JUPYTER_RUNTIME_DIR" "$JUPYTER_CONFIG_DIR" \
-    "$XDG_CACHE_HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME"
-
+# jupyter — dedicated SIF runtime. No installs at launch: everything baked.
+# Chain: app backend (loopback) <- Apache TLS <- OOD proxy <- browser.
+set -euo pipefail
 ts(){ date +%s%3N; }
-echo -e "T2_container_start	$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
-( for i in $(seq 1 480); do
-    curl -fsS "http://127.0.0.1:${port}/" >/dev/null 2>&1 && \
-        { echo -e "T4_ready	$(ts)" >> "$PWD/timing.tsv"; exit 0; }
-    sleep 0.25
-  done
-  echo -e "T4_timeout	$(ts)" >> "$PWD/timing.tsv" ) &
-echo -e "T3_app_launch	$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
-set -x
-source /opt/jvenv/bin/activate
-jupyter ${SERVER_TYPE} --config="${CONFIG_FILE}" 
+cd "${HOME}"
+export APP_NAME="jupyter"
+export APP_STORE="/scratch/markov3/users/${USER}/apps/jupyter"
+export TIMING_TSV="$PWD/timing.tsv"
+export APP_HEALTH_URL="/node/${host}/${port}/api"
+export APP_HEALTH_TIMEOUT=300
+export APP_BACKEND_CMD="/opt/app/start-backend.sh"
+export CONFIG_FILE
+export SERVER_TYPE="<%= context.jupyter_server_type rescue "lab" %>"
+export PROXY_STRIP_PREFIX=0
+exec /opt/ood/bin/start-web.sh

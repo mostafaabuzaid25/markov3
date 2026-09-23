@@ -1,20 +1,18 @@
-# Find available port to run server on
-HOST="$host"
-export host HOST
+<% require 'securerandom'; csrftoken=SecureRandom.uuid %>
+# before.sh — runs on the compute node before the container starts.
+# Three independent ports: OOD-facing proxy / Apache TLS / app backend.
+# No two sessions on a node can collide — find_port picks free ports.
+export host=$(hostname)
+export port=$(find_port "${host}")
+export OOD_PORT="$port"
+export TLS_PORT=$(find_port "${host}")
+export BACKEND_PORT=$(find_port "${host}")
+while [ "$TLS_PORT" = "$port" ]; do TLS_PORT=$(find_port "${host}"); done
+while [ "$BACKEND_PORT" = "$port" ] || [ "$BACKEND_PORT" = "$TLS_PORT" ]; do BACKEND_PORT=$(find_port "${host}"); done
 
-# Find available port to run server on
-port=$(find_port)
-PORT="$port"
-export port PORT
-
-# Define a password and export it for RStudio authentication
+# RStudio auth: password + CSRF token (conn_params)
 password="$(create_passwd 16)"
 PASSWORD="$password"
 export password PASSWORD
-
-# Define CSRF_TOKEN and export it for auth
-<%-
-  require 'securerandom'
-  csrftoken=SecureRandom.uuid
--%>
 export csrftoken="<%= csrftoken %>"
+chmod +x "${PWD}/script.sh" 2>/dev/null || true

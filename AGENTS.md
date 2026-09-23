@@ -28,6 +28,38 @@ This document describes the containerized OnDemand interactive applications bein
 
 ## 2. Container Approach for Batch Connect Apps
 
+> **Current architecture (dedicated per-app SIFs — see `rule.md` for the
+> full contract):** every app builds its own `containers/sif/<app>.sif`
+> from `containers/apps/<app>/<app>.def` (generator: `containers/apps/gen.sh`,
+> builder: `containers/apps/build-app.slurm`). The SIF bakes the entire
+> app runtime — binaries, Python/R/Node envs, Apache+mod_ssl, the
+> `/opt/ood` common layer (proxy.py, start-web.sh, supervise.sh, loading
+> page, cert gen, markov-hostinfo, bashrc) and `/opt/app/start-backend.sh`.
+>
+> **No dependency installation at session launch** — no pip/conda/npm/R
+> installs, no env creation, no git clone in `script.sh`. If it's needed
+> it goes in the `.def` `%post`/`%files`.
+>
+> Runtime data placement:
+> - `/scratch/markov3/users/$USER/apps/<app>/` — mutable user state only
+>   (database, artifacts, models, workspace, uploads). No envs on scratch.
+> - `$TMPDIR/markov3-ood/` — ephemeral session state (Apache pid/logs,
+>   per-session self-signed TLS cert, `ready` marker, sockets, configs).
+>
+> Web apps use a 3-port chain allocated in `before.sh.erb`:
+> `browser → OOD /rnode/ → proxy.py 0.0.0.0:$OOD_PORT → Apache TLS
+> 127.0.0.1:$TLS_PORT → backend 127.0.0.1:$BACKEND_PORT`. Apache serves a
+> baked loading page until `$TMPDIR/markov3-ood/ready` exists; the page
+> polls `/__ood_ready` and auto-transitions. `script.sh.erb` is a thin
+> wrapper exporting `APP_NAME`/`APP_STORE`/`APP_HEALTH_URL`/`APP_BACKEND_CMD`
+> then `exec /opt/ood/bin/start-web.sh`.
+>
+> The shared base images (`datasci`, `rshiny`, `imaging`, `rhel9-xfce`,
+> `bc_jupyter`, `spark`, `codeserver`, `paraview`, `pluto`,
+> `rhel9-ollama`, `rhel9-gnome`) are now **build bases only** — never
+> runtime targets. Sections below describing shared-image runtimes and
+> scratch envs are historical until each app finishes migration.
+
 All OOD interactive apps on Markov use Singularity/Apptainer. The interactive service itself runs inside the container; the compute node only needs Slurm and the Singularity runtime. **This is a hard rule — see `rule.md`.** No app service runs directly on the host.
 
 ### 2.0 Per-user state: scratch, not $HOME

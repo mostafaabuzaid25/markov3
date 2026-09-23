@@ -3,7 +3,9 @@
     slurm_args = [ "-c", "#{num_cores}", "--mem", "#{num_mem}gb", "--gpus-per-node", "#{num_gpu}" ]
 
     # Desktop container path derived from requested desktop
-    image = "/scratch/markov3/users/mxa1026/containers/sif/#{desktop}.sif"
+    # Dedicated desktop SIFs: desktop-xfce / desktop-gnome (base name minus
+    # the rhel9- prefix). One immutable image per desktop flavor.
+    image = "/scratch/markov3/users/mxa1026/containers/sif/desktop-#{desktop.to_s.sub(/^rhel9-/, '')}.sif"
 
     # Set --nv flag depending on request of GPUs
     nv_flag = ""

@@ -1,108 +1,13 @@
 #!/usr/bin/env bash
+# galaxy — dedicated SIF runtime. No installs at launch: everything baked.
+# Chain: app backend (loopback) <- Apache TLS <- OOD proxy <- browser.
 set -euo pipefail
-
-# --- Galaxy inside datasci.sif — STARTUP-PERF TEST image ---
-# The PyPI galaxy-app wheel ships libraries only (no galaxy.webapps), so
-# the OOD app runs the FULL Galaxy 26.1.1 source tree from the shared
-# scratch runtime — .venv + pnpm client are provisioned once by
-# containers/galaxy-provision.slurm. Foreground process: gunicorn
-# serving galaxy.webapps.galaxy.fast_factory (same path run.sh uses).
 ts(){ date +%s%3N; }
-echo -e "T2_container_start\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
-# conda libstdc++ must win over /lib64 — anything loading the system
-# copy first (e.g. bundled wheels) breaks conda libicu CXXABI needs.
-export LD_PRELOAD="/opt/py311/lib/libstdc++.so.6${LD_PRELOAD:+:$LD_PRELOAD}"
-
-GX="/scratch/markov3/users/galaxy-runtime/galaxy"
-APP_HOME="$HOME/.local/share/ondemand/galaxy"
-APP_STORE="/scratch/markov3/users/${USER}/galaxy"
-if [ -d /scratch/markov3/users ] && [ ! -L "$APP_HOME" ]; then
-    if [ -d "$APP_HOME" ]; then
-        mkdir -p "$APP_STORE"
-        cp -a "$APP_HOME/." "$APP_STORE/" 2>/dev/null || true
-        rm -rf "$APP_HOME"
-    else
-        mkdir -p "$APP_STORE" "$(dirname "$APP_HOME")"
-    fi
-    ln -sfn "$APP_STORE" "$APP_HOME"
-fi
-mkdir -p "$APP_HOME"
-# XDG dirs -> scratch (persistent per-user; keeps $HOME clean)
-export XDG_CACHE_HOME="$APP_STORE/xdg-cache"
-export XDG_CONFIG_HOME="$APP_STORE/xdg-config"
-export XDG_DATA_HOME="$APP_STORE/xdg-data"
-mkdir -p "$XDG_CACHE_HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME"
-
-# Fail early if the shared runtime was never provisioned.
-if [ ! -x "$GX/.venv/bin/gunicorn" ]; then
-    echo "ERROR: Galaxy runtime missing at $GX/.venv — run" >&2
-    echo "       containers/galaxy-provision.slurm once to build it." >&2
-    exit 1
-fi
-
-# Minimal per-user galaxy.yml — sqlite + scratch paths. The source tree
-# resolves relative paths against the config file's dir.
-mkdir -p "$APP_HOME"/{config,data,files,tool-data,job-working,tmp,tools}
-[ -f "$APP_HOME/config/tool_conf.xml" ] || \
-    cp "$GX/config/tool_conf.xml.sample" "$APP_HOME/config/tool_conf.xml"
-cat > "$APP_HOME/config/galaxy.yml" <<YML
-galaxy:
-  config_dir: "$APP_HOME/config"
-  data_dir: "$APP_HOME/data"
-  database_connection: "sqlite:///$APP_HOME/data/galaxy.sqlite"
-  file_path: "$APP_HOME/files"
-  tool_data_path: "$APP_HOME/tool-data"
-  job_working_directory: "$APP_HOME/job-working"
-  new_file_path: "$APP_HOME/tmp"
-  builds_file_path: "$GX/tool-data/shared/ucsc/builds.txt"
-  len_file_path: "$GX/tool-data/shared/ucsc/chrom"
-  tool_config_file: "$APP_HOME/config/tool_conf.xml"
-  shed_tool_config_file: "$APP_HOME/config/shed_tool_conf.xml"
-  shed_tool_data_path: "$APP_HOME/tool-data"
-  manage_dependency_relationships: false
-  conda_auto_install: false
-  conda_auto_init: false
-  use_tool_dependencies: false
-  allow_user_creation: true
-  allow_user_dataset_purge: true
-  enable_tool_shed_check: false
-  require_login: false
-  session_duration: 0
-YML
-for f in shed_tool_conf.xml; do
-  [ -f "$APP_HOME/config/$f" ] || cat > "$APP_HOME/config/$f" <<XML
-<?xml version="1.0"?>
-<toolbox tool_path="$APP_HOME/tools">
-</toolbox>
-XML
-done
-
-export GALAXY_CONFIG_FILE="$APP_HOME/config/galaxy.yml"
-export GALAXY_ROOT_DIR="$GX"
-
-# readiness probe (background): writes T4 when the HTTP port serves
-( for i in $(seq 1 480); do
-    curl -fsS "http://127.0.0.1:${port}/" >/dev/null 2>&1 && \
-        { echo -e "T4_ready\t$(ts)" >> "$PWD/timing.tsv"; exit 0; }
-    sleep 0.25
-  done
-  echo -e "T4_timeout\t$(ts)" >> "$PWD/timing.tsv" ) &
-
-echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
-
-echo "$(date -Is) [DIAG] app=galaxy host=$(hostname) job=${SLURM_JOB_ID:-NA} user=$USER store=${APP_STORE:-NA} port=${port:-NA} display=${DISPLAY:-NA} exe=$GX/.venv/bin/gunicorn"; $GX/.venv/bin/gunicorn --version 2>&1 | head -1 | sed 's/^/[DIAG] version: /' || true
-
-echo "$(date): Galaxy on 0.0.0.0:${port} — config: $GALAXY_CONFIG_FILE"
-echo "$(date): runtime: $GX (.venv + source tree on shared scratch)"
-echo "$(date): NOTE first start migrates the database and can take several minutes."
-set -x
-
-cd "$GX"
-# Same server path as run.sh with APP_WEBSERVER=gunicorn, minus --daemon:
-# gunicorn + Galaxy's uvicorn worker, foreground — the session process.
-exec "$GX/.venv/bin/gunicorn" \
-    'galaxy.webapps.galaxy.fast_factory:factory()' \
-    --pythonpath "$GX/lib" \
-    -k galaxy.webapps.galaxy.workers.Worker \
-    --bind "0.0.0.0:${port}" \
-    --workers 1 --timeout 300
+cd "${HOME}"
+export APP_NAME="galaxy"
+export APP_STORE="/scratch/markov3/users/${USER}/apps/galaxy"
+export TIMING_TSV="$PWD/timing.tsv"
+export APP_HEALTH_URL="/"
+export APP_HEALTH_TIMEOUT=900
+export APP_BACKEND_CMD="/opt/app/start-backend.sh"
+exec /opt/ood/bin/start-web.sh

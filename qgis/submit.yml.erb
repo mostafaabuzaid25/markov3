@@ -9,7 +9,7 @@
     # STARTUP-PERF TEST IMAGE — production images live under
     # /scratch/markov3/users/mxa1026/containers/sif/ (rule.md); scratch override for
     # dependency-complete startup benchmarking only.
-    image = "/scratch/markov3/users/mxa1026/containers/sif/imaging.sif"
+    image = "/scratch/markov3/users/mxa1026/containers/sif/qgis.sif"
 
     # Set --nv flag depending on request of GPUs
     nv_flag = ""
@@ -76,7 +76,6 @@ batch_connect:
     # build silently dropped qt-main's plugin subtree, so Qt finds no
     # xcb platform plugin and QGIS renders a blank screen. The plugin
     # tree was extracted from the exact qt-main pkg to scratch; bind it.
-    APPTAINER_BIND="$APPTAINER_BIND,/scratch/markov3/users/qgis-runtime/qt-plugins:/opt/envs/qgis/plugins"
 
     # Slurm files/paths we need to bind so job control works from Desktop terminal
     SLURM_DIRS="/etc/slurm,/var/run/munge,/usr/lib64/slurm"

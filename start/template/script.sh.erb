@@ -1,64 +1,13 @@
 #!/usr/bin/env bash
+# start — dedicated SIF runtime. No installs at launch: everything baked.
+# Chain: app backend (loopback) <- Apache TLS <- OOD proxy <- browser.
 set -euo pipefail
-
-# --- START inside rshiny.sif — STARTUP-PERF TEST image ---
-# R 4.5 + Shiny + the app package set are baked at /opt/rshiny. No
-# module loads, no install.packages — launch is env setup + exec only.
 ts(){ date +%s%3N; }
-echo -e "T2_container_start\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
-
-export PATH=/opt/rshiny/bin:$PATH
-export R_LIBS_SITE=/opt/rshiny/lib/R/library
-
-# Persistent app dir on scratch (user state stays outside the SIF).
-APP_HOME="$HOME/.local/share/ondemand/start"
-APP_STORE="/scratch/markov3/users/${USER}/start"
-if [ -d /scratch/markov3/users ] && [ ! -L "$APP_HOME" ]; then
-    if [ -d "$APP_HOME" ]; then
-        mkdir -p "$APP_STORE"
-        cp -a "$APP_HOME/." "$APP_STORE/" 2>/dev/null || true
-        rm -rf "$APP_HOME"
-    else
-        mkdir -p "$APP_STORE" "$(dirname "$APP_HOME")"
-    fi
-    ln -sfn "$APP_STORE" "$APP_HOME"
-fi
-mkdir -p "$APP_HOME"
-# XDG dirs -> scratch (persistent per-user; keeps $HOME clean)
-export XDG_CACHE_HOME="$APP_STORE/xdg-cache"
-export XDG_CONFIG_HOME="$APP_STORE/xdg-config"
-export XDG_DATA_HOME="$APP_STORE/xdg-data"
-mkdir -p "$XDG_CACHE_HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME"
-
-RLIB="$APP_HOME/rlib-4.5"
-mkdir -p "$RLIB"
-# rshiny-runtime/lib = shared scratch overlay for pkgs missing from the
-# image (e.g. janitor — START's helpers.R loads it). User lib first.
-export R_LIBS_USER="$RLIB:/scratch/markov3/users/rshiny-runtime/lib"
-
-# readiness probe (background): writes T4 when the HTTP port serves
-( for i in $(seq 1 480); do
-    curl -fsS "http://127.0.0.1:${port}/" >/dev/null 2>&1 && \
-        { echo -e "T4_ready\t$(ts)" >> "$PWD/timing.tsv"; exit 0; }
-    sleep 0.25
-  done
-  echo -e "T4_timeout\t$(ts)" >> "$PWD/timing.tsv" ) &
-
-echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
-
-echo "$(date -Is) [DIAG] app=start host=$(hostname) job=${SLURM_JOB_ID:-NA} user=$USER store=${APP_STORE:-NA} port=${port:-NA} display=${DISPLAY:-NA} exe=/opt/rshiny/bin/Rscript"; /opt/rshiny/bin/Rscript --version 2>&1 | head -1 | sed 's/^/[DIAG] version: /' || true
-
-# App source: the image's /opt/apps/start is EMPTY (image build download
-# failed silently) — use the pinned source staged on shared scratch.
-APP_SRC="/scratch/markov3/users/start-runtime/repo"
-if [ ! -f "$APP_SRC/server.R" ]; then
-    echo "ERROR: START source missing at $APP_SRC (need server.R)." >&2
-    exit 1
-fi
-cd "$APP_SRC"
-echo "$(date): launching START on 0.0.0.0:${port} (source: $APP_SRC)"
-set -x
-exec /opt/rshiny/bin/Rscript - <<'RSCRIPT'
-shiny::runApp(".", port = as.integer(Sys.getenv("port")),
-            host = "0.0.0.0", launch.browser = FALSE)
-RSCRIPT
+cd "${HOME}"
+export APP_NAME="start"
+export APP_STORE="/scratch/markov3/users/${USER}/apps/start"
+export TIMING_TSV="$PWD/timing.tsv"
+export APP_HEALTH_URL="/"
+export APP_HEALTH_TIMEOUT=300
+export APP_BACKEND_CMD="/opt/app/start-backend.sh"
+exec /opt/ood/bin/start-web.sh

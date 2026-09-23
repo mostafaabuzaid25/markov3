@@ -9,7 +9,7 @@
     # TurboVNC/XFCE stack (vncserver missing → session dies at once).
     # RELION env and the himena GUI env are bind-mounted from the shared
     # scratch runtime at /opt/relion and /opt/envs/himena.
-    image = "/scratch/markov3/users/mxa1026/containers/sif/rhel9-xfce.sif"
+    image = "/scratch/markov3/users/mxa1026/containers/sif/relion.sif"
 
     # Set --nv flag depending on request of GPUs
     nv_flag = ""
@@ -74,8 +74,6 @@ batch_connect:
 
     # RELION bioconda env + himena GUI env live on shared scratch —
     # bind them over the (empty) image paths.
-    APPTAINER_BIND="$APPTAINER_BIND,/scratch/markov3/users/relion-runtime:/opt/relion"
-    APPTAINER_BIND="$APPTAINER_BIND,/scratch/markov3/users/relion-runtime/himena-env/himena:/opt/envs/himena"
 
     # Slurm files/paths we need to bind so job control works from Desktop terminal
     SLURM_DIRS="/etc/slurm,/var/run/munge,/usr/lib64/slurm"

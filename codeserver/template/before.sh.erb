@@ -1,35 +1,22 @@
-# Export the module function if it exists
-[[ $(type -t module) == "function" ]] && export -f module
+# before.sh — runs on the compute node before the container starts.
+# Three independent ports: OOD-facing proxy / Apache TLS / app backend.
+# No two sessions on a node can collide — find_port picks free ports.
+export host=$(hostname)
+export port=$(find_port "${host}")
+export OOD_PORT="$port"
+export TLS_PORT=$(find_port "${host}")
+export BACKEND_PORT=$(find_port "${host}")
+while [ "$TLS_PORT" = "$port" ]; do TLS_PORT=$(find_port "${host}"); done
+while [ "$BACKEND_PORT" = "$port" ] || [ "$BACKEND_PORT" = "$TLS_PORT" ]; do BACKEND_PORT=$(find_port "${host}"); done
+chmod +x "${PWD}/script.sh" 2>/dev/null || true
+export OLLAMA_LOCAL_PORT=$(find_port "${host}")
+export OLLAMA_API_PORT=$(find_port "${host}")
+while [ "$OLLAMA_LOCAL_PORT" = "$port" ] || [ "$OLLAMA_LOCAL_PORT" = "$TLS_PORT" ] || [ "$OLLAMA_LOCAL_PORT" = "$BACKEND_PORT" ]; do OLLAMA_LOCAL_PORT=$(find_port "${host}"); done
+while [ "$OLLAMA_API_PORT" = "$port" ] || [ "$OLLAMA_API_PORT" = "$TLS_PORT" ] || [ "$OLLAMA_API_PORT" = "$BACKEND_PORT" ] || [ "$OLLAMA_API_PORT" = "$OLLAMA_LOCAL_PORT" ]; do OLLAMA_API_PORT=$(find_port "${host}"); done
 
-# Find available ports: one for code-server, one for the session's
-# private Ollama backend
-export port=$(find_port ${host})
-export PORT="${port}"
-export OLLAMA_LOCAL_PORT=$(find_port ${host})
-while [ "$OLLAMA_LOCAL_PORT" = "$port" ]; do
-    export OLLAMA_LOCAL_PORT=$(find_port ${host})
-done
-
-# Third port for the OpenAI-compatible API proxy (auth-gated Ollama)
-export OLLAMA_API_PORT=$(find_port ${host})
-while [ "$OLLAMA_API_PORT" = "$port" ] || \
-      [ "$OLLAMA_API_PORT" = "$OLLAMA_LOCAL_PORT" ]; do
-    export OLLAMA_API_PORT=$(find_port ${host})
-done
-
-# API key for the proxy is the OOD session ID; api_port/api_key are
-# conn_params so view.html.erb can display them
+# Session identity + code-server password (conn_params)
 export SESSION_ID="<%= session.id %>"
 export api_port="${OLLAMA_API_PORT}"
 export api_key="<%= session.id %>"
-
-# Export compute node the script is running on
-export host="${host}"
-
-# Generate session password
 export password="$(create_passwd 16)"
-
-# Installed code-server version on Markov3
 export code_server_version="4.96.2"
-
-chmod +x "${PWD}/script.sh" 2>/dev/null || true

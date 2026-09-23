@@ -11,39 +11,46 @@ the Singularity container, always.
 
 ##  Request path — browser to compute node
 
+New (dedicated-SIF) chain for every web app — `codeserver.sif`,
+`openwebui.sif`, `chatoss.sif`, `mlflow.sif`, …:
+
 ```mermaid
 flowchart LR
     subgraph Browser
         B[Browser tab]
-        SW[webview service worker]
     end
 
     subgraph Portal["OOD web node"]
-        P["/rnode/&lt;host&gt;/&lt;port&gt;/…<br/>(strips prefix, forwards)"]
+        P["/rnode/&lt;host&gt;/&lt;OOD_PORT&gt;/…<br/>(strips prefix, forwards)"]
     end
 
     subgraph Node["Compute node (Slurm job)"]
-        subgraph Ctr["rhel9-ollama.sif"]
-            IDE[code-server :PORT]
-            OLL[ollama serve :OLLAMA_LOCAL_PORT<br/>loopback only]
+        subgraph Ctr["<app>.sif — dedicated immutable runtime"]
+            PX[proxy.py 0.0.0.0:OOD_PORT]
+            AP[Apache TLS 127.0.0.1:TLS_PORT<br/>loading gate + self-signed session cert]
+            BE[backend 127.0.0.1:BACKEND_PORT<br/>/opt/app/start-backend.sh]
+            OLL[ollama serve :OLLAMA_LOCAL_PORT<br/>AI apps only, loopback]
             APX[api_proxy.py :OLLAMA_API_PORT<br/>Bearer = session UUID]
         end
     end
 
-    B -- https --> P -- http --> IDE
-    IDE -. "Cline ext" .-> APX --> OLL
-    B -.-> SW
+    B -- https --> P -- http --> PX -- https --> AP -- http --> BE
+    BE -. "Cline ext / AI apps" .-> APX --> OLL
 ```
 
-- `before.sh` picks `port` (public endpoint) and `OLLAMA_LOCAL_PORT`
-  (collision-checked) on the host before the container starts.
-- code-server listens `0.0.0.0:$port`; the OOD portal forwards
-  `/rnode/<host>/<port>/…` to it after stripping the prefix — works
-  natively because code-server emits relative URLs.
-- Ollama listens on `127.0.0.1:$OLLAMA_LOCAL_PORT` — never exposed to
-  the portal; only the in-container IDE talks to it.
-- Auth: `code-server --auth=password`; `view.html.erb` sets the `key`
-  cookie and POSTs the password to `/login`.
+- `before.sh` allocates **three** ports: `port`/`OOD_PORT` (the only
+  node-facing listener), `TLS_PORT` (Apache, loopback),
+  `BACKEND_PORT` (app, loopback) — collision-checked.
+- Apache serves the baked loading page until
+  `$TMPDIR/markov3-ood/ready` exists (the page polls `/__ood_ready`
+  and auto-reloads); after `start-web.sh` confirms the backend health
+  URL it touches `ready` and Apache proxies to the backend.
+- The session TLS cert is generated per launch under `$TMPDIR`
+  (SAN: localhost/127.0.0.1/hostname) — no private keys in the SIF.
+- Ollama (AI apps only) listens on `127.0.0.1:$OLLAMA_LOCAL_PORT` —
+  never exposed to the portal; only the in-container IDE talks to it.
+- code-server auth: `--auth=password`; `view.html.erb` sets the `key`
+  cookie and POSTs the password to `/login` (through the same chain).
 
 ##  Session lifecycle — what runs where
 

@@ -1,56 +1,42 @@
-# Export the module function if it exists
-<% if "".match?(/kubernetes/) -%>
-exec &> >(tee -a "pod.log")
-
-source /etc/profile.d/lmod.sh
-
-source /bin/find_host_port
-source /bin/save_passwd_as_secret
-source /bin/create_salt_and_sha1
-<% else -%>
-
-[[ $(type -t module) == "function" ]] && export -f module
-
-# Find available port to run server on
-port=$(find_port ${host})
+# Three independent ports: OOD-facing proxy / Apache TLS / Jupyter backend.
+export host=$(hostname)
+export port=$(find_port "${host}")
+export OOD_PORT="$port"
+export TLS_PORT=$(find_port "${host}")
+export BACKEND_PORT=$(find_port "${host}")
+while [ "$TLS_PORT" = "$port" ]; do TLS_PORT=$(find_port "${host}"); done
+while [ "$BACKEND_PORT" = "$port" ] || [ "$BACKEND_PORT" = "$TLS_PORT" ]; do BACKEND_PORT=$(find_port "${host}"); done
 
 # Generate SHA1 encrypted password (requires OpenSSL installed)
 SALT="$(create_passwd 16)"
 password="$(create_passwd 16)"
 PASSWORD_SHA1="$(echo -n "${password}${SALT}" | openssl dgst -sha1 | awk '{print $NF}')"
-<% end -%>
 
 # The `$CONFIG_FILE` environment variable is exported as it is used in the main
 # `script.sh.erb` file when launching the Jupyter server.
 export CONFIG_FILE="${PWD}/config.py"
 
-# Safari users hit this error https://github.com/jupyterlab/jupyterlab/issues/5486
-# so let's make a new workspace dir that's this job's PWD and copy the defult /lab
-# workspace over there so folks can update it.
-WORKSPACE_DIR="/scratch/markov3/users/${USER}/jupyter/jupyter-data/lab/workspaces"
-FILES=$(ls $WORKSPACE_DIR)
-
-for FILE in ${FILES[@]}
-do
-  ID=$(jq -r '.metadata.id' $WORKSPACE_DIR/$FILE)
-
-  if [[ $ID == "/lab" ]]; then
+# Safari workspace quirk workaround — keep a per-user lab workspace copy.
+WORKSPACE_DIR="/scratch/markov3/users/${USER}/apps/spark/jupyter-data/lab/workspaces"
+mkdir -p "$WORKSPACE_DIR"
+FILES=$(ls "$WORKSPACE_DIR" 2>/dev/null)
+for FILE in ${FILES[@]}; do
+  ID=$(jq -r '.metadata.id' "$WORKSPACE_DIR/$FILE" 2>/dev/null)
+  if [[ "$ID" == "/lab" ]]; then
     WORKSPACE_FILE="$WORKSPACE_DIR/$FILE"
     break
   fi
 done
-
 if [[ ${WORKSPACE_FILE+x} ]]; then
-  cp $WORKSPACE_FILE .
+  cp "$WORKSPACE_FILE" .
 fi
 
-JUPYTER_API="<%= "" == "1" ? 'lab' : 'tree' %>"
-
+JUPYTER_API="lab"
 export JUPYTERLAB_WORKSPACES_DIR=$PWD
 export jupyter_api="$JUPYTER_API"
 
 # Notebook root directory
-working_dir="<%= Pathname.new("") %>"
+working_dir="<%= context.working_dir %>"
 USER_SELECT_ROOT="${working_dir:-$HOME}"
 if [[ -r "$USER_SELECT_ROOT" ]]; then
   export NOTEBOOK_ROOT="$USER_SELECT_ROOT"
@@ -58,20 +44,16 @@ else
   export NOTEBOOK_ROOT="$HOME"
 fi
 
-# Generate Jupyter configuration file with secure file permissions
+# Generate Jupyter configuration file with secure file permissions.
+# Jupyter uses /node/ (full path forwarded); backend binds loopback.
 (
 umask 077
 cat > "${CONFIG_FILE}" << EOL
 c.KernelSpecManager.ensure_native_kernel = False
-c.NotebookApp.ip = '*'
-<% if "".match?(/kubernetes/) -%>
-c.NotebookApp.port = 8080
-c.NotebookApp.base_url = '/node/${HOST_CFG}/${PORT_CFG}/'
-c.NotebookApp.terminado_settings = {'shell_command': ['/bin/bash', '--login', '-i']}
-<% else -%>
-c.NotebookApp.port = ${port}
+c.NotebookApp.ip = '127.0.0.1'
+c.NotebookApp.port = ${BACKEND_PORT}
 c.NotebookApp.base_url = '/node/${host}/${port}/'
-<% end -%>
+c.NotebookApp.terminado_settings = {'shell_command': ['/bin/bash', '--noprofile', '--rcfile', '/etc/markov3/bashrc', '-i']}
 c.NotebookApp.port_retries = 0
 c.NotebookApp.password = u'sha1:${SALT}:${PASSWORD_SHA1}'
 c.NotebookApp.open_browser = False
@@ -81,3 +63,4 @@ c.NotebookApp.default_url = '/lab'
 c.NotebookApp.disable_check_xsrf = True
 EOL
 )
+chmod +x "${PWD}/script.sh" 2>/dev/null || true

@@ -1,5 +1,11 @@
-# Find available port to run server on
-port=$(find_port)
+# Three independent ports: OOD-facing proxy / Apache TLS / Jupyter backend.
+export host=$(hostname)
+export port=$(find_port "${host}")
+export OOD_PORT="$port"
+export TLS_PORT=$(find_port "${host}")
+export BACKEND_PORT=$(find_port "${host}")
+while [ "$TLS_PORT" = "$port" ]; do TLS_PORT=$(find_port "${host}"); done
+while [ "$BACKEND_PORT" = "$port" ] || [ "$BACKEND_PORT" = "$TLS_PORT" ]; do BACKEND_PORT=$(find_port "${host}"); done
 
 # Generate SHA1 encrypted password (requires OpenSSL installed)
 SALT="$(create_passwd 16)"
@@ -10,12 +16,13 @@ PASSWORD_SHA1="$(echo -n "${password}${SALT}" | openssl dgst -sha1 | awk '{print
 # `script.sh.erb` file when launching the Jupyter Notebook server.
 export CONFIG_FILE="${PWD}/config.py"
 
-# Generate Jupyter configuration file with secure file permissions
+# Jupyter uses /node/ (full path forwarded) — base_url matches the portal
+# path so the app never sees stripped prefixes. Backend binds loopback.
 (
 umask 077
 cat > "${CONFIG_FILE}" << EOL
-c.NotebookApp.ip = '*'
-c.NotebookApp.port = ${port}
+c.NotebookApp.ip = '127.0.0.1'
+c.NotebookApp.port = ${BACKEND_PORT}
 c.NotebookApp.port_retries = 0
 c.NotebookApp.password = u'sha1:${SALT}:${PASSWORD_SHA1}'
 c.NotebookApp.base_url = '/node/${host}/${port}/'
@@ -23,5 +30,7 @@ c.NotebookApp.open_browser = False
 c.NotebookApp.allow_origin = '*'
 c.NotebookApp.notebook_dir = '${HOME}'
 c.NotebookApp.disable_check_xsrf = True
+c.NotebookApp.terminado_settings = {'shell_command': ['/bin/bash', '--noprofile', '--rcfile', '/etc/markov3/bashrc', '-i']}
 EOL
 )
+chmod +x "${PWD}/script.sh" 2>/dev/null || true

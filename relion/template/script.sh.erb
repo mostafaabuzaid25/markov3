@@ -86,7 +86,7 @@ himena relion list 2>/dev/null | grep -q himena-relion || \
 
 # GUI readiness: T4 when the main window is mapped (wmctrl)
 ( for i in $(seq 1 480); do
-    wmctrl -l 2>/dev/null | grep -qiE "RELION|relion|himena|Mozilla" && \
+    wmctrl -l 2>/dev/null | grep -iE "RELION|relion|himena" | grep -qviE "starting" && \
         { echo -e "T4_ready\t$(ts)" >> "$PWD/timing.tsv"; exit 0; }
     sleep 0.5
   done
@@ -95,6 +95,8 @@ echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 
 echo "$(date -Is) [DIAG] app=relion host=$(hostname) job=${SLURM_JOB_ID:-NA} user=$USER port=${port:-NA} display=${DISPLAY:-NA} exe=$(command -v himena || echo MISSING)"
 (command -v himena >/dev/null && himena --version 2>&1 | head -1 | sed 's/^/[DIAG] version: /') || true
+# loading window until the real RELION/himena window maps
+/opt/ood/bin/vnc-loading.sh "RELION" "RELION|relion|himena" &
 himena relion &
 APP_PID=$!
 (

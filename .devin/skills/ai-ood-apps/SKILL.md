@@ -5,8 +5,28 @@ This guide walks through creating a new Open OnDemand (OOD) Batch Connect intera
 By the end you will have a minimal, deployable app that:
 
 - Starts a Slurm job on Markov3.
-- Runs inside the `rhel9-xfce` Singularity container.
-- Exposes a web service through the OOD `/rnode/` reverse proxy **or** launches a full desktop via NoVNC.
+- Runs inside **its own dedicated SIF** (`containers/sif/<app>.sif`) —
+  the SIF is the application runtime, built from
+  `containers/apps/<app>/<app>.def` via `containers/apps/gen.sh` +
+  `sbatch containers/apps/build-app.slurm <app>`.
+- Bakes every dependency at build time — **nothing is installed at
+  session launch** (no pip/conda/npm/R/dnf, no env creation, no clones).
+- For web apps, runs the standard chain
+  `backend 127.0.0.1:$BACKEND_PORT → Apache TLS 127.0.0.1:$TLS_PORT →
+  proxy.py 0.0.0.0:$OOD_PORT → OOD /rnode/` with a baked loading page
+  gated on `$TMPDIR/markov3-ood/ready`.
+- Keeps mutable user state under
+  `/scratch/markov3/users/$USER/apps/<app>/` and ephemeral session
+  state under `$TMPDIR/markov3-ood/` — never app envs on scratch, never
+  runtime state in `$HOME/.local`.
+- Or launches a full desktop via NoVNC (VNC apps bake XFCE+kiosk and
+  use `/opt/ood/bin/vnc-loading.sh` until the app window maps).
+
+**Read `rule.md` first** — it is the architecture contract. The
+per-pattern sections below still document OOD mechanics (forms, ERB,
+`/rnode/`, VNC), but any guidance to install dependencies at launch or
+to share `rhel9-xfce`/`datasci`/`rshiny` as a *runtime* is superseded
+by the dedicated-SIF model.
 
 ---
 

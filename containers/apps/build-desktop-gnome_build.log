@@ -1,0 +1,47 @@
+== build start: 2026-09-22T21:08:30-04:00 name=desktop-gnome ==
+WARNING: No default remote in use, falling back to default keyserver: https://keys.openpgp.org
+INFO:    Starting build...
+INFO:    Verifying bootstrap image /scratch/markov3/users/mxa1026/containers/sif/rhel9-gnome.sif
+ERROR:   unpackSIF failed: root filesystem extraction failed: extract command failed: WARNING: Skipping mount /etc/hosts [binds]: /etc/hosts doesn't exist in container
+WARNING: Skipping mount /etc/localtime [binds]: /etc/localtime doesn't exist in container
+WARNING: Skipping mount /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/var/lib/apptainer/mnt/session/tmp [tmp]: /tmp doesn't exist in container
+WARNING: Skipping mount /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/var/lib/apptainer/mnt/session/var/tmp [tmp]: /var/tmp doesn't exist in container
+WARNING: Skipping mount /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/var/lib/apptainer/mnt/session/etc/resolv.conf [files]: /etc/resolv.conf doesn't exist in container
+Parallel unsquashfs: Using 40 processors
+47693 inodes (56210 blocks) to write
+
+[/                                                           ]     0/56210   0%
+set_attributes: failed to change uid and gids on /image/rootfs/etc/brlapi.key, because Invalid argument
+[/                                                           ]   300/56210   0%[/                                                           ]   500/56210   0%[/                                                           ]   600/56210   1%[|                                                           ]   800/56210   1%[=|                                                          ]  1000/56210   1%
+set_attributes: failed to change uid and gids on /image/rootfs/etc/polkit-1/localauthority, because Invalid argument
+
+set_attributes: failed to change uid and gids on /image/rootfs/etc/polkit-1/rules.d, because Invalid argument
+
+set_attributes: failed to change uid and gids on /image/rootfs/run/gdm, because Invalid argument
+
+set_attributes: failed to change uid and gids on /image/rootfs/run/lock/lockdev, because Invalid argument
+[==\                                                         ]  2100/56210   3%[==-                                                         ]  2400/56210   4%
+FATAL ERROR:create_inode: failed to create hardlink, because No such file or directory
+: exit status 1
+FATAL:   While performing build: packer failed to pack: root filesystem extraction failed: extract command failed: WARNING: Skipping mount /etc/hosts [binds]: /etc/hosts doesn't exist in container
+WARNING: Skipping mount /etc/localtime [binds]: /etc/localtime doesn't exist in container
+WARNING: Skipping mount /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/var/lib/apptainer/mnt/session/tmp [tmp]: /tmp doesn't exist in container
+WARNING: Skipping mount /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/var/lib/apptainer/mnt/session/var/tmp [tmp]: /var/tmp doesn't exist in container
+WARNING: Skipping mount /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/var/lib/apptainer/mnt/session/etc/resolv.conf [files]: /etc/resolv.conf doesn't exist in container
+Parallel unsquashfs: Using 40 processors
+47693 inodes (56210 blocks) to write
+
+[/                                                           ]     0/56210   0%
+set_attributes: failed to change uid and gids on /image/rootfs/etc/brlapi.key, because Invalid argument
+[/                                                           ]   300/56210   0%[/                                                           ]   500/56210   0%[/                                                           ]   600/56210   1%[|                                                           ]   800/56210   1%[=|                                                          ]  1000/56210   1%
+set_attributes: failed to change uid and gids on /image/rootfs/etc/polkit-1/localauthority, because Invalid argument
+
+set_attributes: failed to change uid and gids on /image/rootfs/etc/polkit-1/rules.d, because Invalid argument
+
+set_attributes: failed to change uid and gids on /image/rootfs/run/gdm, because Invalid argument
+
+set_attributes: failed to change uid and gids on /image/rootfs/run/lock/lockdev, because Invalid argument
+[==\                                                         ]  2100/56210   3%[==-                                                         ]  2400/56210   4%
+FATAL ERROR:create_inode: failed to create hardlink, because No such file or directory
+: exit status 1
+FATAL: apptainer build failed

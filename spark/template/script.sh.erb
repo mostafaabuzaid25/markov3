@@ -1,38 +1,15 @@
 #!/usr/bin/env bash
+# spark — dedicated SIF runtime. No installs at launch: everything baked.
+# Chain: app backend (loopback) <- Apache TLS <- OOD proxy <- browser.
 set -euo pipefail
-
-# Runs INSIDE spark.sif — STARTUP-PERF TEST image.
-# Spark 4.0.1 + JupyterLab + pyspark baked at /opt/spark-dist & /opt/spark.
-# No module loads, no installs — launch is env setup + exec only.
 ts(){ date +%s%3N; }
-echo -e "T2_container_start\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
-
-export PATH=/opt/spark/bin:$PATH
-export JAVA_HOME=/opt/spark
-export SPARK_HOME="$(ls -d /opt/spark/lib/python3*/site-packages/pyspark | head -1)"
-export PYSPARK_PYTHON=/opt/spark/bin/python3
-export PYSPARK_DRIVER_PYTHON=/opt/spark/bin/python3
-
-echo "Spark home : ${SPARK_HOME}"
-echo "Jupyter    : $(command -v jupyter || echo MISSING)"
-
-echo "Starting main script..."
-echo "TTT - $(date)"
-
-export NOTEBOOK_ROOT="${NOTEBOOK_ROOT:-${HOME}}"
-cd "${NOTEBOOK_ROOT}"
-
-# readiness probe (background): writes T4 when Jupyter answers
-( for i in $(seq 1 480); do
-    curl -fsS "http://127.0.0.1:${port}/login" >/dev/null 2>&1 && \
-        { echo -e "T4_ready\t$(ts)" >> "$PWD/timing.tsv"; exit 0; }
-    sleep 0.25
-  done
-  echo -e "T4_timeout\t$(ts)" >> "$PWD/timing.tsv" ) &
-
-echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
-echo "TTT - $(date)"
-
-# Launch the Jupyter server (baked env, not host modules)
-set -x
-exec /opt/spark/bin/jupyter lab --config="${CONFIG_FILE}"
+cd "${HOME}"
+export APP_NAME="spark"
+export APP_STORE="/scratch/markov3/users/${USER}/apps/spark"
+export TIMING_TSV="$PWD/timing.tsv"
+export APP_HEALTH_URL="/node/${host}/${port}/api"
+export APP_HEALTH_TIMEOUT=300
+export APP_BACKEND_CMD="/opt/app/start-backend.sh"
+export CONFIG_FILE
+export PROXY_STRIP_PREFIX=0
+exec /opt/ood/bin/start-web.sh

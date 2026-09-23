@@ -1,70 +1,14 @@
 #!/usr/bin/env bash
+# streamlit — dedicated SIF runtime. No installs at launch: everything baked.
+# Chain: app backend (loopback) <- Apache TLS <- OOD proxy <- browser.
 set -euo pipefail
-
-# --- Streamlit inside datasci.sif — STARTUP-PERF TEST image ---
-# Python env baked at /opt/envs/streamlit. No venv creation, no pip at
-# launch — env setup + exec only. User state stays on scratch.
 ts(){ date +%s%3N; }
-echo -e "T2_container_start\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
-# conda libstdc++ must win over /lib64 — anything loading the system
-# copy first (e.g. bundled wheels) breaks conda libicu CXXABI needs.
-export LD_PRELOAD="/opt/py311/lib/libstdc++.so.6${LD_PRELOAD:+:$LD_PRELOAD}"
-
-APP_HOME="$HOME/.local/share/ondemand/streamlit"
-APP_STORE="/scratch/markov3/users/${USER}/streamlit"
-if [ -d /scratch/markov3/users ] && [ ! -L "$APP_HOME" ]; then
-    if [ -d "$APP_HOME" ]; then
-        mkdir -p "$APP_STORE"
-        cp -a "$APP_HOME/." "$APP_STORE/" 2>/dev/null || true
-        rm -rf "$APP_HOME"
-    else
-        mkdir -p "$APP_STORE" "$(dirname "$APP_HOME")"
-    fi
-    ln -sfn "$APP_STORE" "$APP_HOME"
-fi
-mkdir -p "$APP_HOME"
-# XDG dirs -> scratch (persistent per-user; keeps $HOME clean)
-export XDG_CACHE_HOME="$APP_STORE/xdg-cache"
-export XDG_CONFIG_HOME="$APP_STORE/xdg-config"
-export XDG_DATA_HOME="$APP_STORE/xdg-data"
-mkdir -p "$XDG_CACHE_HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME"
-
-
-# readiness probe (background): writes T4 when the HTTP port serves
-( for i in $(seq 1 480); do
-    curl -fsS "http://127.0.0.1:${port}/" >/dev/null 2>&1 && \
-        { echo -e "T4_ready\t$(ts)" >> "$PWD/timing.tsv"; exit 0; }
-    sleep 0.25
-  done
-  echo -e "T4_timeout\t$(ts)" >> "$PWD/timing.tsv" ) &
-
-echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
-
-# Pick the app file: user's streamlit_app.py in the chosen directory wins,
-# otherwise scaffold a starter demo there they can edit.
-wd="<%= context.working_dir %>"
-[ -n "$wd" ] && [ -d "$wd" ] || wd="$HOME"
-APP_FILE="$wd/streamlit_app.py"
-if [ ! -f "$APP_FILE" ]; then
-    echo "$(date): no streamlit_app.py in $wd — writing a starter demo"
-    cat > "$APP_FILE" <<'APPDEMO'
-import streamlit as st
-
-st.set_page_config(page_title="Streamlit on Markov3", page_icon="📈")
-st.title("Streamlit on Markov3")
-st.write("Edit streamlit_app.py in this session's working directory to build your own app.")
-n = st.slider("Points", 10, 1000, 200)
-import pandas as pd, numpy as np
-st.line_chart(pd.DataFrame(np.random.randn(n, 3), columns=["a", "b", "c"]))
-APPDEMO
-fi
-
-echo "$(date): serving $APP_FILE on 0.0.0.0:${port}"
-cd "$wd"
-set -x
-exec /opt/envs/streamlit/bin/streamlit run "$APP_FILE" \
-    --server.address 0.0.0.0 \
-    --server.port "$port" \
-    --server.headless true \
-    --server.fileWatcherType none \
-    --browser.gatherUsageStats false
+cd "${HOME}"
+export APP_NAME="streamlit"
+export APP_STORE="/scratch/markov3/users/${USER}/apps/streamlit"
+export TIMING_TSV="$PWD/timing.tsv"
+export APP_HEALTH_URL="/"
+export APP_HEALTH_TIMEOUT=300
+export APP_BACKEND_CMD="/opt/app/start-backend.sh"
+export STREAMLIT_WORKDIR="<%= context.working_dir %>"
+exec /opt/ood/bin/start-web.sh

@@ -1,0 +1,72 @@
+# Markov3 OOD session Apache config — generated per-session from the
+# baked template /opt/ood/apache/httpd.conf.template. Unprivileged httpd:
+# listens on 127.0.0.1:TLS_PORT, TLS-terminates, gates on a ready marker,
+# and proxies to the app backend on 127.0.0.1:BACKEND_PORT.
+#
+# Placeholders substituted at session start: @@RUN@@ @@TLS_PORT@@
+# @@BACKEND_PORT@@ @@CERT@@ @@KEY@@
+
+ServerRoot "/etc/httpd"
+PidFile "@@RUN@@/httpd.pid"
+ServerName 127.0.0.1
+Listen 127.0.0.1:@@TLS_PORT@@
+
+LoadModule mpm_event_module modules/mod_mpm_event.so
+LoadModule authz_core_module modules/mod_authz_core.so
+LoadModule authz_host_module modules/mod_authz_host.so
+LoadModule dir_module modules/mod_dir.so
+LoadModule mime_module modules/mod_mime.so
+LoadModule log_config_module modules/mod_log_config.so
+LoadModule unixd_module modules/mod_unixd.so
+LoadModule ssl_module modules/mod_ssl.so
+LoadModule proxy_module modules/mod_proxy.so
+LoadModule proxy_http_module modules/mod_proxy_http.so
+LoadModule proxy_wstunnel_module modules/mod_proxy_wstunnel.so
+LoadModule rewrite_module modules/mod_rewrite.so
+LoadModule headers_module modules/mod_headers.so
+LoadModule alias_module modules/mod_alias.so
+
+TypesConfig /etc/mime.types
+ErrorLog "@@RUN@@/httpd-error.log"
+LogLevel warn
+StartServers 1
+MaxRequestWorkers 64
+
+DocumentRoot "@@RUN@@/loading"
+<Directory "@@RUN@@/loading">
+    Require all granted
+</Directory>
+
+# /__ood_ready -> the ready marker file itself: 404 until the readiness
+# probe touches @@RUN@@/ready, 200 after. The loading page polls this.
+Alias "/__ood_ready" "@@RUN@@/ready"
+<Directory "@@RUN@@">
+    Require all granted
+</Directory>
+
+SSLEngine on
+SSLCertificateFile "@@CERT@@"
+SSLCertificateKeyFile "@@KEY@@"
+SSLProtocol all -SSLv3 -TLSv1 -TLSv1.1
+
+RewriteEngine on
+
+# Gate: while the marker is absent every non-probe request gets the
+# baked loading page (immediate render, polls /__ood_ready).
+RewriteCond "@@RUN@@/ready" !-f
+RewriteRule !^/__ood_ready$ /index.html [PT,L]
+
+# Ready: proxy everything, WebSockets via ws:// so the upgrade is relayed.
+RewriteCond "@@RUN@@/ready" -f
+RewriteCond %{HTTP:Upgrade} =websocket [NC]
+RewriteRule ^/(.*)$ ws://127.0.0.1:@@BACKEND_PORT@@/$1 [P,L]
+
+RewriteCond "@@RUN@@/ready" -f
+RewriteRule ^/(.*)$ http://127.0.0.1:@@BACKEND_PORT@@/$1 [P,L]
+
+ProxyPassReverse / http://127.0.0.1:@@BACKEND_PORT@@/
+ProxyPreserveHost On
+
+# Per-app fragment (timeouts, extra aliases, buffer tweaks) — optional,
+# generated into @@RUN@@/app.conf by the app's start script.
+IncludeOptional "@@RUN@@/app.conf"

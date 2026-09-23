@@ -1,0 +1,3 @@
+repacking rhel9-gnome.sif (squashfs @ |45056) -> rhel9-gnome-fixed.sif
+unsquashfs: -o missing or invalid offset size
+FATAL: unsquashfs rhel9-gnome.sif failed

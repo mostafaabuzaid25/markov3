@@ -1,14 +1,11 @@
-#!/usr/bin/env bash
-
-# Export the module function if it exists
-[[ $(type -t module) == "function" ]] && export -f module
-
-# Compute node hostname for the OnDemand rnode proxy URL
+# before.sh — runs on the compute node before the container starts.
+# Three independent ports: OOD-facing proxy / Apache TLS / app backend.
+# No two sessions on a node can collide — find_port picks free ports.
 export host=$(hostname)
-
-# Find available port to run server on
 export port=$(find_port "${host}")
-export PORT="${port}"
-
-# The container wrapper runs script.sh as an executable.
+export OOD_PORT="$port"
+export TLS_PORT=$(find_port "${host}")
+export BACKEND_PORT=$(find_port "${host}")
+while [ "$TLS_PORT" = "$port" ]; do TLS_PORT=$(find_port "${host}"); done
+while [ "$BACKEND_PORT" = "$port" ] || [ "$BACKEND_PORT" = "$TLS_PORT" ]; do BACKEND_PORT=$(find_port "${host}"); done
 chmod +x "${PWD}/script.sh" 2>/dev/null || true

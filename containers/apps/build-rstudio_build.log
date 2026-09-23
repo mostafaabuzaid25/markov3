@@ -1,0 +1,35 @@
+== build start: 2026-09-22T21:07:00-04:00 name=rstudio ==
+WARNING: No default remote in use, falling back to default keyserver: https://keys.openpgp.org
+INFO:    Starting build...
+INFO:    Verifying bootstrap image /scratch/markov3/users/mxa1026/containers/sif/bc_rstudio.sif
+ERROR:   unpackSIF failed: root filesystem extraction failed: extract command failed: WARNING: Skipping mount /etc/hosts [binds]: /etc/hosts doesn't exist in container
+WARNING: Skipping mount /etc/localtime [binds]: /etc/localtime doesn't exist in container
+WARNING: Skipping mount /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/var/lib/apptainer/mnt/session/tmp [tmp]: /tmp doesn't exist in container
+WARNING: Skipping mount /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/var/lib/apptainer/mnt/session/var/tmp [tmp]: /var/tmp doesn't exist in container
+WARNING: Skipping mount /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/var/lib/apptainer/mnt/session/etc/resolv.conf [files]: /etc/resolv.conf doesn't exist in container
+Parallel unsquashfs: Using 40 processors
+38695 inodes (58832 blocks) to write
+
+[|                                                           ]     0/58832   0%
+set_attributes: failed to change uid and gids on /image/rootfs/etc/polkit-1/localauthority, because Invalid argument
+
+set_attributes: failed to change uid and gids on /image/rootfs/etc/polkit-1/rules.d, because Invalid argument
+[=-                                                          ]  1800/58832   3%[==-                                                         ]  2300/58832   3%[==|                                                         ]  2600/58832   4%[====-                                                       ]  4200/58832   7%[====-                                                       ]  4500/58832   7%[====/                                                       ]  4900/58832   8%[=====\                                                      ]  5100/58832   8%[=====|                                                      ]  5400/58832   9%
+FATAL ERROR:create_inode: failed to create hardlink, because No such file or directory
+: exit status 1
+FATAL:   While performing build: packer failed to pack: root filesystem extraction failed: extract command failed: WARNING: Skipping mount /etc/hosts [binds]: /etc/hosts doesn't exist in container
+WARNING: Skipping mount /etc/localtime [binds]: /etc/localtime doesn't exist in container
+WARNING: Skipping mount /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/var/lib/apptainer/mnt/session/tmp [tmp]: /tmp doesn't exist in container
+WARNING: Skipping mount /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/var/lib/apptainer/mnt/session/var/tmp [tmp]: /var/tmp doesn't exist in container
+WARNING: Skipping mount /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/var/lib/apptainer/mnt/session/etc/resolv.conf [files]: /etc/resolv.conf doesn't exist in container
+Parallel unsquashfs: Using 40 processors
+38695 inodes (58832 blocks) to write
+
+[|                                                           ]     0/58832   0%
+set_attributes: failed to change uid and gids on /image/rootfs/etc/polkit-1/localauthority, because Invalid argument
+
+set_attributes: failed to change uid and gids on /image/rootfs/etc/polkit-1/rules.d, because Invalid argument
+[=-                                                          ]  1800/58832   3%[==-                                                         ]  2300/58832   3%[==|                                                         ]  2600/58832   4%[====-                                                       ]  4200/58832   7%[====-                                                       ]  4500/58832   7%[====/                                                       ]  4900/58832   8%[=====\                                                      ]  5100/58832   8%[=====|                                                      ]  5400/58832   9%
+FATAL ERROR:create_inode: failed to create hardlink, because No such file or directory
+: exit status 1
+FATAL: apptainer build failed

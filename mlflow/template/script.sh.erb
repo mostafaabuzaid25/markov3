@@ -1,57 +1,13 @@
 #!/usr/bin/env bash
+# mlflow — dedicated SIF runtime. No installs at launch: everything baked.
+# Chain: app backend (loopback) <- Apache TLS <- OOD proxy <- browser.
 set -euo pipefail
-
-# --- MLflow tracking server inside datasci.sif — STARTUP-PERF TEST image ---
-# Python env baked at /opt/envs/mlflow. No venv creation, no pip at
-# launch — env setup + exec only. User state stays on scratch.
 ts(){ date +%s%3N; }
-echo -e "T2_container_start\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
-# conda libstdc++ must win over /lib64 — anything loading the system
-# copy first (e.g. bundled wheels) breaks conda libicu CXXABI needs.
-export LD_PRELOAD="/opt/py311/lib/libstdc++.so.6${LD_PRELOAD:+:$LD_PRELOAD}"
-
-APP_HOME="$HOME/.local/share/ondemand/mlflow"
-APP_STORE="/scratch/markov3/users/${USER}/mlflow"
-if [ -d /scratch/markov3/users ] && [ ! -L "$APP_HOME" ]; then
-    if [ -d "$APP_HOME" ]; then
-        mkdir -p "$APP_STORE"
-        cp -a "$APP_HOME/." "$APP_STORE/" 2>/dev/null || true
-        rm -rf "$APP_HOME"
-    else
-        mkdir -p "$APP_STORE" "$(dirname "$APP_HOME")"
-    fi
-    ln -sfn "$APP_STORE" "$APP_HOME"
-fi
-mkdir -p "$APP_HOME"
-# XDG dirs -> scratch (persistent per-user; keeps $HOME clean)
-export XDG_CACHE_HOME="$APP_STORE/xdg-cache"
-export XDG_CONFIG_HOME="$APP_STORE/xdg-config"
-export XDG_DATA_HOME="$APP_STORE/xdg-data"
-mkdir -p \
-    "$XDG_CACHE_HOME" \
-    "$XDG_CONFIG_HOME" \
-    "$XDG_DATA_HOME" \
-    "$APP_HOME/artifacts"
-
-# readiness probe (background): writes T4 when the HTTP port serves
-( for i in $(seq 1 480); do
-    curl -fsS "http://127.0.0.1:${port}/" >/dev/null 2>&1 && \
-        { echo -e "T4_ready\t$(ts)" >> "$PWD/timing.tsv"; exit 0; }
-    sleep 0.25
-  done
-  echo -e "T4_timeout\t$(ts)" >> "$PWD/timing.tsv" ) &
-
-echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
-
-echo "$(date -Is) [DIAG] app=mlflow host=$(hostname) job=${SLURM_JOB_ID:-NA} user=$USER store=${APP_STORE:-NA} port=${port:-NA} display=${DISPLAY:-NA} exe=$(command -v /opt/envs/mlflow/bin/mlflow || echo /opt/envs/mlflow/bin/mlflow)"; $(command -v /opt/envs/mlflow/bin/mlflow || echo /opt/envs/mlflow/bin/mlflow) --version 2>&1 | head -1 | sed 's/^/[DIAG] version: /' || true
-
-echo "$(date): MLflow tracking server on 0.0.0.0:${port}"
-echo "$(date): backend store: sqlite:///$APP_HOME/mlruns.db  artifacts: $APP_HOME/artifacts"
-echo "$(date): log your runs with mlflow.set_tracking_uri(\"http://$(hostname):${port}\")"
-set -x
-
-exec /opt/envs/mlflow/bin/mlflow server \
-    --host 0.0.0.0 \
-    --port "$port" \
-    --backend-store-uri "sqlite:///$APP_HOME/mlruns.db" \
-    --default-artifact-root "$APP_HOME/artifacts"
+cd "${HOME}"
+export APP_NAME="mlflow"
+export APP_STORE="/scratch/markov3/users/${USER}/apps/mlflow"
+export TIMING_TSV="$PWD/timing.tsv"
+export APP_HEALTH_URL="/"
+export APP_HEALTH_TIMEOUT=300
+export APP_BACKEND_CMD="/opt/app/start-backend.sh"
+exec /opt/ood/bin/start-web.sh

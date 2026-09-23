@@ -1,20 +1,13 @@
-#!/usr/bin/env bash
-
-# Export the module function if it exists
-[[ $(type -t module) == "function" ]] && export -f module
-
-# Per-session Ollama backend port — never hard-code 11434; concurrent
-# sessions on the same node must not collide.
-export OLLAMA_LOCAL_PORT=$(find_port "$(hostname)")
-
-# TurboVNC refuses a symlinked ~/.vnc ("Wrong type or access mode") -
-# TigerVNC-era installs often link it to ~/.config/tigervnc. Fix in place.
-if [ -L "$HOME/.vnc" ]; then
-    tgt=$(readlink -f "$HOME/.vnc")
-    rm -f "$HOME/.vnc"
-    if [ -d "$tgt" ]; then mv "$tgt" "$HOME/.vnc"; else mkdir -p "$HOME/.vnc"; fi
-    chmod 700 "$HOME/.vnc"
-fi
-
-# Make sure the generated app script is executable for the wrapper.
+# before.sh — runs on the compute node before the container starts.
+# Three independent ports: OOD-facing proxy / Apache TLS / app backend.
+# No two sessions on a node can collide — find_port picks free ports.
+export host=$(hostname)
+export port=$(find_port "${host}")
+export OOD_PORT="$port"
+export TLS_PORT=$(find_port "${host}")
+export BACKEND_PORT=$(find_port "${host}")
+while [ "$TLS_PORT" = "$port" ]; do TLS_PORT=$(find_port "${host}"); done
+while [ "$BACKEND_PORT" = "$port" ] || [ "$BACKEND_PORT" = "$TLS_PORT" ]; do BACKEND_PORT=$(find_port "${host}"); done
 chmod +x "${PWD}/script.sh" 2>/dev/null || true
+export OLLAMA_LOCAL_PORT=$(find_port "${host}")
+while [ "$OLLAMA_LOCAL_PORT" = "$port" ] || [ "$OLLAMA_LOCAL_PORT" = "$TLS_PORT" ] || [ "$OLLAMA_LOCAL_PORT" = "$BACKEND_PORT" ]; do OLLAMA_LOCAL_PORT=$(find_port "${host}"); done

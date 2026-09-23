@@ -1,0 +1,2 @@
+    /scratch/markov3/users/vscodium-web-ext/saoudrizwan.claude-dev-4.0.12 /opt/app/extensions/saoudrizwan.claude-dev-4.0.12
+    /home/mxa1026/ondemand/dev/markov3/containers/apps/codeserver/api_proxy.py /opt/app/api_proxy.py

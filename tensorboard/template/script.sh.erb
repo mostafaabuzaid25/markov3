@@ -1,59 +1,14 @@
 #!/usr/bin/env bash
+# tensorboard — dedicated SIF runtime. No installs at launch: everything baked.
+# Chain: app backend (loopback) <- Apache TLS <- OOD proxy <- browser.
 set -euo pipefail
-
-# --- TensorBoard inside datasci.sif — STARTUP-PERF TEST image ---
-# Python env baked at /opt/envs/tensorboard. No venv creation, no pip at
-# launch — env setup + exec only. User state stays on scratch.
 ts(){ date +%s%3N; }
-echo -e "T2_container_start\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
-# conda libstdc++ must win over /lib64 — anything loading the system
-# copy first (e.g. bundled wheels) breaks conda libicu CXXABI needs.
-export LD_PRELOAD="/opt/py311/lib/libstdc++.so.6${LD_PRELOAD:+:$LD_PRELOAD}"
-
-APP_HOME="$HOME/.local/share/ondemand/tensorboard"
-APP_STORE="/scratch/markov3/users/${USER}/tensorboard"
-if [ -d /scratch/markov3/users ] && [ ! -L "$APP_HOME" ]; then
-    if [ -d "$APP_HOME" ]; then
-        mkdir -p "$APP_STORE"
-        cp -a "$APP_HOME/." "$APP_STORE/" 2>/dev/null || true
-        rm -rf "$APP_HOME"
-    else
-        mkdir -p "$APP_STORE" "$(dirname "$APP_HOME")"
-    fi
-    ln -sfn "$APP_STORE" "$APP_HOME"
-fi
-mkdir -p "$APP_HOME"
-# XDG dirs -> scratch (persistent per-user; keeps $HOME clean)
-export XDG_CACHE_HOME="$APP_STORE/xdg-cache"
-export XDG_CONFIG_HOME="$APP_STORE/xdg-config"
-export XDG_DATA_HOME="$APP_STORE/xdg-data"
-mkdir -p "$XDG_CACHE_HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME"
-
-
-# readiness probe (background): writes T4 when the HTTP port serves
-( for i in $(seq 1 480); do
-    curl -fsS "http://127.0.0.1:${port}/" >/dev/null 2>&1 && \
-        { echo -e "T4_ready\t$(ts)" >> "$PWD/timing.tsv"; exit 0; }
-    sleep 0.25
-  done
-  echo -e "T4_timeout\t$(ts)" >> "$PWD/timing.tsv" ) &
-
-echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
-
-# Resolve the log directory the user picked in the form.
-log_dir="<%= context.working_dir %>"
-if [[ ! -d "$log_dir" ]]; then
-    log_dir="$HOME"
-fi
-if [[ -f "$log_dir" ]]; then
-    log_dir="$(dirname "$log_dir")"
-fi
-
-echo "$(date): Running on compute node $(hostname)"
-echo "$(date): TensorBoard logdir: $log_dir"
-
-set -x
-exec /opt/envs/tensorboard/bin/tensorboard \
-    --logdir "$log_dir" \
-    --host 0.0.0.0 \
-    --port "$port"
+cd "${HOME}"
+export APP_NAME="tensorboard"
+export APP_STORE="/scratch/markov3/users/${USER}/apps/tensorboard"
+export TIMING_TSV="$PWD/timing.tsv"
+export APP_HEALTH_URL="/"
+export APP_HEALTH_TIMEOUT=300
+export APP_BACKEND_CMD="/opt/app/start-backend.sh"
+export TENSORBOARD_LOGDIR="<%= context.working_dir %>"
+exec /opt/ood/bin/start-web.sh
