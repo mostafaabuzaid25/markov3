@@ -66,7 +66,7 @@ sequenceDiagram
     BSH->>BSH: find_port ×2, create_passwd,<br/>resolve working_dir
     OOD->>WR: run job script
     WR->>WR: write container.sh,<br/>re-export conn_params/env
-    WR->>CTR: singularity run [--nv] sif bash container.sh
+    WR->>CTR: apptainer exec [--nv] sif bash container.sh
     CTR->>SVC: exec before.sh + script.sh inside image
     SVC->>SVC: seed model store, start ollama serve
     SVC->>SVC: stage Cline ext, seed ~/.cline/data,<br/>start api_proxy.py

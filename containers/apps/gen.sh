@@ -68,8 +68,13 @@ emit() {  # emit <app> <base> <type:web|vnc> [extra-def-file]
     echo "    Type ${type}"
     echo "    Generated containers/apps/gen.sh"
     echo ""
+    # Forward args verbatim — OOD runs `apptainer exec sif /bin/bash
+    # container.sh` so this only matters for interactive `apptainer run`.
+    # The old `exec /bin/bash "$@"` turned `run sif /bin/bash x` into
+    # `/bin/bash /bin/bash x` -> ENOEXEC "cannot execute binary file".
     echo "%runscript"
-    echo "    exec /bin/bash \"\$@\""
+    echo "    [ \$# -eq 0 ] && set -- /bin/bash"
+    echo "    exec \"\$@\""
   } > "$app/$app.def"
 
   cat > "$app/build.sh" <<B

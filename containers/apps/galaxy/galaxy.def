@@ -45,4 +45,5 @@ From: /scratch/markov3/users/mxa1026/containers/sif/datasci.sif
     Generated containers/apps/gen.sh
 
 %runscript
-    exec /bin/bash "$@"
+    [ $# -eq 0 ] && set -- /bin/bash
+    exec "$@"

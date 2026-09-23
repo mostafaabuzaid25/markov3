@@ -63,4 +63,4 @@ batch_connect:
     export APPTAINER_BIND
 
     echo -e "T1_singularity_invoke	$(date +%%s%%3N)" >> "$PWD/timing.tsv"
-    /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/bin/apptainer run <%= nv_flag %> <%= image %> /bin/bash container.sh
+    /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/bin/apptainer exec <%= nv_flag %> <%= image %> /bin/bash container.sh

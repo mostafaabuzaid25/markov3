@@ -143,7 +143,7 @@ batch_connect:
     SINGULARITY_BIND="$PWD"
     export SINGULARITY_BIND
 
-    /usr/local/software/singularity/4.3.1/bin/singularity run <%= image %> /bin/bash container.sh
+    /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/bin/apptainer exec <%= image %> /bin/bash container.sh
 ```
 
 ### 3.3 `template/before.sh.erb`
@@ -314,7 +314,7 @@ Then reference the form values in `submit.yml.erb` with ERB:
 For GPU jobs:
 
 1. Add a `num_gpu` field to the form.
-2. In `submit.yml.erb`, set `nv_flag = num_gpu.to_i > 0 ? "--nv" : ""` and pass `<%= nv_flag %>` to `singularity run`.
+2. In `submit.yml.erb`, set `nv_flag = num_gpu.to_i > 0 ? "--nv" : ""` and pass `<%= nv_flag %>` to `apptainer exec`.
 3. Request the GPU with `native: --gres=gpu:<%= num_gpu %>`.
 4. Bind `/usr/local/software/cuda` and `/usr/local/software/cuda/lib64` if the app needs the host CUDA libraries.
 
@@ -549,7 +549,7 @@ batch_connect:
     export SINGULARITY_BIND
     mkdir -p $TMPDIR/log
 
-    /usr/local/software/singularity/4.3.1/bin/singularity run <%= nv_flag %> <%= image %> /bin/bash container.sh
+    /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/bin/apptainer exec <%= nv_flag %> <%= image %> /bin/bash container.sh
 ```
 
 ### 12.3 `template/before.sh.erb`

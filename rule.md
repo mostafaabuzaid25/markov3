@@ -17,7 +17,7 @@ BUILD TIME                          RUN TIME
 app + runtime + all dependencies        |
     |                                   |
     v                                   v
- APP.sif  ──apptainer run──►  create scratch dirs
+ APP.sif  ──apptainer exec──►  create scratch dirs
  immutable                       start backend
                                  start Apache TLS
                                  health check
@@ -49,7 +49,11 @@ environment creation of any kind. No Python/R envs on scratch
 
 1. `submit.yml.erb` — `script_wrapper` under `batch_connect:` (never
    under `script:`) writes `container.sh`, sets `APPTAINER_BIND`, and
-   ends with `apptainer run [--nv] <app>.sif /bin/bash container.sh`.
+   ends with `apptainer exec [--nv] <app>.sif /bin/bash container.sh`
+   (never `run` — the SIF runscript wraps args in `/bin/bash`, which
+   turns `run sif /bin/bash x` into `/bin/bash /bin/bash x` → ENOEXEC
+   "cannot execute binary file"; `exec` forwards args verbatim and still
+   applies `%environment`).
 2. `before.sh.erb` — allocates **three** ports via `find_port`:
    `port`/`OOD_PORT` (0.0.0.0 OOD-facing proxy), `TLS_PORT` (Apache,
    loopback), `BACKEND_PORT` (app, loopback). Re-draw on collision.
@@ -155,3 +159,145 @@ environment creation of any kind. No Python/R envs on scratch
   for prod. Never `kill -9` an `apptainer build` whose `cwd` is under
   `build/` — check the Slurm job is actually dead first (scancel
   leaves unshare'd children briefly).
+
+---
+
+# Rule: COPS Software-Wide Change Verification
+
+**Applies to every COPS change.** A change is NOT complete merely because
+the edited module parses, its unit test passes, its local API handler
+works, or the function returns the expected value. MODULE-ONLY
+VERIFICATION IS INSUFFICIENT. Every change must prove it is correctly
+WIRED into the whole COPS application and does not break software
+outside the edited module.
+
+```
+CHANGE → TRACE ALL CONSUMERS → VERIFY WIRING → VERIFY INTEGRATION →
+VERIFY UI (if user-visible) → SOFTWARE-WIDE REGRESSION → PROVIDE
+EVIDENCE → ONLY THEN CALL IT COMPLETE
+```
+
+No evidence → NOT VERIFIED. Module test only → NOT COMPLETE.
+
+## The rules
+
+1. **Software-wide impact analysis required.** Before editing, search
+   the whole repo for the function name, API route, event/input ID,
+   output ID, database field, config key, state name, job type,
+   capability, CSS class, JS event, source/import registration, doc
+   references, tests. Identify producers, consumers (UI/API/database/
+   background jobs/caches/read models/reports/exports/docs/
+   compatibility paths). A function is not isolated because it lives in
+   one file.
+2. **Verify source/load wiring.** Prove new/moved code is actually
+   loaded: `R/app_sources.R`, `app.R`, `source(...)`, imports, JS/CSS
+   includes, worker/CLI bootstrap, API router registration. A file on
+   disk is not evidence COPS uses it — prove it is sourced, ordered
+   correctly, and resolved by a runtime consumer.
+3. **Verify backend → API → UI wiring end-to-end.** UI control →
+   browser event → Shiny input/JS request → server observer/API route →
+   service/helper → DB/file/runtime action → response → UI refresh →
+   rendered final state. Every link verified; never stop at "backend
+   works" or "button exists".
+4. **UI controls must be proven wired.** Element in rendered DOM,
+   correct ID, listener registered, Shiny input reaches server, observer
+   fires, authorization gate correct, backend executes, response
+   returns, UI updates, state survives reload. JS controls: no stale
+   selector, no duplicate handler, no recursive loop, no uncaught
+   Promise, no console error.
+5. **UI change requires real browser evidence** — the isolated COPS
+   browser fixture / Playwright. Exercise the actual click path. Static
+   source inspection does not count.
+6. **Backend change still requires UI-consumer audit** — search every
+   UI/API consumer of the changed contract (renderers, filters, badges,
+   drawers, reports, exports, API responses, JS, browser tests). No UI
+   impact must be proven by repo-wide search and stated explicitly.
+7. **Shared contract change = test all consumers.** Shared contracts:
+   asset/profile fields, racks.csv, jobs schema/state, Agent heartbeat,
+   inventory_rows, permissions, API response envelopes, cache
+   generation, notification state, rack/node telemetry, route/session
+   contracts. Enumerate, update, and test every affected consumer.
+8. **Database/file change verification.** Writer, reader, migration,
+   existing-data compatibility, cache/read-model refresh, reload,
+   export, API, UI rendering. Test write → close/reopen → read →
+   render/use — an INSERT succeeding is not enough.
+9. **Save/persistence = round-trip.** change → save → reload
+   process/session → read again → same value → runtime behavior. Never
+   declare a persistence fix from in-memory state alone.
+10. **Delete/refactor = zero-reference evidence.** Repo-wide
+    stale-reference scan; classify remaining hits (active /
+    compatibility / test fixture / historical doc). No unexplained
+    active references may remain.
+11. **UI removal = browser proof of BOTH** the old UI being gone AND
+    the replacement workflow working (e.g. Not-placed asset → Active
+    Inventory → edit rack/RU → save persists → Rack View updates).
+12. **Test both directions of a data contract** — backend → UI AND
+    UI → backend.
+13. **Full application regression required** — syntax/parse, affected
+    unit tests, related subsystem tests, API/integration tests, browser
+    fixture/full-click verification, cops-sanity-check, the
+    comprehensive browser suite.
+14. **Test something outside the changed module** — at least one
+    regression test from a different consuming subsystem.
+15. **Evidence must be actual** — test names, assertion counts, browser
+    results, API statuses, search results, rendered DOM observations,
+    save/reload results. Never "should work" / "appears wired" /
+    "likely fixed" / "module test passed so UI should work".
+16. **No pass claim after partial verification** — report PARTIALLY
+    VERIFIED or VERIFICATION INCOMPLETE; never DONE/COMPLETE/FIXED/
+    PRODUCTION READY.
+17. **Fixture-first** — isolated worktree, fixture config, temporary DB,
+    temporary racks.csv, mock Agents, synthetic fleet, Playwright
+    fixture. Never production as the integration test. Live observation
+    does not replace automated regression; order is unit →
+    integration/API → browser fixture → software-wide regression →
+    manual canary if required.
+18. **Never modify live while verifying source** — if production
+    sources the repo/worktree directly, STOP and use an isolated
+    worktree.
+19. **Wiring regressions get permanent tests** — button without
+    observer, wrong input ID, stale selector, output never rendered,
+    endpoint never called, stale value on reload, uninitialized hidden
+    module: fix + permanent coverage.
+20. **Current inventory refactor gate** — prove: Agent heartbeat →
+    inventory dirty marker → coalesced live sync → racks.csv write →
+    inventory_rows refresh → Active Inventory API → Active Inventory
+    browser table → Bulk Edit → save → racks.csv → Rack View. Plus:
+    export CSV reads synchronized racks.csv; profile changes reach
+    racks.csv; offline rows unchanged; new Agent becomes Not placed;
+    placing it in Bulk Edit makes it appear in Rack View; removed
+    Unracked/identity-conflict UI has zero active wiring.
+    `test-inventory-live-truth.R` alone is not completion evidence.
+
+## Completion gate
+
+All must be YES with evidence before declaring a nontrivial change
+complete: source loaded; direct consumers updated; indirect/shared
+consumers checked; API contract verified; persistence verified after
+reload if applicable; UI wired; real browser workflow exercised; ≥1
+cross-module consumer tested; broader regression run; stale references
+searched; docs/rules updated; zero unexplained console/page errors.
+Any required NO → NOT COMPLETE.
+
+## Required completion report format
+
+```
+SOFTWARE-WIDE IMPACT      affected contracts, affected consumers
+WIRING EVIDENCE           source registration, UI→backend, backend→UI
+TARGETED TESTS            results
+CROSS-MODULE TESTS        results
+BROWSER EVIDENCE          exact workflow, assertions, console/page errors
+STALE-REFERENCE AUDIT     search terms, remaining active references
+FULL REGRESSION           result
+UNVERIFIED                anything not tested (do not hide skips)
+```
+
+---
+
+NO MODULE-ONLY COMPLETION CLAIMS
+UI WIRING REQUIRES BROWSER EVIDENCE
+SHARED CONTRACTS REQUIRE ALL-CONSUMER REVIEW
+PERSISTENCE REQUIRES SAVE-RELOAD EVIDENCE
+REMOVALS REQUIRE SOFTWARE-WIDE STALE-REFERENCE AUDIT
+EVERY NONTRIVIAL CHANGE REQUIRES CROSS-MODULE REGRESSION
+COPS GREEN REQUIRES SOFTWARE-WIDE EVIDENCE

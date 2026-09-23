@@ -4,6 +4,14 @@
 > Continue↔Ollama wiring, pattern decision tree, failure map):
 > [ARCHITECTURE.md](ARCHITECTURE.md). Container-first rule: [rule.md](rule.md).
 
+> **Session-start required skill:**
+> [`cops-change-verification`](.agents/skills/cops-change-verification/SKILL.md)
+> — every COPS change must prove software-wide wiring (consumers traced,
+> UI verified in a real browser, persistence round-tripped, stale refs
+> audited, cross-module regression run) before it may be called
+> complete. Short form: module green ≠ COPS green. Full text:
+> `rule.md` → "COPS Software-Wide Change Verification".
+
 This document describes the containerized OnDemand interactive applications being built for the Markov3 cluster, with detailed notes on the COPS and Ollama/Open WebUI apps, the reverse proxy, common failure modes, and how to extend the work.
 
 ---
@@ -112,7 +120,9 @@ When the build finishes the new `.sif` is placed in `/usr/local/ha/containers/`.
 
 1. Writes a `container.sh` script into the session directory (`$PWD`).
 2. Sets `SINGULARITY_BIND` so the session directory is visible inside the container.
-3. Runs `singularity run <%= image %> /bin/bash container.sh`.
+3. Runs `apptainer exec <%= image %> /bin/bash container.sh` (`exec`, not
+   `run` — the SIF runscript wraps args in `/bin/bash`, producing
+   `/bin/bash /bin/bash …` → ENOEXEC "cannot execute binary file").
 
 The OOD-rendered `before.sh` and `script.sh` are inserted where `%s` appears in `container.sh`, so they execute *inside* the container.
 
@@ -306,7 +316,7 @@ batch_connect:
     if [ -d "/usr/local/software/cuda/lib64" ]; then
       SINGULARITY_BIND="${SINGULARITY_BIND},/usr/local/software/cuda/lib64:/usr/local/software/cuda/lib64"
     fi
-    /usr/local/software/singularity/4.3.1/bin/singularity run <%= nv_flag %> <%= image %> /bin/bash container.sh
+    /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/bin/apptainer exec <%= nv_flag %> <%= image %> /bin/bash container.sh
 ```
 
 `-c`, `--mem`, `--time`, and `--gres=gpu:<num>` come from the form values.
