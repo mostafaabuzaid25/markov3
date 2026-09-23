@@ -1,7 +1,0 @@
----
-name: "Example Shiny [R 4.5.2]"
-category: Interactive Apps
-subcategory: IDEs & Notebooks
-role: batch_connect
-description: |
-  An example R Shiny web application — interactive dashboards and widgets served from the cluster.

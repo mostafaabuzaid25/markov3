@@ -229,17 +229,20 @@ build/log/work dirs, and the bench harness live under
 | tar extract FATALs on `/etc/shadow-` | unreadable files → nonzero exit | `tar --ignore-failed-read` + verify `rootfs/bin/bash` exists |
 | micromamba solve 1h45m no progress | conda-forge+bioconda channels in one huge create | core create on conda-forge only; `micromamba install` bioconda pkgs as a second step, always with `r-base=<ver>` pinned (unpinned solves silently downgrade R) |
 
-Build sources/scripts: the repo `containers/` tree was removed
-(commit `cfd0c28`); everything lives on scratch under `$BUILD_ROOT`
+Build sources/scripts: everything lives on scratch under `$BUILD_ROOT`
 (`/scratch/markov3/users/mxa1026/containers/`). Defs in
 `definitions/<app>/`, `%files` sources in `sources/{common,apps/<app>}/`,
 Apache payload in `payload/apache/root/`, per-base build helpers
 (`build-local-inner.sh` + `post.sh`) inside `definitions/<base>/`,
-workspaces in `build/<app>/`, images deployed to `sif/`. The old
-orchestration scripts (`build-local.slurm`, `build-local-chroot.sh`,
-`bench-run.sh`, `bench-launch.slurm`, `collect-timing.sh`, `gen.sh`,
-`build-app.slurm`) are recoverable from git history (`git show cfd0c28^`)
-if needed again.
+workspaces in `build/<app>/`, images deployed to `sif/`. Per-app builds
+run via `sbatch -J build-<app> containers/build-app.slurm <app>` (repo)
+which stages `common-src`, puts `APPTAINER_TMPDIR` on node-local disk
+(Lustre cannot create hardlinks under `unshare -Ur` — `bc_rstudio`
+extraction fails otherwise), retries once, smoke-tests, and deploys to
+`sif/<app>.sif` + `.sha256`. The old orchestration scripts
+(`build-local.slurm`, `build-local-chroot.sh`, `bench-run.sh`,
+`bench-launch.slurm`, `collect-timing.sh`, `gen.sh`) are recoverable
+from git history (`git show cfd0c28^`) if needed again.
 
 ### Benchmark
 

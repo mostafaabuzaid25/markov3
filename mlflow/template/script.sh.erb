@@ -3,11 +3,16 @@
 # Chain: app backend (loopback) <- Apache TLS <- OOD proxy <- browser.
 set -euo pipefail
 ts(){ date +%s%3N; }
+SESSION_DIR="$PWD"
 cd "${HOME}"
 export APP_NAME="mlflow"
 export APP_STORE="/scratch/markov3/users/${USER}/apps/mlflow"
 export TIMING_TSV="$PWD/timing.tsv"
 export APP_HEALTH_URL="/"
 export APP_HEALTH_TIMEOUT=300
-export APP_BACKEND_CMD="/opt/app/start-backend.sh"
+# Session-staged backend override: mlruns.db on node-local $TMPDIR
+# (sqlite cannot take NFS cross-host locks). Remove once the baked
+# /opt/app/start-backend.sh carries the same fix.
+chmod +x "$SESSION_DIR/start-backend.sh" 2>/dev/null || true
+export APP_BACKEND_CMD="$SESSION_DIR/start-backend.sh"
 exec /opt/ood/bin/start-web.sh

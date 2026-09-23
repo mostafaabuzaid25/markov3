@@ -46,9 +46,9 @@ app + runtime + all dependencies        |
   `$TMPDIR`, seed it from `$APP_STORE/data` at start (drop any copied
   `-shm`), and checkpoint back every ~60s with `VACUUM INTO` — never raw
   `cp` of a live WAL db, and never copy `-shm`/`-wal` files (they carry
-  host-local lock state). Apps with scratch sqlite: chatoss, openwebui
-  (fixed); galaxy, label-studio, mlflow (same exposure — apply the
-  pattern when touched).
+  host-local lock state). Apps with scratch sqlite: chatoss, openwebui,
+  mlflow (fixed via `template/start-backend.sh` overrides); galaxy
+  (same exposure — apply the pattern when touched).
 
 **Forbidden at session launch** — these belong in the `.def` `%post`:
 `pip install`, `micromamba/conda install|create`, `R install.packages()`,

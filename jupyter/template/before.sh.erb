@@ -1,5 +1,7 @@
 # Three independent ports: OOD-facing proxy / Apache TLS / Jupyter backend.
-export host=$(hostname)
+# jupyter.sif lacks the `hostname` binary — $HOSTNAME is bash-built-in and
+# always set; strip any domain suffix to match the short-name host_regex.
+export host="${HOSTNAME%%.*}"
 export port=$(find_port "${host}")
 export OOD_PORT="$port"
 export TLS_PORT=$(find_port "${host}")
