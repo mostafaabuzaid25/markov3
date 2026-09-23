@@ -1,15 +1,13 @@
+<% log_path = output_file rescue session.staged_root.join("output.log") %>
+
 <div class="card mt-3">
-  <div class="card-header">
-    <span>Session logs</span>
-  </div>
   <div class="card-body">
-    <details>
-      <summary>Session logs</summary>
-      <% if File.exist?(output_file) %>
-        <pre class="bg-light p-2 border" style="max-height: 300px; overflow: auto;"><%= File.read(output_file) %></pre>
-      <% else %>
-        <p class="text-muted">No output log available yet.</p>
-      <% end %>
-    </details>
+    <h5 class="card-title">MATLAB [R2025a]</h5>
+    <p class="card-text">MATLAB desktop session. Working directory: <code>$HOME</code>.</p>
+    <% if File.exist?(log_path) %>
+      <pre class="bg-light p-2 border" style="max-height: 300px; overflow: auto; font-size: 0.8rem; white-space: pre-wrap; word-break: break-word;"><%= File.read(log_path) %></pre>
+    <% else %>
+      <p class="text-muted mb-0">No output log yet.</p>
+    <% end %>
   </div>
 </div>

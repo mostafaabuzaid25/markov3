@@ -1,0 +1,7 @@
+---
+name: "DrawCell"
+category: Interactive Apps
+subcategory: Bioinformatics
+role: batch_connect
+description: |
+  DrawCell — generate cell illustrations from SwissBioPics inside an interactive app.

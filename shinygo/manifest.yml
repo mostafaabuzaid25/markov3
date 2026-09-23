@@ -1,5 +1,5 @@
 ---
-name: "ShinyGO"
+name: "GO"
 category: Interactive Apps
 subcategory: Bioinformatics
 role: batch_connect

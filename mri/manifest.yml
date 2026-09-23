@@ -1,0 +1,7 @@
+---
+name: "MRI"
+category: Interactive Apps
+subcategory: Bioinformatics
+role: batch_connect
+description: |
+  MRI — 3D MRI renderer; upload .nii volumes and explore slices.

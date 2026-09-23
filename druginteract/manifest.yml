@@ -1,0 +1,7 @@
+---
+name: "Drug Interactions"
+category: Interactive Apps
+subcategory: Bioinformatics
+role: batch_connect
+description: |
+  Drug Interactions — check potential drug-drug interactions against the DDInter database.

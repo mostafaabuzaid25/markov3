@@ -1,0 +1,7 @@
+---
+name: "Gosling"
+category: Interactive Apps
+subcategory: Bioinformatics
+role: batch_connect
+description: |
+  Gosling — grammar-based interactive genomics visualization (Gosling.js) via the shiny.gosling R wrapper. Serves the bundled SARS-CoV-2 demo.

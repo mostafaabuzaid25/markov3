@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# mri — dedicated SIF runtime. No installs at launch.
+set -euo pipefail
+ts(){ date +%s%3N; }
+cd "${HOME}"
+export APP_NAME="mri"
+export APP_STORE="/scratch/markov3/users/${USER}/apps/mri"
+export TIMING_TSV="$PWD/timing.tsv"
+export APP_HEALTH_URL="/"
+export APP_HEALTH_TIMEOUT=300
+export APP_BACKEND_CMD="/opt/app/start-backend.sh"
+exec /opt/ood/bin/start-web.sh

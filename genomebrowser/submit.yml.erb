@@ -1,0 +1,47 @@
+<%
+    slurm_args = [ "-c", "#{num_cores}", "--mem", "#{num_mem}gb" ]
+    # STARTUP-PERF TEST IMAGE — production images live under
+    # /scratch/markov3/users/mxa1026/containers/sif/ (rule.md); scratch override for
+    # dependency-complete startup benchmarking only.
+    image = "/scratch/markov3/users/mxa1026/containers/sif/genomebrowser.sif"
+%>
+---
+script:
+  queue_name: <%= type_partition %>
+  job_environment:
+    SBATCH_EXPORT: "ALL"
+  native:
+    <%- slurm_args.each do |arg| %>
+    - "<%= arg %>"
+    <%- end %>
+    - "--time=0-<%= bc_num_hours.blank? ? 1 : bc_num_hours.to_i %>"
+batch_connect:
+  template: "basic"
+  script_wrapper: |
+    # STARTUP-PERF T0: job script begins on compute node
+    echo -e "T0_wrapper_start	$(date +%%s%%3N)" >> "$PWD/timing.tsv"
+    cat << "CTRSCRIPT" > container.sh
+    # # # # # # # # # # # # #
+    #
+    # START: RUNS IN CONTAINER
+    #
+    export XDG_RUNTIME_DIR=$TMPDIR
+    export host="${host}"
+    export port="${port}"
+    export PORT="${port}"
+
+    # Unset inside the container so nested singularity calls behave
+    unset APPTAINER_BIND
+    %s
+    #
+    # END: RUNS IN CONTAINER
+    # # # # # # # # # # # # #
+    CTRSCRIPT
+
+    # Session dir + home + scratch store (R runtime is baked
+    # into rshiny.sif — no host /usr/local bind)
+    APPTAINER_BIND="$PWD,$HOME,/scratch,/mnt/vstor,/run,$TMPDIR"
+    export APPTAINER_BIND
+
+    echo -e "T1_singularity_invoke	$(date +%%s%%3N)" >> "$PWD/timing.tsv"
+    /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/bin/apptainer exec <%= image %> /bin/bash container.sh
