@@ -10,4 +10,17 @@ export TIMING_TSV="$PWD/timing.tsv"
 export APP_HEALTH_URL="/"
 export APP_HEALTH_TIMEOUT=600
 export APP_BACKEND_CMD="/opt/app/start-backend.sh"
+
+# sqlite-on-NFS guard: DATA_DIR (webui.db WAL + chroma vector_db) cannot
+# live on NFS — cross-host shm locks fail ('locking protocol') and a
+# crashed session leaves poisoned -shm/-wal. Work on node-local $TMPDIR,
+# seeded from the scratch store; a background loop syncs it back every
+# 60s so history survives restarts (last writer wins on concurrent
+# sessions — they cannot share one sqlite db anyway).
+STORE_DIR="$APP_STORE/data"
+export DATA_DIR="$TMPDIR/markov3-ood/webui-data"
+mkdir -p "$STORE_DIR" "$DATA_DIR"
+cp -a "$STORE_DIR/." "$DATA_DIR/" 2>/dev/null || true
+( while :; do sleep 60; cp -au "$DATA_DIR/." "$STORE_DIR/" 2>/dev/null; done ) &
+
 exec /opt/ood/bin/start-web.sh

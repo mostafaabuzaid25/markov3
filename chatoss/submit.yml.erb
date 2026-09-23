@@ -28,8 +28,7 @@ script:
     <%- end %>
     - "--time=0-<%= bc_num_hours.blank? ? 1 : bc_num_hours.to_i %>"
 batch_connect:
-  template: "vnc"
-  websockify_cmd: '/usr/bin/websockify'
+  template: "basic"
   script_wrapper: |
     # STARTUP-PERF T0: job script begins on compute node
     echo -e "T0_wrapper_start	$(date +%%s%%3N)" >> "$PWD/timing.tsv"
@@ -77,8 +76,7 @@ batch_connect:
 
     # Basic paths we need to bind into the container for functionality.
     # No /usr/local bind (rule.md): everything ChatOSS needs is in the
-    # image — TurboVNC /opt/TurboVNC, websockify, xfwm4, chat-oss — and
-    # Ollama is staged from /scratch, not the host tree.
+    # image — open-webui + ollama + the /opt/ood web chain.
     APPTAINER_BIND="$HOME,/run,/scratch,/mnt/vstor,/var/lib/sss/pipes/,/etc/pam.d/system-auth,$TMPDIR,$TMPDIR/log:/var/log"
     # The SIF is read-only, but dbus/xfconf need a valid
     # /etc/machine-id inside the container — generate a

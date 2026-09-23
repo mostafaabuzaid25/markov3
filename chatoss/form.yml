@@ -2,17 +2,13 @@
 title: "ChatOSS"
 cluster: "markov3"
 description: |
-  The ChatOSS desktop AI client, running in a remote desktop on a Markov3
-  GPU compute node. A per-session Ollama backend starts alongside it and is
-  wired into the app automatically — your conversations and data stay on
-  the cluster.
+  ChatOSS — an Open WebUI frontend with a session-local Ollama backend on a
+  Markov3 GPU compute node, wired automatically. Your conversations and
+  data stay on the cluster.
 attributes:
   bc_account:
     label: "Slurm Group (Lab Group)"
     value: "arc_staff"
-  desktop:
-    value: "fedora-xfce"
-    widget: "hidden_field"
   type_partition:
     widget: select
     value: "markov_gpu"
@@ -57,15 +53,12 @@ attributes:
       - [ "ChatOSS 1.1B — general",      "juliusai/chatoss:1.1b" ]
       - [ "GPT-OSS 20B — large",         "gpt-oss:latest" ]
 form:
-  - bc_vnc_idle
   - bc_account
   - type_partition
-  - desktop
   - bc_num_hours
   - num_cores
   - num_mem
   - num_gpu
   - chatoss_model
-  - bc_vnc_resolution
   - bc_email_on_started
 submit: "submit.yml.erb"
