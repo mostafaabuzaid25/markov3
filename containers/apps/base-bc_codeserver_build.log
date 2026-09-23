@@ -454,3 +454,4 @@ rm: cannot remove '/scratch/markov3/users/mxa1026/containers/build/bc_codeserver
 WARNING: No default remote in use, falling back to default keyserver: https://keys.openpgp.org
 INFO:    Starting build...
 INFO:    Verifying bootstrap image /usr/local/ha/containers/rhel9-ollama.sif
+[2026-09-23T12:32:35.005] error: *** JOB 51964 ON classc023t CANCELLED AT 2026-09-23T12:32:35 DUE TO TIME LIMIT ***

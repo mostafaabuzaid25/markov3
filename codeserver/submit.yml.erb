@@ -30,6 +30,7 @@ batch_connect:
     - code_server_version
     - api_port
     - api_key
+    - password
   script_wrapper: |
     # STARTUP-PERF T0: job script begins on compute node
     echo -e "T0_wrapper_start	$(date +%%s%%3N)" >> "$PWD/timing.tsv"
