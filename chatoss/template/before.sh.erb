@@ -1,13 +1,14 @@
 # before.sh — runs on the compute node before the container starts.
-# Three independent ports: OOD-facing proxy / Apache TLS / app backend.
-# No two sessions on a node can collide — find_port picks free ports.
+# The OOD vnc template assigns `port` = 5900+display (the Xvnc RFB port)
+# BEFORE sourcing this file, and websockify proxies to localhost:$port —
+# never reassign `port` here. The web chain uses OOD_PORT/TLS_PORT/
+# BACKEND_PORT instead; find_port never returns the already-bound VNC port.
 export host=$(hostname)
-export port=$(find_port "${host}")
-export OOD_PORT="$port"
+export OOD_PORT=$(find_port "${host}")
 export TLS_PORT=$(find_port "${host}")
 export BACKEND_PORT=$(find_port "${host}")
-while [ "$TLS_PORT" = "$port" ]; do TLS_PORT=$(find_port "${host}"); done
-while [ "$BACKEND_PORT" = "$port" ] || [ "$BACKEND_PORT" = "$TLS_PORT" ]; do BACKEND_PORT=$(find_port "${host}"); done
+while [ "$TLS_PORT" = "$OOD_PORT" ]; do TLS_PORT=$(find_port "${host}"); done
+while [ "$BACKEND_PORT" = "$OOD_PORT" ] || [ "$BACKEND_PORT" = "$TLS_PORT" ]; do BACKEND_PORT=$(find_port "${host}"); done
 chmod +x "${PWD}/script.sh" 2>/dev/null || true
 export OLLAMA_LOCAL_PORT=$(find_port "${host}")
-while [ "$OLLAMA_LOCAL_PORT" = "$port" ] || [ "$OLLAMA_LOCAL_PORT" = "$TLS_PORT" ] || [ "$OLLAMA_LOCAL_PORT" = "$BACKEND_PORT" ]; do OLLAMA_LOCAL_PORT=$(find_port "${host}"); done
+while [ "$OLLAMA_LOCAL_PORT" = "$OOD_PORT" ] || [ "$OLLAMA_LOCAL_PORT" = "$TLS_PORT" ] || [ "$OLLAMA_LOCAL_PORT" = "$BACKEND_PORT" ]; do OLLAMA_LOCAL_PORT=$(find_port "${host}"); done

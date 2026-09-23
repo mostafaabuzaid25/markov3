@@ -5,22 +5,29 @@ This guide walks through creating a new Open OnDemand (OOD) Batch Connect intera
 By the end you will have a minimal, deployable app that:
 
 - Starts a Slurm job on Markov3.
-- Runs inside **its own dedicated SIF** (`containers/sif/<app>.sif`) —
-  the SIF is the application runtime, built from
-  `containers/apps/<app>/<app>.def` via `containers/apps/gen.sh` +
-  `sbatch -J build-<app> --export=ALL,DEFB64=$(base64 -w0 containers/apps/<app>/<app>.def),COMMONB64=$(tar czf - -C containers common | base64 -w0) containers/apps/build-app.slurm <app>`
-  (run from the repo root; `DEFB64` pins the exact def and `COMMONB64`
-  pins the exact common layer — never rely on the compute node re-reading
-  a just-regenerated file or freshly-edited `common/` sources; node-local
-  Lustre caches have served hours-stale copies).
+- Runs inside **its own dedicated SIF** —
+  `/scratch/markov3/users/$USER/containers/sif/<app>.sif`. All container
+  infrastructure lives on scratch under
+  `$BUILD_ROOT=/scratch/markov3/users/$USER/containers` (the repo holds
+  no container tree; home quota ~47 GiB can't host SIFs/workspaces):
+  - def: `$BUILD_ROOT/definitions/<app>/<app>.def`
+  - `%files` sources: `$BUILD_ROOT/sources/common/` (the `/opt/ood`
+    layer) and `$BUILD_ROOT/sources/apps/<app>/` (`backend.sh` etc.)
+  - Apache payload: `$BUILD_ROOT/payload/apache/root/`
+  - workspace: `$BUILD_ROOT/build/<app>/`; logs: `$BUILD_ROOT/logs/`
+  - deploys to `$BUILD_ROOT/sif/` via atomic `.tmp` rename
+  Base images carry `build-local-inner.sh` + `post.sh` inside
+  `definitions/<base>/` (extract → node-local chroot post → mksquashfs
+  → `sif add/setprim` → deploy; see `$BUILD_ROOT/BUILD_REPORT.md`).
+  Stage `sources/common/` into `build/<app>/common-src/` per build —
+  node-local Lustre caches have served hours-stale copies into `%files`.
 - Bakes every dependency at build time — **nothing is installed at
   session launch** (no pip/conda/npm/R/dnf, no env creation, no clones).
-- Build workspaces stay on **scratch** (`$BUILD_ROOT/build/<app>`);
-  never SSH to nodes — monitor via `squeue`/`sacct`/logs under
-  `$BUILD_ROOT/logs/<app>/`. Web images cannot `dnf` in `%post` (rpm
-  payload unpack fails `cpio: ENOTTY` under `unshare -Ur` on Lustre) —
-  they `%files`-inject the staged Apache tree
-  (`containers/payload/apache/root`) and merge it in `%post`.
+- Build workspaces stay on **scratch**; never SSH to nodes — monitor via
+  `squeue`/`sacct`/logs under `$BUILD_ROOT/logs/`. Web images cannot
+  `dnf` in `%post` (rpm payload unpack fails `cpio: ENOTTY` under
+  `unshare -Ur` on Lustre) — they `%files`-inject the staged Apache tree
+  (`$BUILD_ROOT/payload/apache/root`) and merge it in `%post`.
 - For web apps, runs the standard chain
   `backend 127.0.0.1:$BACKEND_PORT → Apache TLS 127.0.0.1:$TLS_PORT →
   proxy.py 0.0.0.0:$OOD_PORT → OOD /rnode/` with a baked loading page
@@ -119,7 +126,7 @@ submit: "submit.yml.erb"
 
 ```erb
 <%
-  image = "/usr/local/ha/containers/rhel9-xfce.sif"
+  image = "/scratch/markov3/users/mxa1026/containers/sif/myapp.sif"
 %>
 ---
 script:
@@ -153,10 +160,10 @@ batch_connect:
     # # # # # # # # # # # # #
     CTRSCRIPT
 
-    SINGULARITY_BIND="$PWD"
-    export SINGULARITY_BIND
+    APPTAINER_BIND="$PWD,$HOME,/scratch,$TMPDIR"
+    export APPTAINER_BIND
 
-    /usr/local/software/singularity/4.3.1/bin/singularity run <%= image %> /bin/bash container.sh
+    /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/bin/apptainer exec <%= image %> /bin/bash container.sh
 ```
 
 ### 3.3 `template/before.sh.erb`
@@ -266,7 +273,7 @@ If the service only understands `127.0.0.1`, use `0.0.0.0` instead so the OOD re
 **The container owns the application runtime and dependencies** — the
 host only provides Slurm, Singularity, Lmod, binds, and GPU devices.
 Never run `pip`/`npm`/`conda`/`mamba` against the OOD host. Deps live in
-the image definition (`containers/<app>/<app>.def`,
+the image definition (`$BUILD_ROOT/definitions/<app>/<app>.def` on scratch,
 `requirements.txt`/`package.json`/`environment.yml` — version-controlled)
 or in the app's own persistent env created *inside* the container at
 session start. Always name the manager explicitly:
@@ -392,7 +399,7 @@ Then reference the form values in `submit.yml.erb` with ERB:
 For GPU jobs:
 
 1. Add a `num_gpu` field to the form.
-2. In `submit.yml.erb`, set `nv_flag = num_gpu.to_i > 0 ? "--nv" : ""` and pass `<%= nv_flag %>` to `singularity run`.
+2. In `submit.yml.erb`, set `nv_flag = num_gpu.to_i > 0 ? "--nv" : ""` and pass `<%= nv_flag %>` to `apptainer exec`.
 3. Request the GPU with `native: --gres=gpu:<%= num_gpu %>`.
 4. Bind `/usr/local/software/cuda` and `/usr/local/software/cuda/lib64` if the app needs the host CUDA libraries.
 
@@ -494,23 +501,30 @@ Resolve any conflicts, then commit the merge.
 
 ## 12. Case C: Full desktop via NoVNC (`vnc` template)
 
-> **Warning:** The OOD `vnc` template was attempted on this cluster and failed with `Failed to connect to server`. The TurboVNC/Xvfb/websockify stack is not properly configured on the compute nodes. Use `desktop` as a reference for the pattern, but be aware it may not work without OOD admin changes to the portal and compute-node VNC configuration.
+> **`port` is reserved in vnc apps.** OOD's vnc template runs
+> `port=$((5900+display))` *before* sourcing `before.sh`, then launches
+> `websockify <websocket> localhost:<port>`. A `before.sh` that does
+> `export port=$(find_port …)` clobbers it — websockify then proxies
+> the HTTP chain instead of the RFB server and noVNC hangs at
+> "Connecting…" (verified live: chatoss proxied ws→OOD_PORT until the
+> `export port=` line was removed). VNC apps must leave `port` alone;
+> allocate `OOD_PORT`/`TLS_PORT`/`BACKEND_PORT` for any web chain.
 
-This pattern uses OOD's built-in `vnc` template to launch a full graphical desktop (XFCE or GNOME) via NoVNC. The desktop runs inside the Singularity container, while Xvfb, TurboVNC, and websockify run on the host compute node.
+This pattern uses OOD's built-in `vnc` template to launch a full graphical desktop (XFCE or GNOME) via NoVNC. The desktop session, TurboVNC (`vncserver`), and websockify all run **inside** the container on the compute node.
 
 ### 12.1 Key differences from `basic` template
 
 - `batch_connect.template: "vnc"` (not `"basic"`)
 - No `view.html.erb` needed — the `vnc` template generates the NoVNC connect button automatically.
-- `script_wrapper` must export `PATH` to include `/opt/TurboVNC/bin:/usr/local/ha/extbin` (host bind mounts).
+- `script_wrapper` must export `PATH` to include `/opt/TurboVNC/bin` (baked into the image).
 - The container runs a desktop session script (e.g., `xfce4-session`) instead of a single web service.
-- Host paths like `/usr/local`, `/opt/TurboVNC`, `/usr/local/ha/extbin` are bind-mounted to provide VNC server, Xvfb, and browsers (Firefox).
+- `websockify_cmd: '/usr/bin/websockify'` — websockify is baked into the SIF.
 
 ### 12.2 `submit.yml.erb` (vnc pattern)
 
 ```erb
 <%
-  image = "/usr/local/ha/containers/rhel9-xfce.sif"
+  image = "/scratch/markov3/users/mxa1026/containers/sif/myapp.sif"
   nv_flag = num_gpu.to_i > 0 ? "--nv" : ""
 %>
 ---
@@ -537,21 +551,17 @@ batch_connect:
     #
     # START: RUNS IN CONTAINER
     #
-    export PATH="$PATH:/opt/TurboVNC/bin:/usr/local/ha/extbin"
+    export PATH="$PATH:/usr/sbin:/opt/TurboVNC/bin"
     export XDG_RUNTIME_DIR=$TMPDIR
     export LD_LIBRARY_PATH="$LD_LIBRARY_PATH:/opt/libjpeg-turbo/lib64"
 
-    unset SINGULARITY_BIND
+    unset APPTAINER_BIND
     mkdir -p $TMPDIR/.singularity/cache
-    export SINGULARITY_CACHEDIR=$TMPDIR/.singularity/cache
+    export APPTAINER_CACHEDIR=$TMPDIR/.singularity/cache
 
     echo "slurm:x:975" >> /etc/group
     echo "slurm:x:975:975::/etc/slurm:/bin/false" >> /etc/passwd
 
-    cd "$PWD"
-    export PORT="${PORT}"
-    export OLLAMA_HOST="<%= ollama_host %>"
-    export OLLAMA_PORT="<%= ollama_port %>"
     export NUM_GPU="<%= num_gpu %>"
 
     %s
@@ -561,30 +571,26 @@ batch_connect:
     # # # # # # # # # # # # #
     CTRSCRIPT
 
-    SINGULARITY_BIND="$HOME,/run,/usr/local,/scratch,/mnt/vstor,/var/lib/sss/pipes/,/etc/pam.d/system-auth,$TMPDIR,$TMPDIR/log:/var/log"
+    # Never bind /usr/local broadly (rule.md) — TurboVNC, websockify,
+    # xfwm4 and the app all live in the image.
+    APPTAINER_BIND="$HOME,/run,/scratch,/mnt/vstor,/var/lib/sss/pipes/,/etc/pam.d/system-auth,$TMPDIR,$TMPDIR/log:/var/log"
+    tr -d '-' < /proc/sys/kernel/random/uuid > "$PWD/machine-id"
+    APPTAINER_BIND="$APPTAINER_BIND,$PWD/machine-id:/etc/machine-id"
     SLURM_DIRS="/etc/slurm,/var/run/munge,/usr/lib64/slurm"
     SLURM_COMMANDS="/usr/bin/squeue,/usr/bin/sbatch,/usr/bin/sinfo,/usr/bin/sacct,/usr/bin/sdiag,/usr/bin/sprio,/usr/bin/scontrol"
     SLURM_LIBS=`find /usr/lib64/ -type f -name "libreadline*" -or -name "libhistory*" -or -name "libtinfo*" -or -name "libmunge*" | tr '\n' ','`
-    SINGULARITY_BIND="$SINGULARITY_BIND,$SLURM_DIRS,$SLURM_COMMANDS,$SLURM_LIBS"
+    APPTAINER_BIND="$APPTAINER_BIND,$SLURM_DIRS,$SLURM_COMMANDS,$SLURM_LIBS"
 
     <% if Integer(num_gpu) > 0 %>
     NVIDIA_DRIVERS=`find  /usr/lib64/ -type f -name "libnv*" -or -name "libcuda*" | tr '\n' ','`
     NVIDIA_COMMANDS=`find /usr/bin/ -type f -name "nvidia*" | tr '\n' ','`
-    SINGULARITY_BIND="$SINGULARITY_BIND,$NVIDIA_DRIVERS,$NVIDIA_COMMANDS"
+    APPTAINER_BIND="$APPTAINER_BIND,$NVIDIA_DRIVERS,$NVIDIA_COMMANDS"
     <% end %>
 
-    SINGULARITY_BIND="$SINGULARITY_BIND,$HOME/.local/share/ondemand/ollama-webui,$HOME/.cache/pip:$HOME/.cache/pip"
-    if [ -d "/usr/local/software/cuda" ]; then
-      SINGULARITY_BIND="${SINGULARITY_BIND},/usr/local/software/cuda:/usr/local/software/cuda"
-    fi
-    if [ -d "/usr/local/software/cuda/lib64" ]; then
-      SINGULARITY_BIND="${SINGULARITY_BIND},/usr/local/software/cuda/lib64:/usr/local/software/cuda/lib64"
-    fi
-
-    export SINGULARITY_BIND
+    export APPTAINER_BIND
     mkdir -p $TMPDIR/log
 
-    /usr/local/software/singularity/4.3.1/bin/singularity run <%= nv_flag %> <%= image %> /bin/bash container.sh
+    /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/bin/apptainer exec <%= nv_flag %> <%= image %> /bin/bash container.sh
 ```
 
 ### 12.3 `template/before.sh.erb`
@@ -602,14 +608,16 @@ fi
 host_short=$(hostname)
 export host="${host_ip:-${host_fqdn:-$host_short}}"
 
-export port=$(find_port "${host}")
-export PORT="${port}"
-
-PYENV_DIR="$HOME/.local/share/ondemand/ollama-webui/env"
-if [[ ! -d "$PYENV_DIR/bin" ]]; then
-    mkdir -p "$HOME/.local/share/ondemand/ollama-webui"
-    "$HOME/.local/bin/micromamba" create -y -p "$PYENV_DIR" python=3.11 pip setuptools -c conda-forge
-fi
+# `port` is RESERVED by the vnc template — OOD sets port=5900+display
+# (the Xvnc RFB port) BEFORE sourcing before.sh and websockify proxies
+# to localhost:$port. Never `export port=` here — noVNC will stall at
+# "Connecting…" while websockify proxies the wrong target. If the app
+# also needs the web chain, allocate OOD_PORT/TLS_PORT/BACKEND_PORT:
+export OOD_PORT=$(find_port "${host}")
+export TLS_PORT=$(find_port "${host}")
+export BACKEND_PORT=$(find_port "${host}")
+while [ "$TLS_PORT" = "$OOD_PORT" ]; do TLS_PORT=$(find_port "${host}"); done
+while [ "$BACKEND_PORT" = "$OOD_PORT" ] || [ "$BACKEND_PORT" = "$TLS_PORT" ]; do BACKEND_PORT=$(find_port "${host}"); done
 
 chmod +x "${PWD}/script.sh" 2>/dev/null || true
 ```

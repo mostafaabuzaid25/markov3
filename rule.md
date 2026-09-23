@@ -7,7 +7,8 @@ only. `$TMPDIR` holds ephemeral session state only.**
 Do not run app services (web servers, IDEs, proxies, daemons) directly
 on the compute-node host, and do not share one SIF (`datasci`,
 `rshiny`, `imaging`) as the runtime for many unrelated apps. A shared
-image may be a *build base*; the runtime must be `containers/sif/<app>.sif`.
+image may be a *build base*; the runtime must be
+`/scratch/markov3/users/$USER/containers/sif/<app>.sif`.
 
 ## The contract
 
@@ -54,9 +55,16 @@ environment creation of any kind. No Python/R envs on scratch
    turns `run sif /bin/bash x` into `/bin/bash /bin/bash x` → ENOEXEC
    "cannot execute binary file"; `exec` forwards args verbatim and still
    applies `%environment`).
-2. `before.sh.erb` — allocates **three** ports via `find_port`:
-   `port`/`OOD_PORT` (0.0.0.0 OOD-facing proxy), `TLS_PORT` (Apache,
-   loopback), `BACKEND_PORT` (app, loopback). Re-draw on collision.
+2. `before.sh.erb` — allocates ports via `find_port` and re-draws on
+   collision. **Basic template:** `port`/`OOD_PORT` (0.0.0.0 OOD-facing
+   proxy), `TLS_PORT` (Apache, loopback), `BACKEND_PORT` (app,
+   loopback). **VNC template: `port` is RESERVED** — OOD assigns
+   `port = 5900+display` (the Xvnc RFB port) before sourcing
+   `before.sh`, and websockify proxies to `localhost:$port`. Never
+   `export port=` in a vnc app's `before.sh` — use `OOD_PORT`/
+   `TLS_PORT`/`BACKEND_PORT` only, or noVNC stalls at "Connecting…"
+   (websockify ends up proxying the HTTP chain instead of the RFB
+   server; verified breakage in chatoss/openwebui).
 3. `template/script.sh.erb` — thin wrapper: sets `APP_NAME`,
    `APP_STORE`, `APP_HEALTH_URL`, `APP_BACKEND_CMD`, scratch/XDG dirs,
    then `exec /opt/ood/bin/start-web.sh`.
@@ -124,41 +132,51 @@ environment creation of any kind. No Python/R envs on scratch
 - **Idempotency** — first launch copies any baked seed DB
   (`/opt/app/seed/` → `apps/<app>/database/`); later launches reuse
   user data. Seed DBs contain no identity/secrets/machine state.
-- **Builds** — build workspaces live on **scratch**
-  (`$BUILD_ROOT/build/<app>`, `APPTAINER_TMPDIR` inside it); resumable
-  and inspectable without SSH. Never SSH to compute nodes — use
-  `squeue`/`sacct`/scratch logs only. Two Lustre-under-`unshare -Ur`
-  failure modes matter: (1) **rpm payload unpack dies**
-  `cpio: open failed - Inappropriate ioctl` → web images never run
-  `dnf` in `%post`; a pre-staged Apache file tree
-  (`containers/payload/apache/root`) is `%files`-injected to
-  `/opt/apache-payload` and merged by `%post` (`chmod u+w` target dirs +
-  `cp -a --remove-destination` — some bases ship read-only
-  dirs/files). (2) transient `ESTALE`/extraction `ENOENT` races under
-  load → `build-app.slurm` retries once, then resubmit. Pass the def
-  content via `--export=DEFB64=$(base64 -w0 <def>)` so the job builds
-  exactly what was submitted (staged-def/regen races have happened), and
-  the common layer via `COMMONB64=$(tar czf - -C containers common |
-  base64 -w0)` — `build-app.slurm` extracts it to
-  `build/<app>/common-src/`, the def `%files` copies from there, and the
-  `%post` `VERSION` check fails the build if the copy is stale anyway.
-  Node-local Lustre caches have served hours-old `common/` files into
-  `%files` — fresh inodes are the only guarantee. Two more traps: (3)
-  **app SIF must never share its base's name** — an app published to
-  `sif/<app>.sif` that also `From:`s `sif/<app>.sif` rebuilds from its
-  own previous app image; `%files <dir> /opt/ood` then nests at
-  `/opt/ood/common/` (existing-dir semantics) and every subsequent
-  build is subtly wrong. Bases are named `bc_*`/`rshiny`/`datasci`/… —
-  `emit` in `gen.sh` must never use the app's own name. (4) **dangling
-  absolute symlinks** in `%files` sources (`env/bin/python ->
-  /opt/py311/…`) fail `cp: cannot stat` on the host — remove them from
-  the staged source and recreate with `ln -sf` in `%post` where the
-  target exists.
-  Publish to `/scratch/markov3/users/mxa1026/containers/sif/` via
-  atomic `.tmp` rename; promote to `/usr/local/ha/containers/markov3/`
-  for prod. Never `kill -9` an `apptainer build` whose `cwd` is under
-  `build/` — check the Slurm job is actually dead first (scancel
-  leaves unshare'd children briefly).
+- **Builds** — all container infrastructure lives on **scratch** at
+  `$BUILD_ROOT=/scratch/markov3/users/$USER/containers` (the repo holds
+  no container build tree — the old `containers/` directory was removed;
+  home quota is ~47 GiB and cannot host SIFs or workspaces):
+  - `definitions/<app>/<app>.def` — per-image defs
+  - `sources/common/` — the `/opt/ood` common layer (proxy.py,
+    start-web.sh, supervise.sh, loading page, cert gen, bashrc,
+    markov-hostinfo, VERSION); `sources/apps/<app>/` — per-app
+    `%files` payloads (`backend.sh`, `post.sh`, aux `.py`)
+  - `payload/apache/root/` — pre-staged Apache tree `%files`-injected
+    into web images (never `dnf` in `%post` — rpm payload unpack fails
+    `cpio: ENOTTY` under `unshare -Ur` on Lustre)
+  - `build/<app>/` — per-app workspaces (extracted rootfs,
+    `common-src/` staged copies, node-local post+pack)
+  - `sif/` — deployed images, the runtime source every
+    `submit.yml.erb` references; publish via atomic `.tmp` rename
+  - `work/`, `tmp/`, `cache/`, `logs/`, `runtime/` — build scratch
+  - `BUILD_REPORT.md` — the extract→node-local-chroot→mksquashfs→sif
+    pipeline details; `APP_IMAGE_MAP.md`, `manifest.tsv` — app→image map
+  Build workspaces stay on scratch (`$BUILD_ROOT/build/<app>`,
+  `APPTAINER_TMPDIR` inside it); resumable and inspectable without SSH.
+  Never SSH to compute nodes — use `squeue`/`sacct`/scratch logs only.
+  Base images carry their own `build-local-inner.sh` + `post.sh` inside
+  `definitions/<base>/` (extract base → rsync rootfs to node-local
+  `$SLURM_TMPDIR` → `unshare -Urmpf` chroot post → `mksquashfs
+  -all-root` → `sif add/setprim` → deploy). Traps that have bitten:
+  (1) rpm payload unpack dies `cpio: ENOTTY` → Apache payload is
+  `%files`-injected, never `dnf`. (2) transient `ESTALE`/extraction
+  `ENOENT` races under load → retry once, then resubmit. Stage the
+  common layer into `build/<app>/common-src/` per build (node-local
+  Lustre caches have served hours-old `common/` files into `%files` —
+  fresh inodes are the only guarantee) and keep the `%post` `VERSION`
+  check. (3) **app SIF must never share its base's name** — an app
+  published to `sif/<app>.sif` that also `From:`s `sif/<app>.sif`
+  rebuilds from its own previous image; `%files <dir> /opt/ood` then
+  nests at `/opt/ood/common/` and every subsequent build is subtly
+  wrong. Bases are named `bc_*`/`rshiny`/`datasci`/… — never emit a
+  `From:` matching the output name. (4) **dangling absolute symlinks**
+  in `%files` sources (`env/bin/python -> /opt/py311/…`) fail
+  `cp: cannot stat` on the host — remove them from the staged source
+  and recreate with `ln -sf` in `%post` where the target exists.
+  Publish to `sif/` via atomic `.tmp` rename; promote to
+  `/usr/local/ha/containers/markov3/` for prod. Never `kill -9` an
+  `apptainer build` whose `cwd` is under `build/` — check the Slurm job
+  is actually dead first (scancel leaves unshare'd children briefly).
 
 ---
 

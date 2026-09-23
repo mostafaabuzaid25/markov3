@@ -37,9 +37,14 @@ This document describes the containerized OnDemand interactive applications bein
 ## 2. Container Approach for Batch Connect Apps
 
 > **Current architecture (dedicated per-app SIFs — see `rule.md` for the
-> full contract):** every app builds its own `containers/sif/<app>.sif`
-> from `containers/apps/<app>/<app>.def` (generator: `containers/apps/gen.sh`,
-> builder: `containers/apps/build-app.slurm`). The SIF bakes the entire
+> full contract):** every app runs its own dedicated
+> `/scratch/markov3/users/$USER/containers/sif/<app>.sif`, built from
+> `$BUILD_ROOT/definitions/<app>/<app>.def` where
+> `$BUILD_ROOT=/scratch/markov3/users/$USER/containers`. All container
+> infrastructure lives on scratch — `definitions/`, `sources/` (common
+> layer + per-app `%files` payloads), `payload/apache/`, `build/`
+> workspaces, `logs/`, `sif/` (deployed runtime images). The repo holds
+> no container tree (home quota ~47 GiB). The SIF bakes the entire
 > app runtime — binaries, Python/R/Node envs, Apache+mod_ssl, the
 > `/opt/ood` common layer (proxy.py, start-web.sh, supervise.sh, loading
 > page, cert gen, markov-hostinfo, bashrc) and `/opt/app/start-backend.sh`.
@@ -93,18 +98,20 @@ XDG dirs (ephemeral by design). Exceptions that stay in `$HOME`: `~/.vnc`
 
 ### 2.1 Container images and definitions
 
-- Definition files: `/usr/local/ha/def/` (admin-owned) and `containers/` in this repo
-- Built images: `/usr/local/ha/containers/`
+- Definition files: `/usr/local/ha/def/` (admin-owned prod) and
+  `$BUILD_ROOT/definitions/<app>/` on scratch (dev)
+- Built images: `/usr/local/ha/containers/` (prod) and
+  `$BUILD_ROOT/sif/` (dev — what `submit.yml.erb` references)
 - Image used by COPS, Ollama, and the reference apps: `rhel9-xfce.sif`
 - `relion.sif` (rockylinux:9 + conda/libmamba `bioconda::relion` → `/opt/relion`):
-  built by `sbatch containers/relion/build.slurm`. The env is also mirrored
+  built from `definitions/relion/` on scratch. The env is also mirrored
   to `/scratch/markov3/users/relion-runtime` and bound at `/opt/relion`
   inside the `relion` VNC app — the GUI entry is `relion_schemegui <scheme>`
   (bioconda ships no `relion` maingui binary); scheme templates live at
   `/opt/relion/share/relion/Schemes/{prep,proc,amyprep,amyproc}` (copied from
   the upstream 5.1.0 tag — the package omits them).
 - `rhel9-ollama.sif` — code-server, Open WebUI, TensorBoard (Ollama + Python 3.11 + Firefox)
-- `ubuntu24-xfce.sif` — ChatOSS and other apps needing newer glibc than RHEL 9 (build: `sbatch containers/ubuntu24-xfce/build.slurm`)
+- `ubuntu24-xfce.sif`/`fedora42-xfce.sif` — ChatOSS and other apps needing newer glibc than RHEL 9
 
 To rebuild a container:
 

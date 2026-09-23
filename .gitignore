@@ -1,5 +1,9 @@
 containers/*/build.log
 containers/*/ollama_build.log
+# SIFs are runtime artifacts living on scratch ($BUILD_ROOT/sif/) —
+# never commit them if a copy lands here (home quota ~47 GiB can't host).
+/containers/*.sif
+/containers/*.sha256
 path/to/large-file
 ood.zip
 ood.zip

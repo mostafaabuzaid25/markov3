@@ -178,7 +178,7 @@ whole class of problems. **Deleted**; codeserver is the IDE path.
 | ChatOSS AppImage `GLIBC_2.35`/`GLIBCXX_3.4.30` missing | AppImage bundles Ubuntu-built libs; also needs FUSE | use the **RPM** instead — binary needs only GLIBC_2.34 (RHEL 9-native) |
 | ChatOSS RPM `libwebkit2gtk-4.1` missing | thin package links system WebKitGTK 4.1; RHEL9 ships only webkit2gtk3 (4.0) — not in AppStream/CRB/EPEL | `fedora42-xfce.sif` (Fedora has `webkit2gtk4.1` natively) |
 | `dnf group install Xfce` "nothing provides libnotify…" | UBI public repos lack desktop libs | CWRU Satellite `register.sh` activation key unlocks real RHEL9 repos (needed for RHEL-based defs) |
-| `--fakeroot`/`unshare -Ur` build "Error unpacking rpm" / `cpio: ENOTTY` | rpm payload unpack needs ioctls Lustre doesn't implement under userns | don't rpm inside the build at all — `%files`-inject the staged Apache tree (`containers/payload/apache/root`) and merge in `%post`; workspaces stay on scratch per policy |
+| `--fakeroot`/`unshare -Ur` build "Error unpacking rpm" / `cpio: ENOTTY` | rpm payload unpack needs ioctls Lustre doesn't implement under userns | don't rpm inside the build at all — `%files`-inject the staged Apache tree (`$BUILD_ROOT/payload/apache/root`) and merge in `%post`; workspaces stay on scratch per policy |
 | ChatOSS terminal shows `Singularity>` prompt | singularity leaks `PS1="Singularity> "` into container env | `export PS1='[\u@\h \W]\$ '` early in `script.sh` — children inherit |
 | ChatOSS "Get started" cloud gate / manual Ollama URL | app has no backend configured on first launch | pre-seed `launch-ollama-host.json`, `custom-providers.json` (`/v1` OpenAI-compat), localStorage `chatoss.settings.v1.ollamaHost`+`chatoss.model.v1` |
 | ChatOSS ollama "not wired / gets killed" | app's launch server spawns `ollama serve` itself from PATH — inherits `OLLAMA_HOST`, collides on the session port, dies | launcher watchdog re-runs `ollama serve` whenever `/api/version` stops answering — endpoint stays up whether our serve or the app's spawn owns the port |
@@ -229,13 +229,22 @@ build/log/work dirs, and the bench harness live under
 | tar extract FATALs on `/etc/shadow-` | unreadable files → nonzero exit | `tar --ignore-failed-read` + verify `rootfs/bin/bash` exists |
 | micromamba solve 1h45m no progress | conda-forge+bioconda channels in one huge create | core create on conda-forge only; `micromamba install` bioconda pkgs as a second step, always with `r-base=<ver>` pinned (unpinned solves silently downgrade R) |
 
-Build scripts: `containers/build-test.slurm` (docker defs),
-`containers/build-local.slurm` + `build-local-inner.sh` +
-`build-local-chroot.sh` (localimage-derived defs).
+Build sources/scripts: the repo `containers/` tree was removed
+(commit `cfd0c28`); everything lives on scratch under `$BUILD_ROOT`
+(`/scratch/markov3/users/mxa1026/containers/`). Defs in
+`definitions/<app>/`, `%files` sources in `sources/{common,apps/<app>}/`,
+Apache payload in `payload/apache/root/`, per-base build helpers
+(`build-local-inner.sh` + `post.sh`) inside `definitions/<base>/`,
+workspaces in `build/<app>/`, images deployed to `sif/`. The old
+orchestration scripts (`build-local.slurm`, `build-local-chroot.sh`,
+`bench-run.sh`, `bench-launch.slurm`, `collect-timing.sh`, `gen.sh`,
+`build-app.slurm`) are recoverable from git history (`git show cfd0c28^`)
+if needed again.
 
 ### Benchmark
 
-`containers/bench-launch.slurm <app> <sif> <ready-url|-> <cmd...>` —
-writes `T0..T5` TSV + metadata to `$BUILD_ROOT/logs/<app>/spin/`.
-`containers/collect-timing.sh` aggregates bench TSVs and real OOD session
-`timing.tsv` files, deriving queue wait from sacct separately.
+`bench-launch.slurm <app> <sif> <ready-url|-> <cmd...>` wrote `T0..T5`
+TSV + metadata to `$BUILD_ROOT/logs/<app>/spin/`; `collect-timing.sh`
+aggregated bench TSVs and real OOD session `timing.tsv` files. Both
+scripts lived in the removed repo `containers/` tree — recover from
+`git show cfd0c28^` if benching resumes.
