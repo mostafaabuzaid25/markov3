@@ -1,1 +1,0 @@
-    /home/mxa1026/ondemand/dev/markov3/containers/apps/chatoss/webui_db_sync.py /opt/app/webui_db_sync.py

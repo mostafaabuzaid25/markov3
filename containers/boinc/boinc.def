@@ -1,9 +1,0 @@
-Bootstrap: docker
-From: lscr.io/linuxserver/boinc:latest
-
-%labels
-    Name boinc
-    Purpose "LinuxServer BOINC client for OOD interactive app"
-
-%runscript
-    exec /init "$@"

@@ -1,2 +1,0 @@
-    /scratch/markov3/users/relion-runtime /opt/relion
-    /scratch/markov3/users/relion-runtime/himena-env/himena /opt/envs/himena

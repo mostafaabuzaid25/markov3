@@ -1,7 +1,0 @@
-== repack rhel9-gnome.sif (sqfs@45056) -> rhel9-gnome-fixed.sif  2026-09-23T07:02:06-04:00
-
-write_xattr: could not write xattr security.capability for file /tmp/job.51968.markov3/repack/rhel9-gnome.sif.root/usr/bin/arping because you're not superuser!
-
-write_xattr: to avoid this error message, either specify -user-xattrs, -no-xattrs, or run as superuser!
-
-Further error messages of this type are suppressed!

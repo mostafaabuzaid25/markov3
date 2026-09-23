@@ -1,2 +1,0 @@
-    /scratch/markov3/users/vllm-runtime/env /opt/envs/vllm
-    /scratch/markov3/users/vllm-runtime/compilers /opt/compilers

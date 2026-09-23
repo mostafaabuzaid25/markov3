@@ -1,77 +1,0 @@
-== build start: 2026-09-23T06:19:59-04:00 name=bc_paraview ==
-WARNING: No default remote in use, falling back to default keyserver: https://keys.openpgp.org
-INFO:    Starting build...
-INFO:    Verifying bootstrap image /usr/local/ha/containers/rhel9-xfce.sif
-ERROR:   unpackSIF failed: root filesystem extraction failed: extract command failed: WARNING: Skipping mount /etc/hosts [binds]: /etc/hosts doesn't exist in container
-WARNING: Skipping mount /etc/localtime [binds]: /etc/localtime doesn't exist in container
-WARNING: Skipping mount /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/var/lib/apptainer/mnt/session/tmp [tmp]: /tmp doesn't exist in container
-WARNING: Skipping mount /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/var/lib/apptainer/mnt/session/var/tmp [tmp]: /var/tmp doesn't exist in container
-WARNING: Skipping mount /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/var/lib/apptainer/mnt/session/etc/resolv.conf [files]: /etc/resolv.conf doesn't exist in container
-
-set_attributes: failed to change uid and gids on /image/rootfs/etc/polkit-1/localauthority, because Invalid argument
-
-set_attributes: failed to change uid and gids on /image/rootfs/etc/polkit-1/rules.d, because Invalid argument
-
-set_attributes: failed to change uid and gids on /image/rootfs/run/gdm, because Invalid argument
-Parallel unsquashfs: Using 40 processors
-46313 inodes (52752 blocks) to write
-
-[==|                                                         ]  2200/52752   4%[===|                                                        ]  3500/52752   6%[====|                                                       ]  4000/52752   7%[====\                                                       ]  4300/52752   8%
-FATAL ERROR:create_inode: failed to create hardlink, because No such file or directory
-: exit status 1
-FATAL:   While performing build: packer failed to pack: root filesystem extraction failed: extract command failed: WARNING: Skipping mount /etc/hosts [binds]: /etc/hosts doesn't exist in container
-WARNING: Skipping mount /etc/localtime [binds]: /etc/localtime doesn't exist in container
-WARNING: Skipping mount /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/var/lib/apptainer/mnt/session/tmp [tmp]: /tmp doesn't exist in container
-WARNING: Skipping mount /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/var/lib/apptainer/mnt/session/var/tmp [tmp]: /var/tmp doesn't exist in container
-WARNING: Skipping mount /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/var/lib/apptainer/mnt/session/etc/resolv.conf [files]: /etc/resolv.conf doesn't exist in container
-
-set_attributes: failed to change uid and gids on /image/rootfs/etc/polkit-1/localauthority, because Invalid argument
-
-set_attributes: failed to change uid and gids on /image/rootfs/etc/polkit-1/rules.d, because Invalid argument
-
-set_attributes: failed to change uid and gids on /image/rootfs/run/gdm, because Invalid argument
-Parallel unsquashfs: Using 40 processors
-46313 inodes (52752 blocks) to write
-
-[==|                                                         ]  2200/52752   4%[===|                                                        ]  3500/52752   6%[====|                                                       ]  4000/52752   7%[====\                                                       ]  4300/52752   8%
-FATAL ERROR:create_inode: failed to create hardlink, because No such file or directory
-: exit status 1
-== retry attempt 2 after transient failure ==
-WARNING: No default remote in use, falling back to default keyserver: https://keys.openpgp.org
-INFO:    Starting build...
-INFO:    Verifying bootstrap image /usr/local/ha/containers/rhel9-xfce.sif
-ERROR:   unpackSIF failed: root filesystem extraction failed: extract command failed: WARNING: Skipping mount /etc/hosts [binds]: /etc/hosts doesn't exist in container
-WARNING: Skipping mount /etc/localtime [binds]: /etc/localtime doesn't exist in container
-WARNING: Skipping mount /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/var/lib/apptainer/mnt/session/tmp [tmp]: /tmp doesn't exist in container
-WARNING: Skipping mount /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/var/lib/apptainer/mnt/session/var/tmp [tmp]: /var/tmp doesn't exist in container
-WARNING: Skipping mount /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/var/lib/apptainer/mnt/session/etc/resolv.conf [files]: /etc/resolv.conf doesn't exist in container
-
-set_attributes: failed to change uid and gids on /image/rootfs/etc/polkit-1/localauthority, because Invalid argument
-
-set_attributes: failed to change uid and gids on /image/rootfs/etc/polkit-1/rules.d, because Invalid argument
-
-set_attributes: failed to change uid and gids on /image/rootfs/run/gdm, because Invalid argument
-
-FATAL ERROR:create_inode: failed to create hardlink, because No such file or directory
-Parallel unsquashfs: Using 40 processors
-46313 inodes (52752 blocks) to write
-
-: exit status 1
-FATAL:   While performing build: packer failed to pack: root filesystem extraction failed: extract command failed: WARNING: Skipping mount /etc/hosts [binds]: /etc/hosts doesn't exist in container
-WARNING: Skipping mount /etc/localtime [binds]: /etc/localtime doesn't exist in container
-WARNING: Skipping mount /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/var/lib/apptainer/mnt/session/tmp [tmp]: /tmp doesn't exist in container
-WARNING: Skipping mount /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/var/lib/apptainer/mnt/session/var/tmp [tmp]: /var/tmp doesn't exist in container
-WARNING: Skipping mount /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/var/lib/apptainer/mnt/session/etc/resolv.conf [files]: /etc/resolv.conf doesn't exist in container
-
-set_attributes: failed to change uid and gids on /image/rootfs/etc/polkit-1/localauthority, because Invalid argument
-
-set_attributes: failed to change uid and gids on /image/rootfs/etc/polkit-1/rules.d, because Invalid argument
-
-set_attributes: failed to change uid and gids on /image/rootfs/run/gdm, because Invalid argument
-
-FATAL ERROR:create_inode: failed to create hardlink, because No such file or directory
-Parallel unsquashfs: Using 40 processors
-46313 inodes (52752 blocks) to write
-
-: exit status 1
-FATAL: apptainer build failed

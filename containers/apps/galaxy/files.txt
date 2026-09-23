@@ -1,1 +1,0 @@
-    /scratch/markov3/users/galaxy-runtime/galaxy /opt/galaxy

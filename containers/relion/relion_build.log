@@ -1,2088 +1,0 @@
-INFO:    Starting build...
-INFO:    Fetching OCI image...
-INFO:    Extracting OCI image...
-INFO:    Inserting Singularity configuration...
-INFO:    Running post scriptlet
-+ set -e
-+ dnf -y install bzip2 findutils which procps-ng
-Rocky Linux 9 - BaseOS                           11 MB/s |  31 MB     00:02    
-Rocky Linux 9 - AppStream                        11 MB/s |  24 MB     00:02    
-Rocky Linux 9 - Extras                          274  B/s |  17 kB     01:02    
-Package findutils-1:4.8.0-6.el9.x86_64 is already installed.
-Dependencies resolved.
-================================================================================
- Package            Architecture   Version                 Repository      Size
-================================================================================
-Installing:
- bzip2              x86_64         1.0.8-11.el9            baseos          51 k
- procps-ng          x86_64         3.3.17-14.el9           baseos         332 k
- which              x86_64         2.21-30.el9_6           baseos          40 k
-Upgrading:
- bzip2-libs         x86_64         1.0.8-11.el9            baseos          39 k
- findutils          x86_64         1:4.8.0-7.el9           baseos         536 k
-
-Transaction Summary
-================================================================================
-Install  3 Packages
-Upgrade  2 Packages
-
-Total download size: 998 k
-Downloading Packages:
-[MIRROR] bzip2-1.0.8-11.el9.x86_64.rpm: Curl error (28): Timeout was reached for http://mirrors.rit.edu/rocky/9.8/BaseOS/x86_64/os/Packages/b/bzip2-1.0.8-11.el9.x86_64.rpm [Operation too slow. Less than 1000 bytes/sec transferred the last 30 seconds]
-[MIRROR] procps-ng-3.3.17-14.el9.x86_64.rpm: Curl error (28): Timeout was reached for http://mirrors.rit.edu/rocky/9.8/BaseOS/x86_64/os/Packages/p/procps-ng-3.3.17-14.el9.x86_64.rpm [Operation too slow. Less than 1000 bytes/sec transferred the last 30 seconds]
-[MIRROR] which-2.21-30.el9_6.x86_64.rpm: Curl error (28): Timeout was reached for http://mirrors.rit.edu/rocky/9.8/BaseOS/x86_64/os/Packages/w/which-2.21-30.el9_6.x86_64.rpm [Operation too slow. Less than 1000 bytes/sec transferred the last 30 seconds]
-(1/5): which-2.21-30.el9_6.x86_64.rpm           1.3 kB/s |  40 kB     00:31    
-(2/5): bzip2-libs-1.0.8-11.el9.x86_64.rpm       501 kB/s |  39 kB     00:00    
-(3/5): procps-ng-3.3.17-14.el9.x86_64.rpm        11 kB/s | 332 kB     00:31    
-(4/5): findutils-4.8.0-7.el9.x86_64.rpm         2.1 MB/s | 536 kB     00:00    
-(5/5): bzip2-1.0.8-11.el9.x86_64.rpm            1.6 kB/s |  51 kB     00:31    
---------------------------------------------------------------------------------
-Total                                            31 kB/s | 998 kB     00:31     
-Rocky Linux 9 - BaseOS                          1.7 MB/s | 1.7 kB     00:00    
-Importing GPG key 0x350D275D:
- Userid     : "Rocky Enterprise Software Foundation - Release key 2022 <releng@rockylinux.org>"
- Fingerprint: 21CB 256A E16F C54C 6E65 2949 702D 426D 350D 275D
- From       : /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-9
-Key imported successfully
-Running transaction check
-Transaction check succeeded.
-Running transaction test
-Transaction test succeeded.
-Running transaction
-  Preparing        :                                                        1/1 
-  Upgrading        : bzip2-libs-1.0.8-11.el9.x86_64                         1/7 
-  Installing       : bzip2-1.0.8-11.el9.x86_64                              2/7 
-  Upgrading        : findutils-1:4.8.0-7.el9.x86_64                         3/7 
-  Installing       : which-2.21-30.el9_6.x86_64                             4/7 
-  Installing       : procps-ng-3.3.17-14.el9.x86_64                         5/7 
-  Cleanup          : findutils-1:4.8.0-6.el9.x86_64                         6/7 
-  Cleanup          : bzip2-libs-1.0.8-8.el9.x86_64                          7/7 
-  Running scriptlet: bzip2-libs-1.0.8-8.el9.x86_64                          7/7 
-  Verifying        : bzip2-1.0.8-11.el9.x86_64                              1/7 
-  Verifying        : procps-ng-3.3.17-14.el9.x86_64                         2/7 
-  Verifying        : which-2.21-30.el9_6.x86_64                             3/7 
-  Verifying        : bzip2-libs-1.0.8-11.el9.x86_64                         4/7 
-  Verifying        : bzip2-libs-1.0.8-8.el9.x86_64                          5/7 
-  Verifying        : findutils-1:4.8.0-7.el9.x86_64                         6/7 
-  Verifying        : findutils-1:4.8.0-6.el9.x86_64                         7/7 
-
-Upgraded:
-  bzip2-libs-1.0.8-11.el9.x86_64         findutils-1:4.8.0-7.el9.x86_64        
-Installed:
-  bzip2-1.0.8-11.el9.x86_64            procps-ng-3.3.17-14.el9.x86_64          
-  which-2.21-30.el9_6.x86_64          
-
-Complete!
-+ dnf clean all
-25 files removed
-+ curl -LsO https://repo.anaconda.com/miniconda/Miniconda3-py312_25.7.0-2-Linux-x86_64.sh
-+ bash Miniconda3-py312_25.7.0-2-Linux-x86_64.sh -b -p /opt/miniconda3
-PREFIX=/opt/miniconda3
-Unpacking bootstrapper...
-Unpacking payload...
-
-Installing base environment...
-
-Preparing transaction: ...working... done
-Executing transaction: ...working... done
-installation finished.
-+ rm Miniconda3-py312_25.7.0-2-Linux-x86_64.sh
-+ /opt/miniconda3/bin/conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main
-accepted Terms of Service for https://repo.anaconda.com/pkgs/main
-+ /opt/miniconda3/bin/conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/r
-accepted Terms of Service for https://repo.anaconda.com/pkgs/r
-+ /opt/miniconda3/bin/conda config --add channels conda-forge
-+ /opt/miniconda3/bin/conda config --add channels bioconda
-+ /opt/miniconda3/bin/conda config --set solver libmamba
-+ /opt/miniconda3/bin/conda create -y -p /opt/relion bioconda::relion
-2 channel Terms of Service accepted
-Retrieving notices: - \ done
-Channels:
- - bioconda
- - conda-forge
- - defaults
-Platform: linux-64
-Collecting package metadata (repodata.json): / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | done
-Solving environment: - done
-
-
-==> WARNING: A newer version of conda exists. <==
-    current version: 25.7.0
-    latest version: 26.7.2
-
-Please update conda by running
-
-    $ conda update -n base -c defaults conda
-
-
-
-## Package Plan ##
-
-  environment location: /opt/relion
-
-  added / updated specs:
-    - bioconda::relion
-
-
-The following packages will be downloaded:
-
-    package                    |            build
-    ---------------------------|-----------------
-    _openmp_mutex-4.5          |           20_gnu          28 KB  conda-forge
-    bzip2-1.0.8                |      hda65f42_10         252 KB  conda-forge
-    ca-certificates-2026.7.22  |       hbd8a1cb_0         129 KB  conda-forge
-    cpython-3.13.15            |py313hd8ed1ab_103          48 KB  conda-forge
-    fftw-3.3.11                |nompi_h3b011a4_100         2.1 MB  conda-forge
-    filelock-3.32.6            |     pyhd8ed1ab_0          77 KB  conda-forge
-    fsspec-2026.7.0            |     pyhd8ed1ab_0         148 KB  conda-forge
-    ghostscript-9.18           |                1        15.1 MB  bioconda
-    gmp-6.3.0                  |       hfd2156b_3         482 KB  conda-forge
-    gmpy2-2.3.1                |  py313ha4a6282_1         320 KB  conda-forge
-    jinja2-3.1.6               |     pyhcf101f3_1         118 KB  conda-forge
-    ld_impl_linux-64-2.46.1    |default_hbd61a6d_102         728 KB  conda-forge
-    lerc-4.2.0                 |       hdb68285_0         265 KB  conda-forge
-    libabseil-20240722.0       | cxx17_hbbce691_4         1.3 MB  conda-forge
-    libblas-3.11.0             |11_h4a7cf45_openblas          18 KB  conda-forge
-    libcblas-3.11.0            |11_h0358290_openblas          18 KB  conda-forge
-    libdeflate-1.25            |       hd45a770_1          72 KB  conda-forge
-    libexpat-2.8.1             |       hecca717_1          76 KB  conda-forge
-    libffi-3.7.0               |       h81df57d_1          66 KB  conda-forge
-    libgcc-16.2.0              |       ha9f2e26_5         1.0 MB  conda-forge
-    libgcc-ng-16.2.0           |       h69a702a_5          28 KB  conda-forge
-    libgfortran-16.2.0         |       h69a702a_5          28 KB  conda-forge
-    libgfortran-ng-16.2.0      |       h69a702a_5          28 KB  conda-forge
-    libgfortran5-16.2.0        |       h6b99dfc_5         2.4 MB  conda-forge
-    libgomp-16.2.0             |       he0feb66_5         627 KB  conda-forge
-    libhwloc-2.13.0            |default_he001693_1000         2.3 MB  conda-forge
-    libiconv-1.18              |       h0cb94f2_3         771 KB  conda-forge
-    libjpeg-turbo-3.2.0        |       hb03c661_1         635 KB  conda-forge
-    liblapack-3.11.0           |11_h47877c9_openblas          18 KB  conda-forge
-    liblzma-5.8.3              |       hb03c661_1         110 KB  conda-forge
-    libmpdec-4.0.0             |       hb03c661_2          91 KB  conda-forge
-    libopenblas-0.3.34         |pthreads_hf13c14d_2         6.5 MB  conda-forge
-    libpng-1.6.58              |       h922cc85_1         309 KB  conda-forge
-    libprotobuf-5.28.3         |       h6128344_1         2.8 MB  conda-forge
-    libpython-3.13.15          |hdc7f604_103_cp313         9.3 MB  conda-forge
-    libsqlite-3.53.4           |       h0737f62_1         946 KB  conda-forge
-    libstdcxx-16.2.0           |       h934c35e_5         6.3 MB  conda-forge
-    libstdcxx-ng-16.2.0        |       hdf11a46_5          28 KB  conda-forge
-    libtiff-4.7.2              |       hcc2c06a_1         449 KB  conda-forge
-    libtorch-2.6.0             |cpu_generic_haed06de_0        51.9 MB  conda-forge
-    libuuid-2.42.3             |       hcfc3c73_0          39 KB  conda-forge
-    libuv-1.52.1               |       h280c20c_1         410 KB  conda-forge
-    libwebp-base-1.6.0         |       hd42ef1d_1         418 KB  conda-forge
-    libxml2-2.15.4             |       ha7a5771_0          46 KB  conda-forge
-    libxml2-16-2.15.4          |       hbdfff7e_0         552 KB  conda-forge
-    libzlib-1.3.2              |       h25fd6f3_3          62 KB  conda-forge
-    markupsafe-3.0.3           |  py313h3dea7bd_1          25 KB  conda-forge
-    mpc-1.4.0                  |       ha2cb11d_1          99 KB  conda-forge
-    mpfr-4.2.2                 |       ha2cb11d_1         713 KB  conda-forge
-    mpi-1.0                    |          openmpi           4 KB  conda-forge
-    mpmath-1.4.1               |     pyhd8ed1ab_0         454 KB  conda-forge
-    ncurses-6.6                |       hdb14827_1         890 KB  conda-forge
-    networkx-3.6.1             |     pyhcf101f3_0         1.5 MB  conda-forge
-    nomkl-1.0                  |       h5ca1d4c_0           4 KB  conda-forge
-    numpy-2.5.3                |  py313hb5f73ae_0         8.9 MB  conda-forge
-    openmpi-4.1.6              |     hc5af2df_101         3.9 MB  conda-forge
-    openssl-3.6.4              |       h781a0a9_0         3.1 MB  conda-forge
-    optree-0.20.0              |  py313h6bdb861_1         573 KB  conda-forge
-    pip-26.2.1                 |     pyh145f28c_0         1.1 MB  conda-forge
-    pybind11-3.1.0             |     pyh293190f_0         249 KB  conda-forge
-    pybind11-global-3.1.0      |     pyh648e204_0         242 KB  conda-forge
-    python-3.13.15             |hf47f18c_103_cp313        23.2 MB  conda-forge
-    python_abi-3.13            |          9_cp313           7 KB  conda-forge
-    pytorch-2.6.0              |cpu_generic_py313_h4767f55_0        26.8 MB  conda-forge
-    readline-8.3               |       hd6e31c0_1         341 KB  conda-forge
-    relion-5.1.0               |       he832cf0_1        16.2 MB  bioconda
-    setuptools-84.0.0          |     pyh332efcf_0         512 KB  conda-forge
-    sleef-3.9.0                |       ha0421bc_0         1.9 MB  conda-forge
-    sympy-1.14.0               |   pyh2585a3b_106         4.4 MB  conda-forge
-    tbb-2023.1.0               |       hfd44327_0         183 KB  conda-forge
-    tbb-devel-2023.1.0         |       hfd44327_0         1.1 MB  conda-forge
-    tk-8.6.13                  | noxft_h1df4ec4_4         3.4 MB  conda-forge
-    typing-extensions-4.16.0   |       h69aa097_0          92 KB  conda-forge
-    typing_extensions-4.16.0   |     pyhcf101f3_0          51 KB  conda-forge
-    tzdata-2026c               |       h151e31d_0         116 KB  conda-forge
-    zlib-1.3.2                 |       h25fd6f3_3          94 KB  conda-forge
-    zstd-1.5.7                 |       hb78ec9c_7         587 KB  conda-forge
-    ------------------------------------------------------------
-                                           Total:       209.9 MB
-
-The following NEW packages will be INSTALLED:
-
-  _openmp_mutex      conda-forge/linux-64::_openmp_mutex-4.5-20_gnu 
-  bzip2              conda-forge/linux-64::bzip2-1.0.8-hda65f42_10 
-  ca-certificates    conda-forge/noarch::ca-certificates-2026.7.22-hbd8a1cb_0 
-  cpython            conda-forge/noarch::cpython-3.13.15-py313hd8ed1ab_103 
-  fftw               conda-forge/linux-64::fftw-3.3.11-nompi_h3b011a4_100 
-  filelock           conda-forge/noarch::filelock-3.32.6-pyhd8ed1ab_0 
-  fsspec             conda-forge/noarch::fsspec-2026.7.0-pyhd8ed1ab_0 
-  ghostscript        bioconda/linux-64::ghostscript-9.18-1 
-  gmp                conda-forge/linux-64::gmp-6.3.0-hfd2156b_3 
-  gmpy2              conda-forge/linux-64::gmpy2-2.3.1-py313ha4a6282_1 
-  jinja2             conda-forge/noarch::jinja2-3.1.6-pyhcf101f3_1 
-  ld_impl_linux-64   conda-forge/linux-64::ld_impl_linux-64-2.46.1-default_hbd61a6d_102 
-  lerc               conda-forge/linux-64::lerc-4.2.0-hdb68285_0 
-  libabseil          conda-forge/linux-64::libabseil-20240722.0-cxx17_hbbce691_4 
-  libblas            conda-forge/linux-64::libblas-3.11.0-11_h4a7cf45_openblas 
-  libcblas           conda-forge/linux-64::libcblas-3.11.0-11_h0358290_openblas 
-  libdeflate         conda-forge/linux-64::libdeflate-1.25-hd45a770_1 
-  libexpat           conda-forge/linux-64::libexpat-2.8.1-hecca717_1 
-  libffi             conda-forge/linux-64::libffi-3.7.0-h81df57d_1 
-  libgcc             conda-forge/linux-64::libgcc-16.2.0-ha9f2e26_5 
-  libgcc-ng          conda-forge/linux-64::libgcc-ng-16.2.0-h69a702a_5 
-  libgfortran        conda-forge/linux-64::libgfortran-16.2.0-h69a702a_5 
-  libgfortran-ng     conda-forge/linux-64::libgfortran-ng-16.2.0-h69a702a_5 
-  libgfortran5       conda-forge/linux-64::libgfortran5-16.2.0-h6b99dfc_5 
-  libgomp            conda-forge/linux-64::libgomp-16.2.0-he0feb66_5 
-  libhwloc           conda-forge/linux-64::libhwloc-2.13.0-default_he001693_1000 
-  libiconv           conda-forge/linux-64::libiconv-1.18-h0cb94f2_3 
-  libjpeg-turbo      conda-forge/linux-64::libjpeg-turbo-3.2.0-hb03c661_1 
-  liblapack          conda-forge/linux-64::liblapack-3.11.0-11_h47877c9_openblas 
-  liblzma            conda-forge/linux-64::liblzma-5.8.3-hb03c661_1 
-  libmpdec           conda-forge/linux-64::libmpdec-4.0.0-hb03c661_2 
-  libopenblas        conda-forge/linux-64::libopenblas-0.3.34-pthreads_hf13c14d_2 
-  libpng             conda-forge/linux-64::libpng-1.6.58-h922cc85_1 
-  libprotobuf        conda-forge/linux-64::libprotobuf-5.28.3-h6128344_1 
-  libpython          conda-forge/linux-64::libpython-3.13.15-hdc7f604_103_cp313 
-  libsqlite          conda-forge/linux-64::libsqlite-3.53.4-h0737f62_1 
-  libstdcxx          conda-forge/linux-64::libstdcxx-16.2.0-h934c35e_5 
-  libstdcxx-ng       conda-forge/linux-64::libstdcxx-ng-16.2.0-hdf11a46_5 
-  libtiff            conda-forge/linux-64::libtiff-4.7.2-hcc2c06a_1 
-  libtorch           conda-forge/linux-64::libtorch-2.6.0-cpu_generic_haed06de_0 
-  libuuid            conda-forge/linux-64::libuuid-2.42.3-hcfc3c73_0 
-  libuv              conda-forge/linux-64::libuv-1.52.1-h280c20c_1 
-  libwebp-base       conda-forge/linux-64::libwebp-base-1.6.0-hd42ef1d_1 
-  libxml2            conda-forge/linux-64::libxml2-2.15.4-ha7a5771_0 
-  libxml2-16         conda-forge/linux-64::libxml2-16-2.15.4-hbdfff7e_0 
-  libzlib            conda-forge/linux-64::libzlib-1.3.2-h25fd6f3_3 
-  markupsafe         conda-forge/linux-64::markupsafe-3.0.3-py313h3dea7bd_1 
-  mpc                conda-forge/linux-64::mpc-1.4.0-ha2cb11d_1 
-  mpfr               conda-forge/linux-64::mpfr-4.2.2-ha2cb11d_1 
-  mpi                conda-forge/linux-64::mpi-1.0-openmpi 
-  mpmath             conda-forge/noarch::mpmath-1.4.1-pyhd8ed1ab_0 
-  ncurses            conda-forge/linux-64::ncurses-6.6-hdb14827_1 
-  networkx           conda-forge/noarch::networkx-3.6.1-pyhcf101f3_0 
-  nomkl              conda-forge/noarch::nomkl-1.0-h5ca1d4c_0 
-  numpy              conda-forge/linux-64::numpy-2.5.3-py313hb5f73ae_0 
-  openmpi            conda-forge/linux-64::openmpi-4.1.6-hc5af2df_101 
-  openssl            conda-forge/linux-64::openssl-3.6.4-h781a0a9_0 
-  optree             conda-forge/linux-64::optree-0.20.0-py313h6bdb861_1 
-  pip                conda-forge/noarch::pip-26.2.1-pyh145f28c_0 
-  pybind11           conda-forge/noarch::pybind11-3.1.0-pyh293190f_0 
-  pybind11-global    conda-forge/noarch::pybind11-global-3.1.0-pyh648e204_0 
-  python             conda-forge/linux-64::python-3.13.15-hf47f18c_103_cp313 
-  python_abi         conda-forge/noarch::python_abi-3.13-9_cp313 
-  pytorch            conda-forge/linux-64::pytorch-2.6.0-cpu_generic_py313_h4767f55_0 
-  readline           conda-forge/linux-64::readline-8.3-hd6e31c0_1 
-  relion             bioconda/linux-64::relion-5.1.0-he832cf0_1 
-  setuptools         conda-forge/noarch::setuptools-84.0.0-pyh332efcf_0 
-  sleef              conda-forge/linux-64::sleef-3.9.0-ha0421bc_0 
-  sympy              conda-forge/noarch::sympy-1.14.0-pyh2585a3b_106 
-  tbb                conda-forge/linux-64::tbb-2023.1.0-hfd44327_0 
-  tbb-devel          conda-forge/linux-64::tbb-devel-2023.1.0-hfd44327_0 
-  tk                 conda-forge/linux-64::tk-8.6.13-noxft_h1df4ec4_4 
-  typing-extensions  conda-forge/noarch::typing-extensions-4.16.0-h69aa097_0 
-  typing_extensions  conda-forge/noarch::typing_extensions-4.16.0-pyhcf101f3_0 
-  tzdata             conda-forge/noarch::tzdata-2026c-h151e31d_0 
-  zlib               conda-forge/linux-64::zlib-1.3.2-h25fd6f3_3 
-  zstd               conda-forge/linux-64::zstd-1.5.7-hb78ec9c_7 
-
-
-
-Downloading and Extracting Packages: ...working...libtorch-2.6.0       | 51.9 MB   |            |   0% 
-pytorch-2.6.0        | 26.8 MB   |            |   0% [A
-
-python-3.13.15       | 23.2 MB   |            |   0% [A[A
-
-
-relion-5.1.0         | 16.2 MB   |            |   0% [A[A[A
-
-
-
-ghostscript-9.18     | 15.1 MB   |            |   0% [A[A[A[A
-
-
-
-
-libpython-3.13.15    | 9.3 MB    |            |   0% [A[A[A[A[A
-
-
-
-
-
-numpy-2.5.3          | 8.9 MB    |            |   0% [A[A[A[A[A[A
-
-
-
-
-
-
-libopenblas-0.3.34   | 6.5 MB    |            |   0% [A[A[A[A[A[A[A
-
-
-
-
-
-
-
-libstdcxx-16.2.0     | 6.3 MB    |            |   0% [A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-sympy-1.14.0         | 4.4 MB    |            |   0% [A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-openmpi-4.1.6        | 3.9 MB    |            |   0% [A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-tk-8.6.13            | 3.4 MB    |            |   0% [A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-openssl-3.6.4        | 3.1 MB    |            |   0% [A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-libprotobuf-5.28.3   | 2.8 MB    |            |   0% [A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-libgfortran5-16.2.0  | 2.4 MB    |            |   0% [A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-libhwloc-2.13.0      | 2.3 MB    |            |   0% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-fftw-3.3.11          | 2.1 MB    |            |   0% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-sleef-3.9.0          | 1.9 MB    |            |   0% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-networkx-3.6.1       | 1.5 MB    |            |   0% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- ... (more hidden) ...[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-pytorch-2.6.0        | 26.8 MB   |            |   0% [A
-
-python-3.13.15       | 23.2 MB   |            |   0% [A[Alibtorch-2.6.0       | 51.9 MB   |            |   0% 
-
-
-
-ghostscript-9.18     | 15.1 MB   |            |   0% [A[A[A[A
-
-
-relion-5.1.0         | 16.2 MB   |            |   0% [A[A[A
-pytorch-2.6.0        | 26.8 MB   | #2         |  12% [Alibtorch-2.6.0       | 51.9 MB   | 3          |   4% 
-
-python-3.13.15       | 23.2 MB   | 3          |   4% [A[A
-
-
-
-ghostscript-9.18     | 15.1 MB   | 1          |   2% [A[A[A[A
-
-
-relion-5.1.0         | 16.2 MB   | #4         |  14% [A[A[A
-pytorch-2.6.0        | 26.8 MB   | ###6       |  37% [A
-
-python-3.13.15       | 23.2 MB   | 6          |   7% [A[A
-
-
-
-ghostscript-9.18     | 15.1 MB   | 5          |   5% [A[A[A[Alibtorch-2.6.0       | 51.9 MB   | 6          |   7% 
-
-
-relion-5.1.0         | 16.2 MB   | ###5       |  35% [A[A[A
-pytorch-2.6.0        | 26.8 MB   | #####5     |  55% [A
-
-
-
-ghostscript-9.18     | 15.1 MB   | #9         |  20% [A[A[A[A
-
-
-relion-5.1.0         | 16.2 MB   | ####9      |  50% [A[A[Alibtorch-2.6.0       | 51.9 MB   | 9          |  10% 
-
-python-3.13.15       | 23.2 MB   | 9          |  10% [A[A
-pytorch-2.6.0        | 26.8 MB   | ########   |  80% [A
-
-
-
-ghostscript-9.18     | 15.1 MB   | ###1       |  31% [A[A[A[A
-
-
-relion-5.1.0         | 16.2 MB   | ######8    |  68% [A[A[Alibtorch-2.6.0       | 51.9 MB   | #2         |  13% 
-
-python-3.13.15       | 23.2 MB   | #3         |  14% [A[A
-
-
-
-ghostscript-9.18     | 15.1 MB   | ####9      |  49% [A[A[A[A
-
-
-relion-5.1.0         | 16.2 MB   | ########5  |  86% [A[A[A
-
-python-3.13.15       | 23.2 MB   | #7         |  17% [A[A
-
-
-
-ghostscript-9.18     | 15.1 MB   | ######9    |  70% [A[A[A[A
-pytorch-2.6.0        | 26.8 MB   | ########## | 100% [A
-pytorch-2.6.0        | 26.8 MB   | ########## | 100% [Alibtorch-2.6.0       | 51.9 MB   | #5         |  16% 
-
-
-relion-5.1.0         | 16.2 MB   | ########## | 100% [A[A[A
-
-python-3.13.15       | 23.2 MB   | ##2        |  22% [A[A
-
-
-
-
-libpython-3.13.15    | 9.3 MB    |            |   0% [A[A[A[A[A
-
-
-
-
-
-numpy-2.5.3          | 8.9 MB    |            |   0% [A[A[A[A[A[A
-
-
-
-ghostscript-9.18     | 15.1 MB   | #########  |  91% [A[A[A[A
-
-
-
-
-libpython-3.13.15    | 9.3 MB    | ####4      |  44% [A[A[A[A[A
-
-python-3.13.15       | 23.2 MB   | ##6        |  26% [A[A
-
-
-
-
-
-numpy-2.5.3          | 8.9 MB    | ###4       |  34% [A[A[A[A[A[Alibtorch-2.6.0       | 51.9 MB   | #8         |  18% 
-
-
-
-
-libpython-3.13.15    | 9.3 MB    | ########2  |  83% [A[A[A[A[A
-
-
-
-
-
-numpy-2.5.3          | 8.9 MB    | #######5   |  75% [A[A[A[A[A[A
-
-python-3.13.15       | 23.2 MB   | ##9        |  30% [A[Alibtorch-2.6.0       | 51.9 MB   | ##1        |  21% 
-
-
-
-ghostscript-9.18     | 15.1 MB   | ########## | 100% [A[A[A[A
-
-
-
-
-
-
-libopenblas-0.3.34   | 6.5 MB    |            |   0% [A[A[A[A[A[A[A
-
-
-
-
-libpython-3.13.15    | 9.3 MB    | ########## | 100% [A[A[A[A[A
-
-python-3.13.15       | 23.2 MB   | ###5       |  36% [A[Alibtorch-2.6.0       | 51.9 MB   | ##4        |  24% 
-
-
-
-
-
-
-
-libstdcxx-16.2.0     | 6.3 MB    |            |   0% [A[A[A[A[A[A[A[A
-
-
-
-
-
-numpy-2.5.3          | 8.9 MB    | ########## | 100% [A[A[A[A[A[A
-
-
-
-
-
-
-libopenblas-0.3.34   | 6.5 MB    | ####9      |  49% [A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-sympy-1.14.0         | 4.4 MB    |            |   0% [A[A[A[A[A[A[A[A[Alibtorch-2.6.0       | 51.9 MB   | ##7        |  27% 
-
-python-3.13.15       | 23.2 MB   | ####1      |  41% [A[A
-
-
-
-
-
-
-
-libstdcxx-16.2.0     | 6.3 MB    | ########9  |  89% [A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-sympy-1.14.0         | 4.4 MB    | ########1  |  81% [A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-libopenblas-0.3.34   | 6.5 MB    | ########## | 100% [A[A[A[A[A[A[A
-
-
-
-
-
-
-libopenblas-0.3.34   | 6.5 MB    | ########## | 100% [A[A[A[A[A[A[A
-
-
-
-
-
-
-
-libstdcxx-16.2.0     | 6.3 MB    | ########## | 100% [A[A[A[A[A[A[A[Alibtorch-2.6.0       | 51.9 MB   | ###        |  30% 
-
-
-
-
-
-
-
-
-
-openmpi-4.1.6        | 3.9 MB    |            |   0% [A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-sympy-1.14.0         | 4.4 MB    | ########## | 100% [A[A[A[A[A[A[A[A[A
-
-python-3.13.15       | 23.2 MB   | ####5      |  46% [A[A
-
-
-
-
-
-
-
-
-
-
-tk-8.6.13            | 3.4 MB    |            |   0% [A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-openssl-3.6.4        | 3.1 MB    |            |   1% [A[A[A[A[A[A[A[A[A[A[A[Alibtorch-2.6.0       | 51.9 MB   | ###3       |  33% 
-
-python-3.13.15       | 23.2 MB   | #####4     |  54% [A[A
-
-
-
-
-
-
-
-
-
-openmpi-4.1.6        | 3.9 MB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-openmpi-4.1.6        | 3.9 MB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-tk-8.6.13            | 3.4 MB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-tk-8.6.13            | 3.4 MB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-openssl-3.6.4        | 3.1 MB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-openssl-3.6.4        | 3.1 MB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-libprotobuf-5.28.3   | 2.8 MB    |            |   1% [A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-libgfortran5-16.2.0  | 2.4 MB    |            |   1% [A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-libhwloc-2.13.0      | 2.3 MB    |            |   1% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-python-3.13.15       | 23.2 MB   | ######1    |  62% [A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-libgfortran5-16.2.0  | 2.4 MB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-libhwloc-2.13.0      | 2.3 MB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-libprotobuf-5.28.3   | 2.8 MB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A[Alibtorch-2.6.0       | 51.9 MB   | ###5       |  36% 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-sleef-3.9.0          | 1.9 MB    |            |   1% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-networkx-3.6.1       | 1.5 MB    | 1          |   1% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-fftw-3.3.11          | 2.1 MB    |            |   1% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-python-3.13.15       | 23.2 MB   | ######9    |  69% [A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-sleef-3.9.0          | 1.9 MB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-fftw-3.3.11          | 2.1 MB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-networkx-3.6.1       | 1.5 MB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- ... (more hidden) ...[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- ... (more hidden) ...[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-python-3.13.15       | 23.2 MB   | #######6   |  77% [A[Alibtorch-2.6.0       | 51.9 MB   | ###8       |  38% 
-
-python-3.13.15       | 23.2 MB   | ########3  |  83% [A[Alibtorch-2.6.0       | 51.9 MB   | ####       |  41% 
-
-python-3.13.15       | 23.2 MB   | #########  |  90% [A[Alibtorch-2.6.0       | 51.9 MB   | ####3      |  44% libtorch-2.6.0       | 51.9 MB   | ####7      |  48% 
-
-
-relion-5.1.0         | 16.2 MB   | ########## | 100% [A[A[Alibtorch-2.6.0       | 51.9 MB   | #####4     |  54% 
-
-python-3.13.15       | 23.2 MB   | ########## | 100% [A[A
-
-python-3.13.15       | 23.2 MB   | ########## | 100% [A[Alibtorch-2.6.0       | 51.9 MB   | ######3    |  64% libtorch-2.6.0       | 51.9 MB   | #######5   |  75% libtorch-2.6.0       | 51.9 MB   | ########6  |  86% libtorch-2.6.0       | 51.9 MB   | #########8 |  99% 
-
-
-
-
-libpython-3.13.15    | 9.3 MB    | ########## | 100% [A[A[A[A[Alibtorch-2.6.0       | 51.9 MB   | ########## | 100% 
-
-
-
-
-
-numpy-2.5.3          | 8.9 MB    | ########## | 100% [A[A[A[A[A[A
-
-
-
-
-
-
-libopenblas-0.3.34   | 6.5 MB    | ########## | 100% [A[A[A[A[A[A[A
-
-
-
-
-
-
-
-libstdcxx-16.2.0     | 6.3 MB    | ########## | 100% [A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-sympy-1.14.0         | 4.4 MB    | ########## | 100% [A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-tk-8.6.13            | 3.4 MB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-openmpi-4.1.6        | 3.9 MB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-openssl-3.6.4        | 3.1 MB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-ghostscript-9.18     | 15.1 MB   | ########## | 100% [A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-libgfortran5-16.2.0  | 2.4 MB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-libgfortran5-16.2.0  | 2.4 MB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-libhwloc-2.13.0      | 2.3 MB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-libhwloc-2.13.0      | 2.3 MB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-sleef-3.9.0          | 1.9 MB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-sleef-3.9.0          | 1.9 MB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-fftw-3.3.11          | 2.1 MB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-fftw-3.3.11          | 2.1 MB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-libprotobuf-5.28.3   | 2.8 MB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-libprotobuf-5.28.3   | 2.8 MB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-networkx-3.6.1       | 1.5 MB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-networkx-3.6.1       | 1.5 MB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- ... (more hidden) ...[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- ... (more hidden) ...[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-pytorch-2.6.0        | 26.8 MB   | ########## | 100% [A
-
-python-3.13.15       | 23.2 MB   | ########## | 100% [A[Alibtorch-2.6.0       | 51.9 MB   | ########## | 100% 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                      [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A                                                     
-                                                     [A
-
-                                                     [A[A
-
-
-                                                     [A[A[A
-
-
-
-                                                     [A[A[A[A
-
-
-
-
-                                                     [A[A[A[A[A
-
-
-
-
-
-                                                     [A[A[A[A[A[A
-
-
-
-
-
-
-                                                     [A[A[A[A[A[A[A
-
-
-
-
-
-
-
-                                                     [A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-                                                     [A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-                                                     [A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-                                                     [A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-                                                     [A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-                                                     [A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-                                                     [A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                                                     [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                                                     [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                                                     [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                                                     [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-[A
-
-[A[A
-
-
-[A[A[A
-
-
-
-[A[A[A[A
-
-
-
-
-[A[A[A[A[A
-
-
-
-
-
-[A[A[A[A[A[A
-
-
-
-
-
-
-[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-[A
-
-[A[A
-
-
-[A[A[A
-
-
-
-[A[A[A[A
-
-
-
-
-[A[A[A[A[A
-
-
-
-
-
-[A[A[A[A[A[A
-
-
-
-
-
-
-[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-[A
-
-[A[A
-
-
-[A[A[A
-
-
-
-[A[A[A[A
-
-
-
-
-[A[A[A[A[A
-
-
-
-
-
-[A[A[A[A[A[A
-
-
-
-
-
-
-[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A done
-Preparing transaction: | / - \ | done
-Verifying transaction: - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - done
-Executing transaction: | / - \ | / - \ | / - \ | / - \ | / -  
-For Linux 64, Open MPI is built with CUDA awareness but this support is disabled by default.
-To enable it, please set the environment variable OMPI_MCA_opal_cuda_support=true before
-launching your MPI processes. Equivalently, you can set the MCA parameter in the command line:
-mpiexec --mca opal_cuda_support 1 ...
- 
-In addition, the UCX support is also built but disabled by default.
-To enable it, first install UCX (conda install -c conda-forge ucx). Then, set the environment
-variables OMPI_MCA_pml="ucx" OMPI_MCA_osc="ucx" before launching your MPI processes.
-Equivalently, you can set the MCA parameters in the command line:
-mpiexec --mca pml ucx --mca osc ucx ...
-Note that you might also need to set UCX_MEMTYPE_CACHE=n for CUDA awareness via UCX.
-Please consult UCX's documentation for detail.
- 
-
-\ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | done
-#
-# To activate this environment, use
-#
-#     $ conda activate /opt/relion
-#
-# To deactivate an active environment, use
-#
-#     $ conda deactivate
-
-
-Channel "defaults" has the following notices:
-  [info] -- Thu Aug  6 00:00:00 2026
-  main-x (Anaconda's new authenticated channel) is now generally available, with thousands of additional packages from our secure supply chain. Get started at: https://anaconda.com/docs/getting-started/main-x?utm_source=channel_notices
-
-+ /opt/miniconda3/bin/conda clean -afy
-Will remove 1 package cache(s).
-+ test -x /opt/relion/bin/relion_refine
-+ test -x /opt/relion/bin/relion_refine_mpi
-+ test -x /opt/relion/bin/relion_schemegui
-+ head -3
-+ /opt/relion/bin/relion_refine
-+++ RELION: command line arguments (with defaults for optional ones between parantheses) +++
-====== General options ===== 
-                             --i () : Input particles (in a star-file)
-+ grep -c relion
-+ ls /opt/relion/bin/
-127
-INFO:    Adding labels
-INFO:    Adding environment to container
-INFO:    Adding runscript
-INFO:    Creating SIF file...
-INFO:    Build complete: relion.sif

@@ -1,1 +1,0 @@
-    /home/mxa1026/ondemand/dev/markov3/cops/template/proxy.py /opt/app/cops-proxy.py
