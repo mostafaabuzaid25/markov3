@@ -1,4 +1,1559 @@
-== build start: 2026-09-22T20:18:37-04:00 name=qgis ==
+== build start: 2026-09-22T22:04:59-04:00 name=qgis ==
 WARNING: No default remote in use, falling back to default keyserver: https://keys.openpgp.org
 INFO:    Starting build...
 INFO:    Verifying bootstrap image /scratch/markov3/users/mxa1026/containers/sif/imaging.sif
+INFO:    Copying /home/mxa1026/ondemand/dev/markov3/containers/common to /opt/ood
+INFO:    Running post scriptlet
++ set -e
++ mkdir -p /opt/ood/loading /opt/ood/bin /opt/ood/apache /etc/markov3 /opt/app
++ chmod +x /opt/ood/bin/gen-cert.sh /opt/ood/bin/start-web.sh /opt/ood/bin/supervise.sh /opt/ood/bin/vnc-loading.sh /opt/ood/bin/markov-hostinfo /opt/ood/proxy.py
++ cp /opt/ood/bin/bashrc /etc/markov3/bashrc
++ printf 'export MARKOV3_APP_NAME=%s\n' qgis
++ mkdir -p /etc/profile.d
++ printf 'export MARKOV3_APP_NAME=%s\n' qgis
++ export MAMBA_ROOT_PREFIX=/opt/mamba
++ MAMBA_ROOT_PREFIX=/opt/mamba
++ rm -rf /opt/envs/cellprofiler /opt/envs/napari /opt/fiji
++ rm -rf /opt/envs/qgis
++ /usr/local/bin/micromamba create -y -p /opt/envs/qgis -c conda-forge qgis
+Fetch Shard Index for conda-forge/linux-64                                                      ⧖ Starting
+Fetch Shard Index for conda-forge/linux-64                                                ✔ Done (0.1 sec)
+Fetch Shard Index for conda-forge/noarch                                                        ⧖ Starting
+Fetch Shard Index for conda-forge/noarch                                                  ✔ Done (0.4 sec)
+Fetching and Parsing Packages' Shards                                                           ⧖ Starting
+Fetching and Parsing Packages' Shards                                                    ✔ Done (20.6 sec)
+
+Resolving Environment                                                                           ⧖ Starting
+Resolving Environment                                                                     ✔ Done (2.9 sec)
+
+Transaction
+
+  Prefix: /opt/envs/qgis
+
+  Updating specs:
+
+   - qgis
+
+
+  Package                                  Version  Build                  Channel          Size
+──────────────────────────────────────────────────────────────────────────────────────────────────
+  Install:
+──────────────────────────────────────────────────────────────────────────────────────────────────
+
+  + _openmp_mutex                              4.5  20_gnu                 conda-forge      29kB
+  + _x86_64-microarch-level                      4  3_x86_64_v4            conda-forge      10kB
+  + alsa-lib                              1.2.16.1  h7cc23a3_1             conda-forge     595kB
+  + aws-c-auth                              0.10.4  hb7a77c6_1             conda-forge     135kB
+  + aws-c-cal                               0.9.14  h2aa3ae6_4             conda-forge      57kB
+  + aws-c-common                            0.14.2  hb03c661_0             conda-forge     246kB
+  + aws-c-compression                        0.3.2  h720e601_4             conda-forge      22kB
+  + aws-c-event-stream                       0.7.1  h6ffeea8_4             conda-forge      60kB
+  + aws-c-http                              0.11.0  h38ae05a_4             conda-forge     231kB
+  + aws-c-io                                0.27.3  h6f4d18d_1             conda-forge     183kB
+  + aws-c-mqtt                              0.16.0  h21f4ec5_2             conda-forge     225kB
+  + aws-c-s3                                0.12.8  h46fcd08_1             conda-forge     156kB
+  + aws-c-sdkutils                           0.2.7  h720e601_2             conda-forge      69kB
+  + aws-checksums                           0.2.10  h720e601_4             conda-forge     102kB
+  + aws-crt-cpp                             0.40.1  h102d43b_3             conda-forge     416kB
+  + aws-sdk-cpp                           1.11.833  hc7390e0_9             conda-forge       3MB
+  + azure-core-cpp                          1.16.3  h206d751_0             conda-forge     349kB
+  + azure-identity-cpp                      1.13.3  h71f81a8_2             conda-forge     251kB
+  + azure-storage-blobs-cpp                12.18.0  h74b55db_1             conda-forge     590kB
+  + azure-storage-common-cpp               12.14.0  hf596fc9_1             conda-forge     159kB
+  + azure-storage-files-datalake-cpp       12.16.0  h1f05bef_1             conda-forge     309kB
+  + backports.zstd                           1.7.0  py314h680f03e_1        conda-forge       8kB
+  + blosc                                   1.21.6  he440d0b_1             conda-forge      48kB
+  + brotli-python                            1.2.0  py314hcd2bdb6_4        conda-forge     368kB
+  + bzip2                                    1.0.8  hda65f42_10            conda-forge     258kB
+  + c-ares                                  1.34.8  hebe6cf0_2             conda-forge     229kB
+  + c-blosc2                                 3.3.4  hea3f660_1             conda-forge     416kB
+  + ca-certificates                      2026.7.22  hbd8a1cb_0             conda-forge     132kB
+  + cairo                                   1.18.6  h3c89d7e_0             conda-forge       1MB
+  + capnproto                                1.5.0  h9b3ac62_1             conda-forge       4MB
+  + ceres-solver                             2.2.0  cpugplh3250042_211     conda-forge       2MB
+  + certifi                              2026.7.22  pyhd8ed1ab_0           conda-forge     137kB
+  + cfitsio                                  4.6.4  hab81a10_1             conda-forge     761kB
+  + charset-normalizer                       3.5.1  pyhd8ed1ab_0           conda-forge      64kB
+  + coverage                                7.16.1  py314h93e9acf_0        conda-forge     446kB
+  + cpd                                      0.5.5  h434a139_2             conda-forge     146kB
+  + cyrus-sasl                              2.1.28  hac629b4_1             conda-forge     210kB
+  + dbus                                    1.16.2  he8c428d_2             conda-forge     450kB
+  + draco                                    1.5.7  h171cf75_1             conda-forge       1MB
+  + eigen                                    5.0.1  h19c2612_3             conda-forge       1MB
+  + eigen-abi                             5.0.1.80  hf414acd_3             conda-forge      13kB
+  + exiv2                                   0.28.9  h99a5f65_0             conda-forge       1MB
+  + fgt                                     0.4.11  h87365c0_1             conda-forge      47kB
+  + fmt                                     12.1.0  h76c4fd7_1             conda-forge     199kB
+  + font-ttf-dejavu-sans-mono                 2.37  hab24e00_0             conda-forge     397kB
+  + font-ttf-inconsolata                     3.000  h77eed37_0             conda-forge      97kB
+  + font-ttf-source-code-pro                 2.038  h77eed37_0             conda-forge     701kB
+  + font-ttf-ubuntu                           0.83  h77eed37_3             conda-forge       2MB
+  + fontconfig                              2.18.3  h4db4eae_1             conda-forge     296kB
+  + fonts-conda-ecosystem                        1  0                      conda-forge       4kB
+  + fonts-conda-forge                            1  hc364b38_1             conda-forge       4kB
+  + freetype                                2.14.3  ha770c72_2             conda-forge     175kB
+  + freexl                                   2.0.0  h1f12c17_3             conda-forge      62kB
+  + fribidi                                 1.0.17  h7cc23a3_0             conda-forge      64kB
+  + future                                   1.0.0  pyhd8ed1ab_2           conda-forge     365kB
+  + gdal                                    3.13.3  np2py314h8c49085_1     conda-forge       3MB
+  + geos                                    3.14.1  h55b0958_0             conda-forge       2MB
+  + geotiff                                  1.7.4  heb69356_6             conda-forge     145kB
+  + gflags                                   2.3.1  h54a6638_0             conda-forge     131kB
+  + giflib                                   6.1.3  hebe6cf0_2             conda-forge      86kB
+  + glib                                    2.90.0  h5e3c387_0             conda-forge      86kB
+  + glib-tools                              2.90.0  h3d503d9_0             conda-forge     237kB
+  + glog                                     0.7.1  hb7133d2_1             conda-forge     149kB
+  + gmp                                      6.3.0  hfd2156b_3             conda-forge     493kB
+  + graphite2                               1.3.15  h54a6638_1             conda-forge     103kB
+  + gsl                                        2.8  h3cd6761_2             conda-forge       2MB
+  + gst-plugins-base                       1.26.11  h6d08254_0             conda-forge       3MB
+  + gstreamer                              1.26.11  h29cf534_0             conda-forge       2MB
+  + h2                                       4.4.1  pyhcf101f3_0           conda-forge     101kB
+  + harfbuzz                                14.5.0  ha770c72_0             conda-forge      11kB
+  + hdf4                                    4.2.15  h2a13503_7             conda-forge     757kB
+  + hdf5                                    1.14.6  nompi_h19486de_110     conda-forge       4MB
+  + highfive                                 3.3.0  h9995341_1             conda-forge      74kB
+  + hpack                                    4.2.0  pyhd8ed1ab_0           conda-forge      33kB
+  + httplib2                                0.32.0  pyhcf101f3_0           conda-forge      94kB
+  + hyperframe                               6.1.0  pyhd8ed1ab_0           conda-forge      17kB
+  + icu                                       78.3  py310h44b86e0_2        conda-forge      14MB
+  + idna                                      3.20  pyh5ded981_0           conda-forge     179kB
+  + jinja2                                   3.1.6  pyhcf101f3_1           conda-forge     121kB
+  + json-c                                    0.18  h6688a6e_0             conda-forge      83kB
+  + kealib                                   2.0.0  h7d0461a_0             conda-forge     254kB
+  + keyutils                                 1.6.3  h7cc23a3_1             conda-forge     135kB
+  + krb5                                    1.22.2  hbc21106_2             conda-forge       1MB
+  + lame                                       4.0  h770b6ad_1             conda-forge     304kB
+  + laz-perf                                 3.4.0  h00ab1b0_0             conda-forge     170kB
+  + lcms2                                   2.19.1  h9073bf1_3             conda-forge     254kB
+  + ld_impl_linux-64                        2.46.1  default_hbd61a6d_102   conda-forge     745kB
+  + lerc                                     4.2.0  hdb68285_0             conda-forge     271kB
+  + libabseil                           20260526.0  cxx17_h0dc7533_2       conda-forge       1MB
+  + libadbc-driver-manager                  1.12.0  h7148c6a_1             conda-forge     206kB
+  + libaec                                   1.1.5  h088129d_0             conda-forge      37kB
+  + libamd                                   3.3.3  haaf9dc3_7100102       conda-forge      50kB
+  + libarchive                               3.8.9  gpl_h3152399_101       conda-forge     875kB
+  + libarrow                                25.0.0  hcc2f0d9_4_cpu         conda-forge       7MB
+  + libarrow-acero                          25.0.0  h635bf11_4_cpu         conda-forge     591kB
+  + libarrow-compute                        25.0.0  h53684a4_4_cpu         conda-forge       3MB
+  + libarrow-dataset                        25.0.0  h635bf11_4_cpu         conda-forge     591kB
+  + libblas                                 3.11.0  11_h4a7cf45_openblas   conda-forge      18kB
+  + libbrotlicommon                          1.2.0  h39a168f_4             conda-forge      81kB
+  + libbrotlidec                             1.2.0  ha411449_4             conda-forge      35kB
+  + libbrotlienc                             1.2.0  h018ffa1_4             conda-forge     298kB
+  + libbtf                                   2.3.2  h32481e8_7100102       conda-forge      28kB
+  + libcamd                                  3.3.3  h32481e8_7100102       conda-forge      47kB
+  + libcap                                    2.78  h084b8d7_1             conda-forge     124kB
+  + libcblas                                3.11.0  11_h0358290_openblas   conda-forge      18kB
+  + libccolamd                               3.3.4  h32481e8_7100102       conda-forge      43kB
+  + libcholmod                               5.3.1  h59ddab4_7100102       conda-forge       1MB
+  + libclang-cpp22.1                        22.1.8  default_h0acdd01_10    conda-forge      25MB
+  + libclang-cpp23.1                        23.1.1  default_h0acdd01_0     conda-forge      25MB
+  + libclang13                              23.1.1  default_h7037f76_0     conda-forge      15MB
+  + libcolamd                                3.3.4  h32481e8_7100102       conda-forge      34kB
+  + libcrc32c                                1.1.2  h9c3ff4c_0             conda-forge      20kB
+  + libcups                                  2.3.3  h7a8fb5f_6             conda-forge       5MB
+  + libcurl                                 8.22.0  ha042cf0_0             conda-forge     500kB
+  + libcxsparse                              4.4.1  h32481e8_7100102       conda-forge     121kB
+  + libdeflate                                1.25  hd45a770_1             conda-forge      74kB
+  + libdrm                                 2.4.129  h7cc23a3_0             conda-forge     313kB
+  + libedit                           3.1.20250104  pl5321h373387f_1       conda-forge     135kB
+  + libegl                                   1.7.0  ha4b6fd6_5             conda-forge      47kB
+  + libev                                     4.33  h280c20c_3             conda-forge      43kB
+  + libevent                                2.1.12  h5348a74_2             conda-forge     431kB
+  + libexpat                                 2.8.4  hd2095e1_0             conda-forge      78kB
+  + libfabric                                2.6.0  ha770c72_0             conda-forge      14kB
+  + libfabric1                               2.6.0  h6b3ec72_0             conda-forge     735kB
+  + libffi                                   3.7.0  h81df57d_1             conda-forge      68kB
+  + libflac                                  1.5.0  he200343_1             conda-forge     425kB
+  + libfreetype                             2.14.3  ha770c72_2             conda-forge       8kB
+  + libfreetype6                            2.14.3  h5e6c136_2             conda-forge     388kB
+  + libgcc                                  16.2.0  ha9f2e26_5             conda-forge       1MB
+  + libgcc-ng                               16.2.0  h69a702a_5             conda-forge      29kB
+  + libgcrypt-lib                           1.12.2  h7cc23a3_2             conda-forge     611kB
+  + libgdal                                 3.13.3  hfc2019e_2             conda-forge     447kB
+  + libgdal-adbc                            3.13.3  hdcacc8a_1             conda-forge     544kB
+  + libgdal-arrow-parquet                   3.13.3  hd615ad9_1             conda-forge       1MB
+  + libgdal-core                            3.13.3  h31aba09_1             conda-forge      15MB
+  + libgdal-fits                            3.13.3  he67938d_1             conda-forge     512kB
+  + libgdal-grib                            3.13.3  h6cf191a_1             conda-forge     826kB
+  + libgdal-hdf4                            3.13.3  h79506db_1             conda-forge     608kB
+  + libgdal-hdf5                            3.13.3  h4b4a346_1             conda-forge     787kB
+  + libgdal-jp2openjpeg                     3.13.3  hdcacc8a_1             conda-forge     502kB
+  + libgdal-kea                             3.13.3  h4b4a346_1             conda-forge     520kB
+  + libgdal-netcdf                          3.13.3  hf032058_1             conda-forge     808kB
+  + libgdal-pdf                             3.13.3  h6ac0cc8_1             conda-forge       1MB
+  + libgdal-pg                              3.13.3  h561a2d8_1             conda-forge     571kB
+  + libgdal-postgisraster                   3.13.3  h561a2d8_1             conda-forge     514kB
+  + libgdal-tiledb                          3.13.3  hdcacc8a_1             conda-forge     765kB
+  + libgdal-xls                             3.13.3  hdcacc8a_1             conda-forge     466kB
+  + libgfortran                             16.2.0  h69a702a_5             conda-forge      29kB
+  + libgfortran5                            16.2.0  h6b99dfc_5             conda-forge       3MB
+  + libgl                                    1.7.0  ha4b6fd6_5             conda-forge     132kB
+  + libglib                                 2.90.0  h569388d_0             conda-forge       5MB
+  + libglvnd                                 1.7.0  ha4b6fd6_5             conda-forge     134kB
+  + libglx                                   1.7.0  ha4b6fd6_5             conda-forge      80kB
+  + libgomp                                 16.2.0  he0feb66_5             conda-forge     642kB
+  + libgoogle-cloud                          3.8.0  hbc29df5_0             conda-forge       3MB
+  + libgoogle-cloud-storage                  3.8.0  hdbdcf42_0             conda-forge     811kB
+  + libgpg-error                              1.61  h54a6638_2             conda-forge     318kB
+  + libgrpc                                 1.82.1  h792040b_0             conda-forge       7MB
+  + libharfbuzz                             14.5.0  h23af247_0             conda-forge       1MB
+  + libharfbuzz-devel                       14.5.0  h23af247_0             conda-forge       2MB
+  + libhwloc                                2.13.0  default_he001693_1000  conda-forge       2MB
+  + libhwy                                   1.4.0  h57c4cff_1             conda-forge       1MB
+  + libiconv                                  1.18  h0cb94f2_3             conda-forge     789kB
+  + libjpeg-turbo                            3.2.0  hb03c661_1             conda-forge     650kB
+  + libjxl                                  0.12.0  heb2dce7_2             conda-forge       2MB
+  + libklu                                   2.3.5  hf24d653_7100102       conda-forge     146kB
+  + libkml                                   1.3.0  haa4a5bd_1023          conda-forge     413kB
+  + liblapack                               3.11.0  11_h47877c9_openblas   conda-forge      18kB
+  + libldl                                   3.3.2  h32481e8_7100102       conda-forge      24kB
+  + libllvm22                               22.1.8  h474f4eb_3             conda-forge      45MB
+  + libllvm23                               23.1.1  h474f4eb_0             conda-forge      45MB
+  + liblzma                                  5.8.3  hb03c661_1             conda-forge     113kB
+  + libmpdec                                 4.0.0  hb03c661_2             conda-forge      93kB
+  + libnetcdf                               4.10.1  nompi_h3fa17b5_201     conda-forge       1MB
+  + libnghttp2                              1.68.1  h74cf4be_1             conda-forge     650kB
+  + libnl                                   3.11.0  hb03c661_1             conda-forge     735kB
+  + libnsl                                   2.0.1  hb9d3cd8_1             conda-forge      34kB
+  + libntlm                                    1.8  hb9d3cd8_0             conda-forge      33kB
+  + libogg                                   1.3.5  hd0c01bc_1             conda-forge     218kB
+  + libopenblas                             0.3.34  pthreads_hf13c14d_2    conda-forge       7MB
+  + libopengl                                1.7.0  ha4b6fd6_5             conda-forge      51kB
+  + libopentelemetry-cpp                    1.27.0  h3133023_1             conda-forge     949kB
+  + libopentelemetry-cpp-headers            1.27.0  ha770c72_1             conda-forge     395kB
+  + libopus                                  1.6.1  hebe6cf0_1             conda-forge     330kB
+  + libparquet                              25.0.0  h7376487_4_cpu         conda-forge       1MB
+  + libparu                                  1.0.0  h17147ab_7100102       conda-forge      93kB
+  + libpciaccess                              0.19  hb03c661_1             conda-forge      30kB
+  + libpdal                                 2.10.2  hfc2019e_5             conda-forge      33kB
+  + libpdal-arrow                           2.10.2  h5e4154e_4             conda-forge     241kB
+  + libpdal-core                            2.10.2  h074c466_4             conda-forge       4MB
+  + libpdal-cpd                             2.10.2  h5e7db85_4             conda-forge     186kB
+  + libpdal-draco                           2.10.2  h5e7db85_4             conda-forge     158kB
+  + libpdal-e57                             2.10.2  ha509653_4             conda-forge       5MB
+  + libpdal-hdf                             2.10.2  h76fffc9_4             conda-forge     125kB
+  + libpdal-icebridge                       2.10.2  h5e7db85_4             conda-forge      64kB
+  + libpdal-nitf                            2.10.2  h9505d29_4             conda-forge     176kB
+  + libpdal-pgpointcloud                    2.10.2  h0eee011_4             conda-forge     114kB
+  + libpdal-tiledb                          2.10.2  h873ccc2_4             conda-forge     297kB
+  + libpdal-trajectory                      2.10.2  h3527d10_4             conda-forge     150kB
+  + libpmix                                  5.0.8  h31fc519_4             conda-forge     731kB
+  + libpng                                  1.6.58  h922cc85_1             conda-forge     317kB
+  + libpq                                     18.6  h9d76c99_1             conda-forge       3MB
+  + libprotobuf                             7.35.1  h622638d_3             conda-forge       4MB
+  + libpsl                                  0.23.1  hd9e3e90_1             conda-forge      73kB
+  + libpython                               3.14.7  hdc7f604_106_cp314     conda-forge      11MB
+  + librbio                                  4.3.4  h32481e8_7100102       conda-forge      48kB
+  + libre2-11                           2025.11.05  h60473fc_2             conda-forge     211kB
+  + librttopo                                1.1.0  h55b0958_21            conda-forge     234kB
+  + libsecret                               0.21.7  h1e2da66_0             conda-forge     222kB
+  + libsndfile                               1.2.2  hbc6d301_3             conda-forge     388kB
+  + libspatialindex                          2.0.0  he02047a_0             conda-forge     391kB
+  + libspatialite                            5.1.0  gpl_h03b4e02_121       conda-forge       4MB
+  + libspex                                  3.2.3  had10066_7100102       conda-forge      81kB
+  + libspqr                                  4.3.4  h852d39f_7100102       conda-forge     218kB
+  + libsqlite                               3.53.4  h13e7031_1             conda-forge     974kB
+  + libssh2                                 1.11.1  h6154650_1             conda-forge     306kB
+  + libstdcxx                               16.2.0  h934c35e_5             conda-forge       7MB
+  + libstdcxx-ng                            16.2.0  hdf11a46_5             conda-forge      29kB
+  + libsuitesparseconfig                    7.10.1  h92d6892_7100102       conda-forge      43kB
+  + libsystemd0                              261.3  h26e0ef7_1             conda-forge     587kB
+  + libthrift                               0.22.0  h7d032f7_2             conda-forge     424kB
+  + libtiff                                  4.7.2  hcc2c06a_1             conda-forge     460kB
+  + libudev1                                 261.3  h26e0ef7_1             conda-forge     201kB
+  + libumfpack                               6.3.5  heb53515_7100102       conda-forge     434kB
+  + liburing                                  2.14  hb700be7_0             conda-forge     154kB
+  + libutf8proc                             2.11.3  hfe17d71_0             conda-forge      86kB
+  + libuuid                                 2.42.4  hcfc3c73_0             conda-forge      34kB
+  + libvorbis                                1.3.7  h54a6638_2             conda-forge     286kB
+  + libwebp-base                             1.6.0  hd42ef1d_1             conda-forge     428kB
+  + libxcb                                  1.17.0  hb83e432_2             conda-forge     395kB
+  + libxcrypt                               4.4.38  h280c20c_0             conda-forge     102kB
+  + libxkbcommon                            1.13.2  h51789e4_1             conda-forge     943kB
+  + libxml2                                 2.15.4  h7df9aa5_0             conda-forge      47kB
+  + libxml2-16                              2.15.4  hf3af7cc_0             conda-forge     569kB
+  + libxml2-devel                           2.15.4  h7df9aa5_0             conda-forge      81kB
+  + libxslt                                 1.1.45  h8e12856_1             conda-forge     250kB
+  + libzip                                  1.11.4  h6008cf6_0             conda-forge     113kB
+  + libzlib                                  1.3.2  h25fd6f3_3             conda-forge      64kB
+  + lxml                                     6.1.3  py314h52646a4_0        conda-forge       2MB
+  + lz4-c                                   1.10.0  hee9eb32_2             conda-forge     182kB
+  + lzo                                       2.10  hebe6cf0_1003          conda-forge     192kB
+  + markupsafe                               3.0.3  py314h67df5f8_1        conda-forge      27kB
+  + metis                                    5.1.0  hd0bcaf9_1007          conda-forge       4MB
+  + minizip                                  4.2.2  haac24f3_1             conda-forge     567kB
+  + mock                                     5.2.0  pyhd8ed1ab_0           conda-forge      34kB
+  + mpfr                                     4.2.2  ha2cb11d_1             conda-forge     730kB
+  + mpg123                                  1.33.7  h877a99e_1             conda-forge     491kB
+  + mpi                                      1.0.1  openmpi                conda-forge       7kB
+  + muparser                                 2.3.5  hee9eb32_1             conda-forge     233kB
+  + narwhals                                2.26.0  pyh5ded981_0           conda-forge     297kB
+  + ncurses                                    6.6  hdb14827_1             conda-forge     911kB
+  + nitro                                 2.7.dev8  h59595ed_0             conda-forge     731kB
+  + nlohmann_json                           3.12.0  h54a6638_2             conda-forge     136kB
+  + nose2                                    0.9.2  py_0                   conda-forge      93kB
+  + nspr                                      4.40  h29cc59b_0             conda-forge     231kB
+  + nss                                      3.118  h445c969_0             conda-forge       2MB
+  + numpy                                    2.5.3  py314hd3a7d6b_0        conda-forge       9MB
+  + ocl-icd                                  2.3.4  hb03c661_1             conda-forge     110kB
+  + opencl-headers                      2025.06.13  hecca717_0             conda-forge      56kB
+  + openjpeg                                 2.5.4  heb1ab33_2             conda-forge     391kB
+  + openldap                                2.6.13  hbde042b_0             conda-forge     786kB
+  + openmpi                                 5.0.10  hee33aa4_2             conda-forge       4MB
+  + openssl                                  3.6.4  h781a0a9_0             conda-forge       3MB
+  + orc                                      2.3.1  h443056b_0             conda-forge       1MB
+  + owslib                                  0.36.0  pyhc364b38_0           conda-forge     165kB
+  + packaging                                 26.3  pyhc364b38_0           conda-forge     116kB
+  + pango                                   1.58.2  h7bb47b9_1             conda-forge     472kB
+  + pcre2                                    10.47  h8b3dc9c_1             conda-forge       1MB
+  + pixman                                  0.46.4  h54a6638_3             conda-forge     377kB
+  + plotly                                   7.1.0  pyhd8ed1ab_0           conda-forge       5MB
+  + ply                                       3.11  pyhd8ed1ab_3           conda-forge      49kB
+  + poppler                                26.07.0  he594abd_3             conda-forge       2MB
+  + poppler-data                            0.4.12  hd8ed1ab_0             conda-forge       2MB
+  + postgresql                                18.6  h1afe862_1             conda-forge       6MB
+  + proj                                     9.8.1  he0df7b0_0             conda-forge       4MB
+  + prometheus-cpp                           1.3.0  h26ae035_1             conda-forge     196kB
+  + psycopg2                                2.9.12  py314hce6ae18_2        conda-forge     194kB
+  + pthread-stubs                              0.4  h7cc23a3_1004          conda-forge      10kB
+  + pulseaudio-client                         17.0  h9a6aba3_3             conda-forge     751kB
+  + pygments                                2.21.0  pyhcf101f3_0           conda-forge     959kB
+  + pyparsing                                3.3.3  pyh5ded981_0           conda-forge     114kB
+  + pyproj                                   3.8.0  py314hf1f854a_1        conda-forge     609kB
+  + pyqt                                   5.15.11  py314h92491ac_2        conda-forge       5MB
+  + pyqt5-sip                              12.17.0  py314ha160325_2        conda-forge      86kB
+  + pyqtwebkit                             5.15.11  py314h92491ac_1        conda-forge     156kB
+  + pysocks                                  1.7.1  pyha55dd90_7           conda-forge      21kB
+  + python                                  3.14.7  hcd007b5_106_cp314     conda-forge      26MB
+  + python-dateutil                    2.9.0.post0  pyhe01879c_2           conda-forge     233kB
+  + python_abi                                3.14  9_cp314                conda-forge       7kB
+  + pytz                              2026.3.post1  pyhcf101f3_0           conda-forge     201kB
+  + pyyaml                                   6.0.3  py314h67df5f8_1        conda-forge     202kB
+  + qca                                     2.3.12  h1f335af_0             conda-forge     888kB
+  + qgis                                   3.44.14  py314h4e48c20_1        conda-forge     105MB
+  + qjson                                    0.9.0  h0c700ba_1009          conda-forge      67kB
+  + qscintilla2                             2.14.1  py314h92491ac_2        conda-forge       2MB
+  + qt-main                                5.15.15  h0c412b5_8             conda-forge      53MB
+  + qtkeychain                              0.17.0  hb3e13ba_0             conda-forge      86kB
+  + qtwebkit                                 5.212  h5d9a783_21            conda-forge      16MB
+  + qwt                                      6.2.0  h1a478b3_6             conda-forge       4MB
+  + rdma-core                                 65.0  h7b4f2e6_0             conda-forge       1MB
+  + re2                                 2025.11.05  h94463f1_2             conda-forge      27kB
+  + readline                                   8.3  hd6e31c0_1             conda-forge     349kB
+  + requests                                2.34.2  pyhcf101f3_0           conda-forge      69kB
+  + s2n                                      1.7.5  h7e3ee7f_1             conda-forge     393kB
+  + setuptools                              84.0.0  pyh332efcf_0           conda-forge     524kB
+  + sip                                     6.10.0  py314ha160325_1        conda-forge     690kB
+  + six                                     1.17.0  pyhe01879c_1           conda-forge      18kB
+  + snappy                                   1.2.2  h34e00bb_2             conda-forge      46kB
+  + spdlog                                  1.17.0  hb6aa676_2             conda-forge     197kB
+  + sqlite                                  3.53.4  h9ffa6c4_1             conda-forge     206kB
+  + suitesparse                             7.10.1  ha0f6916_7100102       conda-forge      12kB
+  + tiledb                                  2.30.1  h9482e22_21            conda-forge       4MB
+  + tk                                      8.6.13  noxft_h1df4ec4_4       conda-forge       4MB
+  + toml                                    0.10.2  pyhcf101f3_3           conda-forge      24kB
+  + tomli                                    2.4.1  pyhcf101f3_0           conda-forge      22kB
+  + tzcode                                   2026c  h280c20c_0             conda-forge      71kB
+  + tzdata                                   2026c  h151e31d_0             conda-forge     119kB
+  + ucc                                      1.8.0  h539fd1b_2             conda-forge      13MB
+  + ucx                                     1.22.0  h6cc3e34_1             conda-forge       9MB
+  + uriparser                                0.9.8  hac33072_0             conda-forge      48kB
+  + urllib3                                  2.8.0  pyhd8ed1ab_0           conda-forge     107kB
+  + xcb-util                                 0.4.1  h4f16b4b_2             conda-forge      21kB
+  + xcb-util-image                           0.4.0  hb711507_2             conda-forge      25kB
+  + xcb-util-keysyms                         0.4.1  hb711507_0             conda-forge      14kB
+  + xcb-util-renderutil                     0.3.10  hb711507_0             conda-forge      17kB
+  + xcb-util-wm                              0.4.2  hb711507_0             conda-forge      52kB
+  + xerces-c                                 3.3.0  h78fed68_2             conda-forge       2MB
+  + xkeyboard-config                          2.48  h280c20c_0             conda-forge     442kB
+  + xorg-libice                              1.1.2  h280c20c_0             conda-forge      63kB
+  + xorg-libsm                               1.2.6  h0d788c3_1             conda-forge      31kB
+  + xorg-libx11                             1.8.13  he1eb515_1             conda-forge     840kB
+  + xorg-libxau                             1.0.12  h7cc23a3_2             conda-forge      19kB
+  + xorg-libxcomposite                       0.4.7  hb03c661_0             conda-forge      14kB
+  + xorg-libxdamage                          1.1.6  hb9d3cd8_0             conda-forge      13kB
+  + xorg-libxdmcp                            1.1.5  h7cc23a3_2             conda-forge      23kB
+  + xorg-libxext                             1.3.7  h7cc23a3_1             conda-forge      53kB
+  + xorg-libxfixes                           6.0.2  h7cc23a3_1             conda-forge      21kB
+  + xorg-libxi                               1.8.3  h7cc23a3_1             conda-forge      49kB
+  + xorg-libxrender                         0.9.12  hb03c661_1             conda-forge      35kB
+  + xorg-libxscrnsaver                       1.2.4  hb9d3cd8_0             conda-forge      14kB
+  + xorg-libxshmfence                        1.3.3  hb9d3cd8_0             conda-forge      12kB
+  + xorg-libxtst                             1.2.5  h7cc23a3_4             conda-forge      35kB
+  + xorg-libxxf86vm                          1.1.7  hb03c661_0             conda-forge      19kB
+  + yaml                                     0.2.5  hebe6cf0_3             conda-forge      85kB
+  + zlib                                     1.3.2  h25fd6f3_3             conda-forge      96kB
+  + zlib-ng                                  2.3.3  hce19668_1             conda-forge     124kB
+  + zstd                                     1.5.7  hb78ec9c_7             conda-forge     601kB
+
+  Summary:
+
+  Install: 347 packages
+
+  Total download: 666MB
+
+──────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+warning  libmamba Security Warning: This transaction includes executing package scripts (pre/post-link/unlink) if present. These scripts can contain arbitrary code. Please ensure you trust the package sources.
+
+Transaction starting
+Linking libzlib-1.3.2-h25fd6f3_3
+Linking libglvnd-1.7.0-ha4b6fd6_5
+Linking libgomp-16.2.0-he0feb66_5
+Linking libopentelemetry-cpp-headers-1.27.0-ha770c72_1
+Linking eigen-5.0.1-h19c2612_3
+Linking nlohmann_json-3.12.0-h54a6638_2
+Linking eigen-abi-5.0.1.80-hf414acd_3
+Linking zstd-1.5.7-hb78ec9c_7
+Linking zlib-1.3.2-h25fd6f3_3
+Linking libopengl-1.7.0-ha4b6fd6_5
+Linking libegl-1.7.0-ha4b6fd6_5
+Linking _openmp_mutex-4.5-20_gnu
+Linking ld_impl_linux-64-2.46.1-default_hbd61a6d_102
+Linking libgcc-16.2.0-ha9f2e26_5
+Linking yaml-0.2.5-hebe6cf0_3
+Linking xorg-libxdmcp-1.1.5-h7cc23a3_2
+Linking xorg-libxau-1.0.12-h7cc23a3_2
+Linking xorg-libice-1.1.2-h280c20c_0
+Linking libnl-3.11.0-hb03c661_1
+Linking lzo-2.10-hebe6cf0_1003
+Linking libnsl-2.0.1-hb9d3cd8_1
+Linking libgfortran5-16.2.0-h6b99dfc_5
+Linking giflib-6.1.3-hebe6cf0_2
+Linking aws-c-common-0.14.2-hb03c661_0
+Linking libutf8proc-2.11.3-hfe17d71_0
+Linking libpciaccess-0.19-hb03c661_1
+Linking c-ares-1.34.8-hebe6cf0_2
+Linking libev-4.33-h280c20c_3
+Linking fribidi-1.0.17-h7cc23a3_0
+Linking libogg-1.3.5-hd0c01bc_1
+Linking libopus-1.6.1-hebe6cf0_1
+Linking libcap-2.78-h084b8d7_1
+Linking alsa-lib-1.2.16.1-h7cc23a3_1
+Linking libpng-1.6.58-h922cc85_1
+Linking xorg-libxshmfence-1.3.3-hb9d3cd8_0
+Linking libwebp-base-1.6.0-hd42ef1d_1
+Linking libdeflate-1.25-hd45a770_1
+Linking libjpeg-turbo-3.2.0-hb03c661_1
+Linking json-c-0.18-h6688a6e_0
+Linking libxcrypt-4.4.38-h280c20c_0
+Linking keyutils-1.6.3-h7cc23a3_1
+Linking libntlm-1.8-hb9d3cd8_0
+Linking tzcode-2026c-h280c20c_0
+Linking bzip2-1.0.8-hda65f42_10
+Linking libuuid-2.42.4-hcfc3c73_0
+Linking libmpdec-4.0.0-hb03c661_2
+Linking liblzma-5.8.3-hb03c661_1
+Linking ncurses-6.6-hdb14827_1
+Linking tk-8.6.13-noxft_h1df4ec4_4
+Linking libffi-3.7.0-h81df57d_1
+Linking pthread-stubs-0.4-h7cc23a3_1004
+Linking libbrotlicommon-1.2.0-h39a168f_4
+Linking libiconv-1.18-h0cb94f2_3
+Linking libexpat-2.8.4-hd2095e1_0
+Linking libstdcxx-16.2.0-h934c35e_5
+Linking libgcc-ng-16.2.0-h69a702a_5
+Linking libgfortran-16.2.0-h69a702a_5
+Linking aws-c-compression-0.3.2-h720e601_4
+Linking aws-checksums-0.2.10-h720e601_4
+Linking aws-c-sdkutils-0.2.7-h720e601_2
+Linking libdrm-2.4.129-h7cc23a3_0
+Linking libudev1-261.3-h26e0ef7_1
+Linking libsystemd0-261.3-h26e0ef7_1
+Linking libfreetype6-2.14.3-h5e6c136_2
+Linking pcre2-10.47-h8b3dc9c_1
+Linking xorg-libsm-1.2.6-h0d788c3_1
+Linking libedit-3.1.20250104-pl5321h373387f_1
+Linking readline-8.3-hd6e31c0_1
+Linking libxcb-1.17.0-hb83e432_2
+Linking libbrotlienc-1.2.0-h018ffa1_4
+Linking libbrotlidec-1.2.0-ha411449_4
+Linking graphite2-1.3.15-h54a6638_1
+Linking zlib-ng-2.3.3-hce19668_1
+Linking opencl-headers-2025.06.13-hecca717_0
+Linking metis-5.1.0-hd0bcaf9_1007
+Linking geos-3.14.1-h55b0958_0
+Linking icu-78.3-py310h44b86e0_2
+Linking gmp-6.3.0-hfd2156b_3
+Linking fmt-12.1.0-h76c4fd7_1
+Linking libhwy-1.4.0-h57c4cff_1
+Linking libadbc-driver-manager-1.12.0-h7148c6a_1
+Linking muparser-2.3.5-hee9eb32_1
+Linking snappy-1.2.2-h34e00bb_2
+Linking pixman-0.46.4-h54a6638_3
+Linking libvorbis-1.3.7-h54a6638_2
+Linking libflac-1.5.0-he200343_1
+Linking mpg123-1.33.7-h877a99e_1
+Linking nspr-4.40-h29cc59b_0
+Linking draco-1.5.7-h171cf75_1
+Linking gflags-2.3.1-h54a6638_0
+Linking libaec-1.1.5-h088129d_0
+Linking lz4-c-1.10.0-hee9eb32_2
+Linking lerc-4.2.0-hdb68285_0
+Linking libabseil-20260526.0-cxx17_h0dc7533_2
+Linking liburing-2.14-hb700be7_0
+Linking libpython-3.14.7-hdc7f604_106_cp314
+Linking libgpg-error-1.61-h54a6638_2
+Linking libstdcxx-ng-16.2.0-hdf11a46_5
+Linking libopenblas-0.3.34-pthreads_hf13c14d_2
+Linking rdma-core-65.0-h7b4f2e6_0
+Linking libfreetype-2.14.3-ha770c72_2
+Linking libglib-2.90.0-h569388d_0
+Linking xcb-util-0.4.1-h4f16b4b_2
+Linking xorg-libx11-1.8.13-he1eb515_1
+Linking xcb-util-renderutil-0.3.10-hb711507_0
+Linking xcb-util-keysyms-0.4.1-hb711507_0
+Linking xcb-util-wm-0.4.2-hb711507_0
+Linking exiv2-0.28.9-h99a5f65_0
+Linking ocl-icd-2.3.4-hb03c661_1
+Linking librttopo-1.1.0-h55b0958_21
+Linking libsqlite-3.53.4-h13e7031_1
+Linking libxml2-16-2.15.4-hf3af7cc_0
+Linking xerces-c-3.3.0-h78fed68_2
+Linking libpsl-0.23.1-hd9e3e90_1
+Linking mpfr-4.2.2-ha2cb11d_1
+Linking spdlog-1.17.0-hb6aa676_2
+Linking libjxl-0.12.0-heb2dce7_2
+Linking lame-4.0-h770b6ad_1
+Linking glog-0.7.1-hb7133d2_1
+Linking c-blosc2-3.3.4-hea3f660_1
+Linking blosc-1.21.6-he440d0b_1
+Linking libtiff-4.7.2-hcc2c06a_1
+Linking libre2-11-2025.11.05-h60473fc_2
+Linking libprotobuf-7.35.1-h622638d_3
+Linking libgcrypt-lib-1.12.2-h7cc23a3_2
+Linking cpd-0.5.5-h434a139_2
+Linking uriparser-0.9.8-hac33072_0
+Linking libcrc32c-1.1.2-h9c3ff4c_0
+Linking hdf4-4.2.15-h2a13503_7
+Linking nitro-2.7.dev8-h59595ed_0
+Linking laz-perf-3.4.0-h00ab1b0_0
+Linking libspatialindex-2.0.0-he02047a_0
+Linking libblas-3.11.0-11_h4a7cf45_openblas
+Linking ucx-1.22.0-h6cc3e34_1
+warning  libmamba Executing post-link script for package 'ucx'.
+
+To enable CUDA support, UCX requires the CUDA Runtime library (libcudart).
+The library can be installed with the appropriate command below:
+
+* For CUDA 12, run:    conda install cuda-cudart cuda-version=12
+* For CUDA 13, run:    conda install cuda-cudart cuda-version=13
+
+If any of the packages you requested use CUDA then CUDA should already
+have been installed for you.
+
+
+Linking libfabric1-2.6.0-h6b3ec72_0
+Linking freetype-2.14.3-ha770c72_2
+Linking fontconfig-2.18.3-h4db4eae_1
+Linking dbus-1.16.2-he8c428d_2
+Linking glib-tools-2.90.0-h3d503d9_0
+Linking xcb-util-image-0.4.0-hb711507_2
+Linking xkeyboard-config-2.48-h280c20c_0
+Linking xorg-libxrender-0.9.12-hb03c661_1
+Linking libglx-1.7.0-ha4b6fd6_5
+Linking xorg-libxext-1.3.7-h7cc23a3_1
+Linking xorg-libxfixes-6.0.2-h7cc23a3_1
+Linking sqlite-3.53.4-h9ffa6c4_1
+Linking nss-3.118-h445c969_0
+Linking libxml2-2.15.4-h7df9aa5_0
+Linking libsndfile-1.2.2-hbc6d301_3
+Linking openjpeg-2.5.4-heb1ab33_2
+Linking lcms2-2.19.1-h9073bf1_3
+Linking re2-2025.11.05-h94463f1_2
+Linking libsecret-0.21.7-h1e2da66_0
+Linking libkml-1.3.0-haa4a5bd_1023
+Linking liblapack-3.11.0-11_h47877c9_openblas
+Linking libcblas-3.11.0-11_h0358290_openblas
+Linking ucc-1.8.0-h539fd1b_2
+warning  libmamba Executing post-link script for package 'ucc'.
+setting libfabric environment variables for conda-build
+FI_PROVIDER=tcp
+
+To enable CUDA support, UCX requires the CUDA Runtime library (libcudart).
+The library can be installed with the appropriate command below:
+
+* For CUDA 12, run:    conda install cuda-cudart cuda-version=12
+* For CUDA 13, run:    conda install cuda-cudart cuda-version=13
+
+If any of the packages you requested use CUDA then CUDA should already
+have been installed for you.
+
+
+To enable CUDA support, please follow UCX's instruction above.
+
+To additionally enable NCCL support, run:    conda install nccl
+
+
+Linking libfabric-2.6.0-ha770c72_0
+Linking libgl-1.7.0-ha4b6fd6_5
+Linking xorg-libxscrnsaver-1.2.4-hb9d3cd8_0
+Linking xorg-libxxf86vm-1.1.7-hb03c661_0
+Linking xorg-libxi-1.8.3-h7cc23a3_1
+Linking xorg-libxcomposite-0.4.7-hb03c661_0
+Linking xorg-libxdamage-1.1.6-hb9d3cd8_0
+Linking libxml2-devel-2.15.4-h7df9aa5_0
+Linking libhwloc-2.13.0-default_he001693_1000
+Linking libxkbcommon-1.13.2-h51789e4_1
+Linking libllvm22-22.1.8-h474f4eb_3
+Linking libllvm23-23.1.1-h474f4eb_0
+Linking libxslt-1.1.45-h8e12856_1
+Linking pulseaudio-client-17.0-h9a6aba3_3
+Linking gsl-2.8-h3cd6761_2
+Linking xorg-libxtst-1.2.5-h7cc23a3_4
+Linking libclang-cpp22.1-22.1.8-default_h0acdd01_10
+Linking libclang-cpp23.1-23.1.1-default_h0acdd01_0
+Linking libclang13-23.1.1-default_h7037f76_0
+Linking python_abi-3.14-9_cp314
+Linking tzdata-2026c-h151e31d_0
+Linking font-ttf-dejavu-sans-mono-2.37-hab24e00_0
+Linking font-ttf-inconsolata-3.000-h77eed37_0
+Linking font-ttf-source-code-pro-2.038-h77eed37_0
+Linking font-ttf-ubuntu-0.83-h77eed37_3
+Linking ca-certificates-2026.7.22-hbd8a1cb_0
+Linking poppler-data-0.4.12-hd8ed1ab_0
+Linking mpi-1.0.1-openmpi
+Linking _x86_64-microarch-level-4-3_x86_64_v4
+Linking fonts-conda-forge-1-hc364b38_1
+Linking fonts-conda-ecosystem-1-0
+Linking orc-2.3.1-h443056b_0
+Linking openssl-3.6.4-h781a0a9_0
+Linking libsuitesparseconfig-7.10.1-h92d6892_7100102
+Linking cairo-1.18.6-h3c89d7e_0
+Linking minizip-4.2.2-haac24f3_1
+Linking s2n-1.7.5-h7e3ee7f_1
+Linking libarchive-3.8.9-gpl_h3152399_101
+Linking aws-c-cal-0.9.14-h2aa3ae6_4
+Linking capnproto-1.5.0-h9b3ac62_1
+Linking libgrpc-1.82.1-h792040b_0
+Linking libssh2-1.11.1-h6154650_1
+Linking libnghttp2-1.68.1-h74cf4be_1
+Linking libevent-2.1.12-h5348a74_2
+Linking libzip-1.11.4-h6008cf6_0
+Linking krb5-1.22.2-hbc21106_2
+Linking python-3.14.7-hcd007b5_106_cp314
+Linking libbtf-2.3.2-h32481e8_7100102
+Linking libldl-3.3.2-h32481e8_7100102
+Linking libamd-3.3.3-haaf9dc3_7100102
+Linking libcamd-3.3.3-h32481e8_7100102
+Linking libcolamd-3.3.4-h32481e8_7100102
+Linking libccolamd-3.3.4-h32481e8_7100102
+Linking librbio-4.3.4-h32481e8_7100102
+Linking libcxsparse-4.4.1-h32481e8_7100102
+Linking libharfbuzz-14.5.0-h23af247_0
+Linking freexl-2.0.0-h1f12c17_3
+Linking aws-c-io-0.27.3-h6f4d18d_1
+Linking libpmix-5.0.8-h31fc519_4
+Linking libthrift-0.22.0-h7d032f7_2
+Linking libcups-2.3.3-h7a8fb5f_6
+Linking cyrus-sasl-2.1.28-hac629b4_1
+Linking libcurl-8.22.0-ha042cf0_0
+Linking numpy-2.5.3-py314hd3a7d6b_0
+Linking brotli-python-1.2.0-py314hcd2bdb6_4
+Linking lxml-6.1.3-py314h52646a4_0
+Linking coverage-7.16.1-py314h93e9acf_0
+Linking markupsafe-3.0.3-py314h67df5f8_1
+Linking pyyaml-6.0.3-py314h67df5f8_1
+Linking libspex-3.2.3-had10066_7100102
+Linking libcholmod-5.3.1-h59ddab4_7100102
+Linking pango-1.58.2-h7bb47b9_1
+Linking libharfbuzz-devel-14.5.0-h23af247_0
+Linking aws-c-http-0.11.0-h38ae05a_4
+Linking aws-c-event-stream-0.7.1-h6ffeea8_4
+Linking openmpi-5.0.10-hee33aa4_2
+warning  libmamba Executing post-link script for package 'openmpi'.
+setting libfabric environment variables for conda-build
+FI_PROVIDER=tcp
+setting openmpi environment variables for conda-build
+
+To enable CUDA support, UCX requires the CUDA Runtime library (libcudart).
+The library can be installed with the appropriate command below:
+
+* For CUDA 12, run:    conda install cuda-cudart cuda-version=12
+* For CUDA 13, run:    conda install cuda-cudart cuda-version=13
+
+If any of the packages you requested use CUDA then CUDA should already
+have been installed for you.
+
+
+To enable CUDA support, please follow UCX's instruction above.
+
+To additionally enable NCCL support, run:    conda install nccl
+
+
+On Linux, Open MPI is built with CUDA awareness but it is disabled by default.
+To enable it, please set the environment variable
+OMPI_MCA_opal_cuda_support=true
+before launching your MPI processes.
+Equivalently, you can set the MCA parameter in the command line:
+mpiexec --mca opal_cuda_support 1 ...
+Note that you might also need to set UCX_MEMTYPE_CACHE=n for CUDA awareness via
+UCX. Please consult UCX documentation for further details.
+
+
+Linking openldap-2.6.13-hbde042b_0
+Linking prometheus-cpp-1.3.0-h26ae035_1
+Linking hdf5-1.14.6-nompi_h19486de_110
+Linking azure-core-cpp-1.16.3-h206d751_0
+Linking poppler-26.07.0-he594abd_3
+Linking cfitsio-4.6.4-hab81a10_1
+Linking proj-9.8.1-he0df7b0_0
+Linking libklu-2.3.5-hf24d653_7100102
+Linking libspqr-4.3.4-h852d39f_7100102
+Linking libumfpack-6.3.5-heb53515_7100102
+Linking harfbuzz-14.5.0-ha770c72_0
+Linking aws-c-mqtt-0.16.0-h21f4ec5_2
+Linking aws-c-auth-0.10.4-hb7a77c6_1
+Linking fgt-0.4.11-h87365c0_1
+Linking libpq-18.6-h9d76c99_1
+Linking libopentelemetry-cpp-1.27.0-h3133023_1
+Linking highfive-3.3.0-h9995341_1
+Linking libnetcdf-4.10.1-nompi_h3fa17b5_201
+Linking kealib-2.0.0-h7d0461a_0
+Linking azure-storage-common-cpp-12.14.0-hf596fc9_1
+Linking azure-identity-cpp-1.13.3-h71f81a8_2
+Linking geotiff-1.7.4-heb69356_6
+Linking libspatialite-5.1.0-gpl_h03b4e02_121
+Linking libparu-1.0.0-h17147ab_7100102
+Linking aws-c-s3-0.12.8-h46fcd08_1
+Linking psycopg2-2.9.12-py314hce6ae18_2
+Linking postgresql-18.6-h1afe862_1
+Linking libgoogle-cloud-3.8.0-hbc29df5_0
+Linking azure-storage-blobs-cpp-12.18.0-h74b55db_1
+Linking libgdal-core-3.13.3-h31aba09_1
+Linking suitesparse-7.10.1-ha0f6916_7100102
+Linking aws-crt-cpp-0.40.1-h102d43b_3
+Linking libgoogle-cloud-storage-3.8.0-hdbdcf42_0
+Linking azure-storage-files-datalake-cpp-12.16.0-h1f05bef_1
+Linking libgdal-hdf5-3.13.3-h4b4a346_1
+Linking libpdal-core-2.10.2-h074c466_4
+Linking libgdal-hdf4-3.13.3-h79506db_1
+Linking libgdal-jp2openjpeg-3.13.3-hdcacc8a_1
+Linking libgdal-pdf-3.13.3-h6ac0cc8_1
+Linking libgdal-pg-3.13.3-h561a2d8_1
+Linking libgdal-xls-3.13.3-hdcacc8a_1
+Linking libgdal-adbc-3.13.3-hdcacc8a_1
+Linking libgdal-postgisraster-3.13.3-h561a2d8_1
+Linking libgdal-grib-3.13.3-h6cf191a_1
+Linking libgdal-fits-3.13.3-he67938d_1
+Linking gdal-3.13.3-np2py314h8c49085_1
+Linking ceres-solver-2.2.0-cpugplh3250042_211
+Linking aws-sdk-cpp-1.11.833-hc7390e0_9
+Linking libgdal-kea-3.13.3-h4b4a346_1
+Linking libpdal-e57-2.10.2-ha509653_4
+Linking libpdal-nitf-2.10.2-h9505d29_4
+Linking libpdal-draco-2.10.2-h5e7db85_4
+Linking libpdal-cpd-2.10.2-h5e7db85_4
+Linking libpdal-icebridge-2.10.2-h5e7db85_4
+Linking libgdal-netcdf-3.13.3-hf032058_1
+Linking libpdal-pgpointcloud-2.10.2-h0eee011_4
+Linking libpdal-trajectory-2.10.2-h3527d10_4
+Linking tiledb-2.30.1-h9482e22_21
+Linking libarrow-25.0.0-hcc2f0d9_4_cpu
+Linking libpdal-hdf-2.10.2-h76fffc9_4
+Linking libgdal-tiledb-3.13.3-hdcacc8a_1
+Linking libarrow-compute-25.0.0-h53684a4_4_cpu
+Linking libparquet-25.0.0-h7376487_4_cpu
+Linking libpdal-tiledb-2.10.2-h873ccc2_4
+Linking libgdal-3.13.3-hfc2019e_2
+Linking libarrow-acero-25.0.0-h635bf11_4_cpu
+Linking libarrow-dataset-25.0.0-h635bf11_4_cpu
+Linking libgdal-arrow-parquet-3.13.3-hd615ad9_1
+Linking libpdal-arrow-2.10.2-h5e4154e_4
+Linking libpdal-2.10.2-hfc2019e_5
+Linking pysocks-1.7.1-pyha55dd90_7
+Linking hpack-4.2.0-pyhd8ed1ab_0
+Linking hyperframe-6.1.0-pyhd8ed1ab_0
+Linking backports.zstd-1.7.0-py314h680f03e_1
+Linking narwhals-2.26.0-pyh5ded981_0
+Linking charset-normalizer-3.5.1-pyhd8ed1ab_0
+Linking idna-3.20-pyh5ded981_0
+Linking certifi-2026.7.22-pyhd8ed1ab_0
+Linking pyparsing-3.3.3-pyh5ded981_0
+Linking tomli-2.4.1-pyhcf101f3_0
+Linking ply-3.11-pyhd8ed1ab_3
+Linking setuptools-84.0.0-pyh332efcf_0
+Linking future-1.0.0-pyhd8ed1ab_2
+Linking six-1.17.0-pyhe01879c_1
+Linking pygments-2.21.0-pyhcf101f3_0
+Linking mock-5.2.0-pyhd8ed1ab_0
+Linking pytz-2026.3.post1-pyhcf101f3_0
+Linking toml-0.10.2-pyhcf101f3_3
+Linking packaging-26.3-pyhc364b38_0
+Linking jinja2-3.1.6-pyhcf101f3_1
+Linking h2-4.4.1-pyhcf101f3_0
+Linking httplib2-0.32.0-pyhcf101f3_0
+Linking nose2-0.9.2-py_0
+Linking python-dateutil-2.9.0.post0-pyhe01879c_2
+Linking plotly-7.1.0-pyhd8ed1ab_0
+Linking urllib3-2.8.0-pyhd8ed1ab_0
+Linking requests-2.34.2-pyhcf101f3_0
+Linking owslib-0.36.0-pyhc364b38_0
+Linking pyproj-3.8.0-py314hf1f854a_1
+Linking glib-2.90.0-h5e3c387_0
+Linking sip-6.10.0-py314ha160325_1
+Linking gstreamer-1.26.11-h29cf534_0
+Linking pyqt5-sip-12.17.0-py314ha160325_2
+Linking gst-plugins-base-1.26.11-h6d08254_0
+Linking qt-main-5.15.15-h0c412b5_8
+Linking qjson-0.9.0-h0c700ba_1009
+Linking qwt-6.2.0-h1a478b3_6
+Linking qca-2.3.12-h1f335af_0
+Linking qtwebkit-5.212-h5d9a783_21
+Linking pyqt-5.15.11-py314h92491ac_2
+Linking qtkeychain-0.17.0-hb3e13ba_0
+Linking qscintilla2-2.14.1-py314h92491ac_2
+Linking pyqtwebkit-5.15.11-py314h92491ac_1
+Linking qgis-3.44.14-py314h4e48c20_1
+
+Transaction finished
+
+
+To activate this environment, use:
+
+    micromamba activate /opt/envs/qgis
+
+Or to execute a single command in this environment, use:
+
+    micromamba run -p /opt/envs/qgis mycommand
+
++ /opt/envs/qgis/bin/qgis --version
++ micromamba clean -afy
+Collect information..
+Cleaning index cache..
+Cleaning lock files..
+  Package file                                                  Size
+──────────────────────────────────────────────────────────────────────
+  /opt/mamba/pkgs
+──────────────────────────────────────────────────────────────────────
+
+  _openmp_mutex-4.5-20_gnu.conda                                29kB
+  _x86_64-microarch-level-4-3_x86_64_v4.conda                   10kB
+  alsa-lib-1.2.16.1-h7cc23a3_1.conda                           595kB
+  aws-c-auth-0.10.4-hb7a77c6_1.conda                           135kB
+  aws-c-cal-0.9.14-h2aa3ae6_4.conda                             57kB
+  aws-c-common-0.14.2-hb03c661_0.conda                         246kB
+  aws-c-compression-0.3.2-h720e601_4.conda                      22kB
+  aws-c-event-stream-0.7.1-h6ffeea8_4.conda                     60kB
+  aws-c-http-0.11.0-h38ae05a_4.conda                           231kB
+  aws-c-io-0.27.3-h6f4d18d_1.conda                             183kB
+  aws-c-mqtt-0.16.0-h21f4ec5_2.conda                           225kB
+  aws-c-s3-0.12.8-h46fcd08_1.conda                             156kB
+  aws-c-sdkutils-0.2.7-h720e601_2.conda                         69kB
+  aws-checksums-0.2.10-h720e601_4.conda                        102kB
+  aws-crt-cpp-0.40.1-h102d43b_3.conda                          416kB
+  aws-sdk-cpp-1.11.833-hc7390e0_9.conda                          3MB
+  azure-core-cpp-1.16.3-h206d751_0.conda                       349kB
+  azure-identity-cpp-1.13.3-h71f81a8_2.conda                   251kB
+  azure-storage-blobs-cpp-12.18.0-h74b55db_1.conda             590kB
+  azure-storage-common-cpp-12.14.0-hf596fc9_1.conda            159kB
+  azure-storage-files-datalake-cpp-12.16.0-h1f05bef_1.conda    309kB
+  backports.zstd-1.7.0-py314h680f03e_1.conda                     8kB
+  blosc-1.21.6-he440d0b_1.conda                                 48kB
+  brotli-python-1.2.0-py314hcd2bdb6_4.conda                    368kB
+  bzip2-1.0.8-hda65f42_10.conda                                258kB
+  c-ares-1.34.8-hebe6cf0_2.conda                               229kB
+  c-blosc2-3.3.4-hea3f660_1.conda                              416kB
+  ca-certificates-2026.7.22-hbd8a1cb_0.conda                   132kB
+  cairo-1.18.6-h3c89d7e_0.conda                                  1MB
+  capnproto-1.5.0-h9b3ac62_1.conda                               4MB
+  ceres-solver-2.2.0-cpugplh3250042_211.conda                    2MB
+  certifi-2026.7.22-pyhd8ed1ab_0.conda                         137kB
+  cfitsio-4.6.4-hab81a10_1.conda                               761kB
+  charset-normalizer-3.5.1-pyhd8ed1ab_0.conda                   64kB
+  coverage-7.16.1-py314h93e9acf_0.conda                        446kB
+  cpd-0.5.5-h434a139_2.conda                                   146kB
+  cyrus-sasl-2.1.28-hac629b4_1.conda                           210kB
+  dbus-1.16.2-he8c428d_2.conda                                 450kB
+  draco-1.5.7-h171cf75_1.conda                                   1MB
+  eigen-5.0.1-h19c2612_3.conda                                   1MB
+  eigen-abi-5.0.1.80-hf414acd_3.conda                           13kB
+  exiv2-0.28.9-h99a5f65_0.conda                                  1MB
+  fgt-0.4.11-h87365c0_1.conda                                   47kB
+  fmt-12.1.0-h76c4fd7_1.conda                                  199kB
+  font-ttf-dejavu-sans-mono-2.37-hab24e00_0.tar.bz2            397kB
+  font-ttf-inconsolata-3.000-h77eed37_0.tar.bz2                 97kB
+  font-ttf-source-code-pro-2.038-h77eed37_0.tar.bz2            701kB
+  font-ttf-ubuntu-0.83-h77eed37_3.conda                          2MB
+  fontconfig-2.18.3-h4db4eae_1.conda                           296kB
+  fonts-conda-ecosystem-1-0.tar.bz2                              4kB
+  fonts-conda-forge-1-hc364b38_1.conda                           4kB
+  freetype-2.14.3-ha770c72_2.conda                             175kB
+  freexl-2.0.0-h1f12c17_3.conda                                 62kB
+  fribidi-1.0.17-h7cc23a3_0.conda                               64kB
+  future-1.0.0-pyhd8ed1ab_2.conda                              365kB
+  gdal-3.13.3-np2py314h8c49085_1.conda                           3MB
+  geos-3.14.1-h55b0958_0.conda                                   2MB
+  geotiff-1.7.4-heb69356_6.conda                               145kB
+  gflags-2.3.1-h54a6638_0.conda                                131kB
+  giflib-6.1.3-hebe6cf0_2.conda                                 86kB
+  glib-2.90.0-h5e3c387_0.conda                                  86kB
+  glib-tools-2.90.0-h3d503d9_0.conda                           237kB
+  glog-0.7.1-hb7133d2_1.conda                                  149kB
+  gmp-6.3.0-hfd2156b_3.conda                                   493kB
+  graphite2-1.3.15-h54a6638_1.conda                            103kB
+  gsl-2.8-h3cd6761_2.conda                                       2MB
+  gst-plugins-base-1.26.11-h6d08254_0.conda                      3MB
+  gstreamer-1.26.11-h29cf534_0.conda                             2MB
+  h2-4.4.1-pyhcf101f3_0.conda                                  101kB
+  harfbuzz-14.5.0-ha770c72_0.conda                              11kB
+  hdf4-4.2.15-h2a13503_7.conda                                 757kB
+  hdf5-1.14.6-nompi_h19486de_110.conda                           4MB
+  highfive-3.3.0-h9995341_1.conda                               74kB
+  hpack-4.2.0-pyhd8ed1ab_0.conda                                33kB
+  httplib2-0.32.0-pyhcf101f3_0.conda                            94kB
+  hyperframe-6.1.0-pyhd8ed1ab_0.conda                           17kB
+  icu-78.3-py310h44b86e0_2.conda                                14MB
+  idna-3.20-pyh5ded981_0.conda                                 179kB
+  jinja2-3.1.6-pyhcf101f3_1.conda                              121kB
+  json-c-0.18-h6688a6e_0.conda                                  83kB
+  kealib-2.0.0-h7d0461a_0.conda                                254kB
+  keyutils-1.6.3-h7cc23a3_1.conda                              135kB
+  krb5-1.22.2-hbc21106_2.conda                                   1MB
+  lame-4.0-h770b6ad_1.conda                                    304kB
+  laz-perf-3.4.0-h00ab1b0_0.conda                              170kB
+  lcms2-2.19.1-h9073bf1_3.conda                                254kB
+  ld_impl_linux-64-2.46.1-default_hbd61a6d_102.conda           745kB
+  lerc-4.2.0-hdb68285_0.conda                                  271kB
+  libabseil-20260526.0-cxx17_h0dc7533_2.conda                    1MB
+  libadbc-driver-manager-1.12.0-h7148c6a_1.conda               206kB
+  libaec-1.1.5-h088129d_0.conda                                 37kB
+  libamd-3.3.3-haaf9dc3_7100102.conda                           50kB
+  libarchive-3.8.9-gpl_h3152399_101.conda                      875kB
+  libarrow-25.0.0-hcc2f0d9_4_cpu.conda                           7MB
+  libarrow-acero-25.0.0-h635bf11_4_cpu.conda                   591kB
+  libarrow-compute-25.0.0-h53684a4_4_cpu.conda                   3MB
+  libarrow-dataset-25.0.0-h635bf11_4_cpu.conda                 591kB
+  libblas-3.11.0-11_h4a7cf45_openblas.conda                     18kB
+  libbrotlicommon-1.2.0-h39a168f_4.conda                        81kB
+  libbrotlidec-1.2.0-ha411449_4.conda                           35kB
+  libbrotlienc-1.2.0-h018ffa1_4.conda                          298kB
+  libbtf-2.3.2-h32481e8_7100102.conda                           28kB
+  libcamd-3.3.3-h32481e8_7100102.conda                          47kB
+  libcap-2.78-h084b8d7_1.conda                                 124kB
+  libcblas-3.11.0-11_h0358290_openblas.conda                    18kB
+  libccolamd-3.3.4-h32481e8_7100102.conda                       43kB
+  libcholmod-5.3.1-h59ddab4_7100102.conda                        1MB
+  libclang-cpp22.1-22.1.8-default_h0acdd01_10.conda             25MB
+  libclang-cpp23.1-23.1.1-default_h0acdd01_0.conda              25MB
+  libclang13-23.1.1-default_h7037f76_0.conda                    15MB
+  libcolamd-3.3.4-h32481e8_7100102.conda                        34kB
+  libcrc32c-1.1.2-h9c3ff4c_0.tar.bz2                            20kB
+  libcups-2.3.3-h7a8fb5f_6.conda                                 5MB
+  libcurl-8.22.0-ha042cf0_0.conda                              500kB
+  libcxsparse-4.4.1-h32481e8_7100102.conda                     121kB
+  libdeflate-1.25-hd45a770_1.conda                              74kB
+  libdrm-2.4.129-h7cc23a3_0.conda                              313kB
+  libedit-3.1.20250104-pl5321h373387f_1.conda                  135kB
+  libegl-1.7.0-ha4b6fd6_5.conda                                 47kB
+  libev-4.33-h280c20c_3.conda                                   43kB
+  libevent-2.1.12-h5348a74_2.conda                             431kB
+  libexpat-2.8.4-hd2095e1_0.conda                               78kB
+  libfabric-2.6.0-ha770c72_0.conda                              14kB
+  libfabric1-2.6.0-h6b3ec72_0.conda                            735kB
+  libffi-3.7.0-h81df57d_1.conda                                 68kB
+  libflac-1.5.0-he200343_1.conda                               425kB
+  libfreetype-2.14.3-ha770c72_2.conda                            8kB
+  libfreetype6-2.14.3-h5e6c136_2.conda                         388kB
+  libgcc-16.2.0-ha9f2e26_5.conda                                 1MB
+  libgcc-ng-16.2.0-h69a702a_5.conda                             29kB
+  libgcrypt-lib-1.12.2-h7cc23a3_2.conda                        611kB
+  libgdal-3.13.3-hfc2019e_2.conda                              447kB
+  libgdal-adbc-3.13.3-hdcacc8a_1.conda                         544kB
+  libgdal-arrow-parquet-3.13.3-hd615ad9_1.conda                  1MB
+  libgdal-core-3.13.3-h31aba09_1.conda                          15MB
+  libgdal-fits-3.13.3-he67938d_1.conda                         512kB
+  libgdal-grib-3.13.3-h6cf191a_1.conda                         826kB
+  libgdal-hdf4-3.13.3-h79506db_1.conda                         608kB
+  libgdal-hdf5-3.13.3-h4b4a346_1.conda                         787kB
+  libgdal-jp2openjpeg-3.13.3-hdcacc8a_1.conda                  502kB
+  libgdal-kea-3.13.3-h4b4a346_1.conda                          520kB
+  libgdal-netcdf-3.13.3-hf032058_1.conda                       808kB
+  libgdal-pdf-3.13.3-h6ac0cc8_1.conda                            1MB
+  libgdal-pg-3.13.3-h561a2d8_1.conda                           571kB
+  libgdal-postgisraster-3.13.3-h561a2d8_1.conda                514kB
+  libgdal-tiledb-3.13.3-hdcacc8a_1.conda                       765kB
+  libgdal-xls-3.13.3-hdcacc8a_1.conda                          466kB
+  libgfortran-16.2.0-h69a702a_5.conda                           29kB
+  libgfortran5-16.2.0-h6b99dfc_5.conda                           3MB
+  libgl-1.7.0-ha4b6fd6_5.conda                                 132kB
+  libglib-2.90.0-h569388d_0.conda                                5MB
+  libglvnd-1.7.0-ha4b6fd6_5.conda                              134kB
+  libglx-1.7.0-ha4b6fd6_5.conda                                 80kB
+  libgomp-16.2.0-he0feb66_5.conda                              642kB
+  libgoogle-cloud-3.8.0-hbc29df5_0.conda                         3MB
+  libgoogle-cloud-storage-3.8.0-hdbdcf42_0.conda               811kB
+  libgpg-error-1.61-h54a6638_2.conda                           318kB
+  libgrpc-1.82.1-h792040b_0.conda                                7MB
+  libharfbuzz-14.5.0-h23af247_0.conda                            1MB
+  libharfbuzz-devel-14.5.0-h23af247_0.conda                      2MB
+  libhwloc-2.13.0-default_he001693_1000.conda                    2MB
+  libhwy-1.4.0-h57c4cff_1.conda                                  1MB
+  libiconv-1.18-h0cb94f2_3.conda                               789kB
+  libjpeg-turbo-3.2.0-hb03c661_1.conda                         650kB
+  libjxl-0.12.0-heb2dce7_2.conda                                 2MB
+  libklu-2.3.5-hf24d653_7100102.conda                          146kB
+  libkml-1.3.0-haa4a5bd_1023.conda                             413kB
+  liblapack-3.11.0-11_h47877c9_openblas.conda                   18kB
+  libldl-3.3.2-h32481e8_7100102.conda                           24kB
+  libllvm22-22.1.8-h474f4eb_3.conda                             45MB
+  libllvm23-23.1.1-h474f4eb_0.conda                             45MB
+  liblzma-5.8.3-hb03c661_1.conda                               113kB
+  libmpdec-4.0.0-hb03c661_2.conda                               93kB
+  libnetcdf-4.10.1-nompi_h3fa17b5_201.conda                      1MB
+  libnghttp2-1.68.1-h74cf4be_1.conda                           650kB
+  libnl-3.11.0-hb03c661_1.conda                                735kB
+  libnsl-2.0.1-hb9d3cd8_1.conda                                 34kB
+  libntlm-1.8-hb9d3cd8_0.conda                                  33kB
+  libogg-1.3.5-hd0c01bc_1.conda                                218kB
+  libopenblas-0.3.34-pthreads_hf13c14d_2.conda                   7MB
+  libopengl-1.7.0-ha4b6fd6_5.conda                              51kB
+  libopentelemetry-cpp-1.27.0-h3133023_1.conda                 949kB
+  libopentelemetry-cpp-headers-1.27.0-ha770c72_1.conda         395kB
+  libopus-1.6.1-hebe6cf0_1.conda                               330kB
+  libparquet-25.0.0-h7376487_4_cpu.conda                         1MB
+  libparu-1.0.0-h17147ab_7100102.conda                          93kB
+  libpciaccess-0.19-hb03c661_1.conda                            30kB
+  libpdal-2.10.2-hfc2019e_5.conda                               33kB
+  libpdal-arrow-2.10.2-h5e4154e_4.conda                        241kB
+  libpdal-core-2.10.2-h074c466_4.conda                           4MB
+  libpdal-cpd-2.10.2-h5e7db85_4.conda                          186kB
+  libpdal-draco-2.10.2-h5e7db85_4.conda                        158kB
+  libpdal-e57-2.10.2-ha509653_4.conda                            5MB
+  libpdal-hdf-2.10.2-h76fffc9_4.conda                          125kB
+  libpdal-icebridge-2.10.2-h5e7db85_4.conda                     64kB
+  libpdal-nitf-2.10.2-h9505d29_4.conda                         176kB
+  libpdal-pgpointcloud-2.10.2-h0eee011_4.conda                 114kB
+  libpdal-tiledb-2.10.2-h873ccc2_4.conda                       297kB
+  libpdal-trajectory-2.10.2-h3527d10_4.conda                   150kB
+  libpmix-5.0.8-h31fc519_4.conda                               731kB
+  libpng-1.6.58-h922cc85_1.conda                               317kB
+  libpq-18.6-h9d76c99_1.conda                                    3MB
+  libprotobuf-7.35.1-h622638d_3.conda                            4MB
+  libpsl-0.23.1-hd9e3e90_1.conda                                73kB
+  libpython-3.14.7-hdc7f604_106_cp314.conda                     11MB
+  librbio-4.3.4-h32481e8_7100102.conda                          48kB
+  libre2-11-2025.11.05-h60473fc_2.conda                        211kB
+  librttopo-1.1.0-h55b0958_21.conda                            234kB
+  libsecret-0.21.7-h1e2da66_0.conda                            222kB
+  libsndfile-1.2.2-hbc6d301_3.conda                            388kB
+  libspatialindex-2.0.0-he02047a_0.conda                       391kB
+  libspatialite-5.1.0-gpl_h03b4e02_121.conda                     4MB
+  libspex-3.2.3-had10066_7100102.conda                          81kB
+  libspqr-4.3.4-h852d39f_7100102.conda                         218kB
+  libsqlite-3.53.4-h13e7031_1.conda                            974kB
+  libssh2-1.11.1-h6154650_1.conda                              306kB
+  libstdcxx-16.2.0-h934c35e_5.conda                              7MB
+  libstdcxx-ng-16.2.0-hdf11a46_5.conda                          29kB
+  libsuitesparseconfig-7.10.1-h92d6892_7100102.conda            43kB
+  libsystemd0-261.3-h26e0ef7_1.conda                           587kB
+  libthrift-0.22.0-h7d032f7_2.conda                            424kB
+  libtiff-4.7.2-hcc2c06a_1.conda                               460kB
+  libudev1-261.3-h26e0ef7_1.conda                              201kB
+  libumfpack-6.3.5-heb53515_7100102.conda                      434kB
+  liburing-2.14-hb700be7_0.conda                               154kB
+  libutf8proc-2.11.3-hfe17d71_0.conda                           86kB
+  libuuid-2.42.4-hcfc3c73_0.conda                               34kB
+  libvorbis-1.3.7-h54a6638_2.conda                             286kB
+  libwebp-base-1.6.0-hd42ef1d_1.conda                          428kB
+  libxcb-1.17.0-hb83e432_2.conda                               395kB
+  libxcrypt-4.4.38-h280c20c_0.conda                            102kB
+  libxkbcommon-1.13.2-h51789e4_1.conda                         943kB
+  libxml2-16-2.15.4-hf3af7cc_0.conda                           569kB
+  libxml2-2.15.4-h7df9aa5_0.conda                               47kB
+  libxml2-devel-2.15.4-h7df9aa5_0.conda                         81kB
+  libxslt-1.1.45-h8e12856_1.conda                              250kB
+  libzip-1.11.4-h6008cf6_0.conda                               113kB
+  libzlib-1.3.2-h25fd6f3_3.conda                                64kB
+  lxml-6.1.3-py314h52646a4_0.conda                               2MB
+  lz4-c-1.10.0-hee9eb32_2.conda                                182kB
+  lzo-2.10-hebe6cf0_1003.conda                                 192kB
+  markupsafe-3.0.3-py314h67df5f8_1.conda                        27kB
+  metis-5.1.0-hd0bcaf9_1007.conda                                4MB
+  minizip-4.2.2-haac24f3_1.conda                               567kB
+  mock-5.2.0-pyhd8ed1ab_0.conda                                 34kB
+  mpfr-4.2.2-ha2cb11d_1.conda                                  730kB
+  mpg123-1.33.7-h877a99e_1.conda                               491kB
+  mpi-1.0.1-openmpi.conda                                        7kB
+  muparser-2.3.5-hee9eb32_1.conda                              233kB
+  narwhals-2.26.0-pyh5ded981_0.conda                           297kB
+  ncurses-6.6-hdb14827_1.conda                                 911kB
+  nitro-2.7.dev8-h59595ed_0.conda                              731kB
+  nlohmann_json-3.12.0-h54a6638_2.conda                        136kB
+  nose2-0.9.2-py_0.tar.bz2                                      93kB
+  nspr-4.40-h29cc59b_0.conda                                   231kB
+  nss-3.118-h445c969_0.conda                                     2MB
+  numpy-2.5.3-py314hd3a7d6b_0.conda                              9MB
+  ocl-icd-2.3.4-hb03c661_1.conda                               110kB
+  opencl-headers-2025.06.13-hecca717_0.conda                    56kB
+  openjpeg-2.5.4-heb1ab33_2.conda                              391kB
+  openldap-2.6.13-hbde042b_0.conda                             786kB
+  openmpi-5.0.10-hee33aa4_2.conda                                4MB
+  openssl-3.6.4-h781a0a9_0.conda                                 3MB
+  orc-2.3.1-h443056b_0.conda                                     1MB
+  owslib-0.36.0-pyhc364b38_0.conda                             165kB
+  packaging-26.3-pyhc364b38_0.conda                            116kB
+  pango-1.58.2-h7bb47b9_1.conda                                472kB
+  pcre2-10.47-h8b3dc9c_1.conda                                   1MB
+  pixman-0.46.4-h54a6638_3.conda                               377kB
+  plotly-7.1.0-pyhd8ed1ab_0.conda                                5MB
+  ply-3.11-pyhd8ed1ab_3.conda                                   49kB
+  poppler-26.07.0-he594abd_3.conda                               2MB
+  poppler-data-0.4.12-hd8ed1ab_0.conda                           2MB
+  postgresql-18.6-h1afe862_1.conda                               6MB
+  proj-9.8.1-he0df7b0_0.conda                                    4MB
+  prometheus-cpp-1.3.0-h26ae035_1.conda                        196kB
+  psycopg2-2.9.12-py314hce6ae18_2.conda                        194kB
+  pthread-stubs-0.4-h7cc23a3_1004.conda                         10kB
+  pulseaudio-client-17.0-h9a6aba3_3.conda                      751kB
+  pygments-2.21.0-pyhcf101f3_0.conda                           959kB
+  pyparsing-3.3.3-pyh5ded981_0.conda                           114kB
+  pyproj-3.8.0-py314hf1f854a_1.conda                           609kB
+  pyqt-5.15.11-py314h92491ac_2.conda                             5MB
+  pyqt5-sip-12.17.0-py314ha160325_2.conda                       86kB
+  pyqtwebkit-5.15.11-py314h92491ac_1.conda                     156kB
+  pysocks-1.7.1-pyha55dd90_7.conda                              21kB
+  python-3.14.7-hcd007b5_106_cp314.conda                        26MB
+  python-dateutil-2.9.0.post0-pyhe01879c_2.conda               233kB
+  python_abi-3.14-9_cp314.conda                                  7kB
+  pytz-2026.3.post1-pyhcf101f3_0.conda                         201kB
+  pyyaml-6.0.3-py314h67df5f8_1.conda                           202kB
+  qca-2.3.12-h1f335af_0.conda                                  888kB
+  qgis-3.44.14-py314h4e48c20_1.conda                           105MB
+  qjson-0.9.0-h0c700ba_1009.conda                               67kB
+  qscintilla2-2.14.1-py314h92491ac_2.conda                       2MB
+  qt-main-5.15.15-h0c412b5_8.conda                              53MB
+  qtkeychain-0.17.0-hb3e13ba_0.conda                            86kB
+  qtwebkit-5.212-h5d9a783_21.conda                              16MB
+  qwt-6.2.0-h1a478b3_6.conda                                     4MB
+  rdma-core-65.0-h7b4f2e6_0.conda                                1MB
+  re2-2025.11.05-h94463f1_2.conda                               27kB
+  readline-8.3-hd6e31c0_1.conda                                349kB
+  requests-2.34.2-pyhcf101f3_0.conda                            69kB
+  s2n-1.7.5-h7e3ee7f_1.conda                                   393kB
+  setuptools-84.0.0-pyh332efcf_0.conda                         524kB
+  sip-6.10.0-py314ha160325_1.conda                             690kB
+  six-1.17.0-pyhe01879c_1.conda                                 18kB
+  snappy-1.2.2-h34e00bb_2.conda                                 46kB
+  spdlog-1.17.0-hb6aa676_2.conda                               197kB
+  sqlite-3.53.4-h9ffa6c4_1.conda                               206kB
+  suitesparse-7.10.1-ha0f6916_7100102.conda                     12kB
+  tiledb-2.30.1-h9482e22_21.conda                                4MB
+  tk-8.6.13-noxft_h1df4ec4_4.conda                               4MB
+  toml-0.10.2-pyhcf101f3_3.conda                                24kB
+  tomli-2.4.1-pyhcf101f3_0.conda                                22kB
+  tzcode-2026c-h280c20c_0.conda                                 71kB
+  tzdata-2026c-h151e31d_0.conda                                119kB
+  ucc-1.8.0-h539fd1b_2.conda                                    13MB
+  ucx-1.22.0-h6cc3e34_1.conda                                    9MB
+  uriparser-0.9.8-hac33072_0.conda                              48kB
+  urllib3-2.8.0-pyhd8ed1ab_0.conda                             107kB
+  xcb-util-0.4.1-h4f16b4b_2.conda                               21kB
+  xcb-util-image-0.4.0-hb711507_2.conda                         25kB
+  xcb-util-keysyms-0.4.1-hb711507_0.conda                       14kB
+  xcb-util-renderutil-0.3.10-hb711507_0.conda                   17kB
+  xcb-util-wm-0.4.2-hb711507_0.conda                            52kB
+  xerces-c-3.3.0-h78fed68_2.conda                                2MB
+  xkeyboard-config-2.48-h280c20c_0.conda                       442kB
+  xorg-libice-1.1.2-h280c20c_0.conda                            63kB
+  xorg-libsm-1.2.6-h0d788c3_1.conda                             31kB
+  xorg-libx11-1.8.13-he1eb515_1.conda                          840kB
+  xorg-libxau-1.0.12-h7cc23a3_2.conda                           19kB
+  xorg-libxcomposite-0.4.7-hb03c661_0.conda                     14kB
+  xorg-libxdamage-1.1.6-hb9d3cd8_0.conda                        13kB
+  xorg-libxdmcp-1.1.5-h7cc23a3_2.conda                          23kB
+  xorg-libxext-1.3.7-h7cc23a3_1.conda                           53kB
+  xorg-libxfixes-6.0.2-h7cc23a3_1.conda                         21kB
+  xorg-libxi-1.8.3-h7cc23a3_1.conda                             49kB
+  xorg-libxrender-0.9.12-hb03c661_1.conda                       35kB
+  xorg-libxscrnsaver-1.2.4-hb9d3cd8_0.conda                     14kB
+  xorg-libxshmfence-1.3.3-hb9d3cd8_0.conda                      12kB
+  xorg-libxtst-1.2.5-h7cc23a3_4.conda                           35kB
+  xorg-libxxf86vm-1.1.7-hb03c661_0.conda                        19kB
+  yaml-0.2.5-hebe6cf0_3.conda                                   85kB
+  zlib-1.3.2-h25fd6f3_3.conda                                   96kB
+  zlib-ng-2.3.3-hce19668_1.conda                               124kB
+  zstd-1.5.7-hb78ec9c_7.conda                                  601kB
+
+  /root/.mamba/pkgs
+──────────────────────────────────────────────────────────────────────
+
+
+  
+──────────────────────────────────────────────────────────────────────
+
+  Total size:                                                  666MB
+Cleaning tarballs..
+  Package folder                                          Size
+────────────────────────────────────────────────────────────────
+  /opt/mamba/pkgs
+────────────────────────────────────────────────────────────────
+
+  _openmp_mutex-4.5-20_gnu                               115kB
+  _x86_64-microarch-level-4-3_x86_64_v4                   26kB
+  alsa-lib-1.2.16.1-h7cc23a3_1                             2MB
+  aws-c-auth-0.10.4-hb7a77c6_1                           502kB
+  aws-c-cal-0.9.14-h2aa3ae6_4                            211kB
+  aws-c-common-0.14.2-hb03c661_0                           1MB
+  aws-c-compression-0.3.2-h720e601_4                      82kB
+  aws-c-event-stream-0.7.1-h6ffeea8_4                    242kB
+  aws-c-http-0.11.0-h38ae05a_4                           786kB
+  aws-c-io-0.27.3-h6f4d18d_1                             717kB
+  aws-c-mqtt-0.16.0-h21f4ec5_2                           807kB
+  aws-c-s3-0.12.8-h46fcd08_1                             508kB
+  aws-c-sdkutils-0.2.7-h720e601_2                        236kB
+  aws-checksums-0.2.10-h720e601_4                        225kB
+  aws-crt-cpp-0.40.1-h102d43b_3                            2MB
+  aws-sdk-cpp-1.11.833-hc7390e0_9                         23MB
+  azure-core-cpp-1.16.3-h206d751_0                         2MB
+  azure-identity-cpp-1.13.3-h71f81a8_2                   947kB
+  azure-storage-blobs-cpp-12.18.0-h74b55db_1               2MB
+  azure-storage-common-cpp-12.14.0-hf596fc9_1            494kB
+  azure-storage-files-datalake-cpp-12.16.0-h1f05bef_1      1MB
+  backports.zstd-1.7.0-py314h680f03e_1                    22kB
+  blosc-1.21.6-he440d0b_1                                121kB
+  brotli-python-1.2.0-py314hcd2bdb6_4                    944kB
+  bzip2-1.0.8-hda65f42_10                                  2MB
+  c-ares-1.34.8-hebe6cf0_2                               811kB
+  c-blosc2-3.3.4-hea3f660_1                                1MB
+  ca-certificates-2026.7.22-hbd8a1cb_0                   258kB
+  cairo-1.18.6-h3c89d7e_0                                  5MB
+  capnproto-1.5.0-h9b3ac62_1                              26MB
+  ceres-solver-2.2.0-cpugplh3250042_211                    8MB
+  certifi-2026.7.22-pyhd8ed1ab_0                         273kB
+  cfitsio-4.6.4-hab81a10_1                                 3MB
+  charset-normalizer-3.5.1-pyhd8ed1ab_0                  266kB
+  coverage-7.16.1-py314h93e9acf_0                          2MB
+  cpd-0.5.5-h434a139_2                                   711kB
+  cyrus-sasl-2.1.28-hac629b4_1                           816kB
+  dbus-1.16.2-he8c428d_2                                   1MB
+  draco-1.5.7-h171cf75_1                                   8MB
+  eigen-5.0.1-h19c2612_3                                  10MB
+  eigen-abi-5.0.1.80-hf414acd_3                           41kB
+  exiv2-0.28.9-h99a5f65_0                                  6MB
+  fgt-0.4.11-h87365c0_1                                  140kB
+  fmt-12.1.0-h76c4fd7_1                                  791kB
+  font-ttf-dejavu-sans-mono-2.37-hab24e00_0              774kB
+  font-ttf-inconsolata-3.000-h77eed37_0                  231kB
+  font-ttf-source-code-pro-2.038-h77eed37_0                2MB
+  font-ttf-ubuntu-0.83-h77eed37_3                          4MB
+  fontconfig-2.18.3-h4db4eae_1                             2MB
+  fonts-conda-ecosystem-1-0                                9kB
+  fonts-conda-forge-1-hc364b38_1                          13kB
+  freetype-2.14.3-ha770c72_2                             960kB
+  freexl-2.0.0-h1f12c17_3                                272kB
+  fribidi-1.0.17-h7cc23a3_0                              302kB
+  future-1.0.0-pyhd8ed1ab_2                                2MB
+  gdal-3.13.3-np2py314h8c49085_1                          10MB
+  geos-3.14.1-h55b0958_0                                  10MB
+  geotiff-1.7.4-heb69356_6                               609kB
+  gflags-2.3.1-h54a6638_0                                523kB
+  giflib-6.1.3-hebe6cf0_2                                336kB
+  glib-2.90.0-h5e3c387_0                                 393kB
+  glib-tools-2.90.0-h3d503d9_0                           856kB
+  glog-0.7.1-hb7133d2_1                                  514kB
+  gmp-6.3.0-hfd2156b_3                                     2MB
+  graphite2-1.3.15-h54a6638_1                            284kB
+  gsl-2.8-h3cd6761_2                                      16MB
+  gst-plugins-base-1.26.11-h6d08254_0                     15MB
+  gstreamer-1.26.11-h29cf534_0                            12MB
+  h2-4.4.1-pyhcf101f3_0                                  671kB
+  harfbuzz-14.5.0-ha770c72_0                              29kB
+  hdf4-4.2.15-h2a13503_7                                   4MB
+  hdf5-1.14.6-nompi_h19486de_110                          12MB
+  highfive-3.3.0-h9995341_1                              418kB
+  hpack-4.2.0-pyhd8ed1ab_0                               242kB
+  httplib2-0.32.0-pyhcf101f3_0                           258kB
+  hyperframe-6.1.0-pyhd8ed1ab_0                           59kB
+  icu-78.3-py310h44b86e0_2                                49MB
+  idna-3.20-pyh5ded981_0                                   2MB
+  jinja2-3.1.6-pyhcf101f3_1                              536kB
+  json-c-0.18-h6688a6e_0                                 385kB
+  kealib-2.0.0-h7d0461a_0                                882kB
+  keyutils-1.6.3-h7cc23a3_1                              507kB
+  krb5-1.22.2-hbc21106_2                                   6MB
+  lame-4.0-h770b6ad_1                                      1MB
+  laz-perf-3.4.0-h00ab1b0_0                              560kB
+  lcms2-2.19.1-h9073bf1_3                                870kB
+  ld_impl_linux-64-2.46.1-default_hbd61a6d_102             3MB
+  lerc-4.2.0-hdb68285_0                                  931kB
+  libabseil-20260526.0-cxx17_h0dc7533_2                    8MB
+  libadbc-driver-manager-1.12.0-h7148c6a_1               769kB
+  libaec-1.1.5-h088129d_0                                148kB
+  libamd-3.3.3-haaf9dc3_7100102                          164kB
+  libarchive-3.8.9-gpl_h3152399_101                        6MB
+  libarrow-25.0.0-hcc2f0d9_4_cpu                          30MB
+  libarrow-acero-25.0.0-h635bf11_4_cpu                     2MB
+  libarrow-compute-25.0.0-h53684a4_4_cpu                  17MB
+  libarrow-dataset-25.0.0-h635bf11_4_cpu                   3MB
+  libblas-3.11.0-11_h4a7cf45_openblas                     73kB
+  libbrotlicommon-1.2.0-h39a168f_4                       226kB
+  libbrotlidec-1.2.0-ha411449_4                           90kB
+  libbrotlienc-1.2.0-h018ffa1_4                          807kB
+  libbtf-2.3.2-h32481e8_7100102                          112kB
+  libcamd-3.3.3-h32481e8_7100102                         156kB
+  libcap-2.78-h084b8d7_1                                 488kB
+  libcblas-3.11.0-11_h0358290_openblas                    73kB
+  libccolamd-3.3.4-h32481e8_7100102                      145kB
+  libcholmod-5.3.1-h59ddab4_7100102                        3MB
+  libclang-cpp22.1-22.1.8-default_h0acdd01_10             94MB
+  libclang-cpp23.1-23.1.1-default_h0acdd01_0              98MB
+  libclang13-23.1.1-default_h7037f76_0                    57MB
+  libcolamd-3.3.4-h32481e8_7100102                       123kB
+  libcrc32c-1.1.2-h9c3ff4c_0                              45kB
+  libcups-2.3.3-h7a8fb5f_6                                 9MB
+  libcurl-8.22.0-ha042cf0_0                                1MB
+  libcxsparse-4.4.1-h32481e8_7100102                     370kB
+  libdeflate-1.25-hd45a770_1                             211kB
+  libdrm-2.4.129-h7cc23a3_0                                1MB
+  libedit-3.1.20250104-pl5321h373387f_1                  385kB
+  libegl-1.7.0-ha4b6fd6_5                                145kB
+  libev-4.33-h280c20c_3                                  151kB
+  libevent-2.1.12-h5348a74_2                               2MB
+  libexpat-2.8.4-hd2095e1_0                              216kB
+  libfabric-2.6.0-ha770c72_0                              39kB
+  libfabric1-2.6.0-h6b3ec72_0                              2MB
+  libffi-3.7.0-h81df57d_1                                271kB
+  libflac-1.5.0-he200343_1                                 2MB
+  libfreetype-2.14.3-ha770c72_2                           21kB
+  libfreetype6-2.14.3-h5e6c136_2                         898kB
+  libgcc-16.2.0-ha9f2e26_5                                 4MB
+  libgcc-ng-16.2.0-h69a702a_5                            116kB
+  libgcrypt-lib-1.12.2-h7cc23a3_2                          5MB
+  libgdal-3.13.3-hfc2019e_2                              825kB
+  libgdal-adbc-3.13.3-hdcacc8a_1                           1MB
+  libgdal-arrow-parquet-3.13.3-hd615ad9_1                  3MB
+  libgdal-core-3.13.3-h31aba09_1                          49MB
+  libgdal-fits-3.13.3-he67938d_1                           1MB
+  libgdal-grib-3.13.3-h6cf191a_1                           3MB
+  libgdal-hdf4-3.13.3-h79506db_1                           1MB
+  libgdal-hdf5-3.13.3-h4b4a346_1                           2MB
+  libgdal-jp2openjpeg-3.13.3-hdcacc8a_1                    1MB
+  libgdal-kea-3.13.3-h4b4a346_1                            1MB
+  libgdal-netcdf-3.13.3-hf032058_1                         2MB
+  libgdal-pdf-3.13.3-h6ac0cc8_1                            2MB
+  libgdal-pg-3.13.3-h561a2d8_1                             1MB
+  libgdal-postgisraster-3.13.3-h561a2d8_1                  1MB
+  libgdal-tiledb-3.13.3-hdcacc8a_1                         2MB
+  libgdal-xls-3.13.3-hdcacc8a_1                          978kB
+  libgfortran-16.2.0-h69a702a_5                          116kB
+  libgfortran5-16.2.0-h6b99dfc_5                          12MB
+  libgl-1.7.0-ha4b6fd6_5                                 779kB
+  libglib-2.90.0-h569388d_0                               31MB
+  libglvnd-1.7.0-ha4b6fd6_5                                1MB
+  libglx-1.7.0-ha4b6fd6_5                                400kB
+  libgomp-16.2.0-he0feb66_5                                2MB
+  libgoogle-cloud-3.8.0-hbc29df5_0                        17MB
+  libgoogle-cloud-storage-3.8.0-hdbdcf42_0                 4MB
+  libgpg-error-1.61-h54a6638_2                             1MB
+  libgrpc-1.82.1-h792040b_0                               30MB
+  libharfbuzz-14.5.0-h23af247_0                            4MB
+  libharfbuzz-devel-14.5.0-h23af247_0                     13MB
+  libhwloc-2.13.0-default_he001693_1000                    5MB
+  libhwy-1.4.0-h57c4cff_1                                 13MB
+  libiconv-1.18-h0cb94f2_3                                 3MB
+  libjpeg-turbo-3.2.0-hb03c661_1                           4MB
+  libjxl-0.12.0-heb2dce7_2                                 7MB
+  libklu-2.3.5-hf24d653_7100102                          402kB
+  libkml-1.3.0-haa4a5bd_1023                               2MB
+  liblapack-3.11.0-11_h47877c9_openblas                   73kB
+  libldl-3.3.2-h32481e8_7100102                          104kB
+  libllvm22-22.1.8-h474f4eb_3                            196MB
+  libllvm23-23.1.1-h474f4eb_0                            197MB
+  liblzma-5.8.3-hb03c661_1                               491kB
+  libmpdec-4.0.0-hb03c661_2                              255kB
+  libnetcdf-4.10.1-nompi_h3fa17b5_201                      3MB
+  libnghttp2-1.68.1-h74cf4be_1                             2MB
+  libnl-3.11.0-hb03c661_1                                  5MB
+  libnsl-2.0.1-hb9d3cd8_1                                115kB
+  libntlm-1.8-hb9d3cd8_0                                 127kB
+  libogg-1.3.5-hd0c01bc_1                                514kB
+  libopenblas-0.3.34-pthreads_hf13c14d_2                  42MB
+  libopengl-1.7.0-ha4b6fd6_5                             276kB
+  libopentelemetry-cpp-1.27.0-h3133023_1                   5MB
+  libopentelemetry-cpp-headers-1.27.0-ha770c72_1           4MB
+  libopus-1.6.1-hebe6cf0_1                               751kB
+  libparquet-25.0.0-h7376487_4_cpu                         6MB
+  libparu-1.0.0-h17147ab_7100102                         310kB
+  libpciaccess-0.19-hb03c661_1                            91kB
+  libpdal-2.10.2-hfc2019e_5                              197kB
+  libpdal-arrow-2.10.2-h5e4154e_4                        966kB
+  libpdal-core-2.10.2-h074c466_4                          16MB
+  libpdal-cpd-2.10.2-h5e7db85_4                          583kB
+  libpdal-draco-2.10.2-h5e7db85_4                        560kB
+  libpdal-e57-2.10.2-ha509653_4                            9MB
+  libpdal-hdf-2.10.2-h76fffc9_4                          434kB
+  libpdal-icebridge-2.10.2-h5e7db85_4                    271kB
+  libpdal-nitf-2.10.2-h9505d29_4                         788kB
+  libpdal-pgpointcloud-2.10.2-h0eee011_4                 438kB
+  libpdal-tiledb-2.10.2-h873ccc2_4                         1MB
+  libpdal-trajectory-2.10.2-h3527d10_4                   483kB
+  libpmix-5.0.8-h31fc519_4                                 3MB
+  libpng-1.6.58-h922cc85_1                                 1MB
+  libpq-18.6-h9d76c99_1                                   15MB
+  libprotobuf-7.35.1-h622638d_3                           19MB
+  libpsl-0.23.1-hd9e3e90_1                               141kB
+  libpython-3.14.7-hdc7f604_106_cp314                     36MB
+  librbio-4.3.4-h32481e8_7100102                         162kB
+  libre2-11-2025.11.05-h60473fc_2                          1MB
+  librttopo-1.1.0-h55b0958_21                            709kB
+  libsecret-0.21.7-h1e2da66_0                              1MB
+  libsndfile-1.2.2-hbc6d301_3                              1MB
+  libspatialindex-2.0.0-he02047a_0                         2MB
+  libspatialite-5.1.0-gpl_h03b4e02_121                    20MB
+  libspex-3.2.3-had10066_7100102                         321kB
+  libspqr-4.3.4-h852d39f_7100102                         636kB
+  libsqlite-3.53.4-h13e7031_1                              3MB
+  libssh2-1.11.1-h6154650_1                                1MB
+  libstdcxx-16.2.0-h934c35e_5                             24MB
+  libstdcxx-ng-16.2.0-hdf11a46_5                         117kB
+  libsuitesparseconfig-7.10.1-h92d6892_7100102           301kB
+  libsystemd0-261.3-h26e0ef7_1                             2MB
+  libthrift-0.22.0-h7d032f7_2                              2MB
+  libtiff-4.7.2-hcc2c06a_1                                 2MB
+  libudev1-261.3-h26e0ef7_1                              646kB
+  libumfpack-6.3.5-heb53515_7100102                        1MB
+  liburing-2.14-hb700be7_0                                 1MB
+  libutf8proc-2.11.3-hfe17d71_0                          430kB
+  libuuid-2.42.4-hcfc3c73_0                              109kB
+  libvorbis-1.3.7-h54a6638_2                               1MB
+  libwebp-base-1.6.0-hd42ef1d_1                            2MB
+  libxcb-1.17.0-hb83e432_2                                 4MB
+  libxcrypt-4.4.38-h280c20c_0                            299kB
+  libxkbcommon-1.13.2-h51789e4_1                           3MB
+  libxml2-16-2.15.4-hf3af7cc_0                             1MB
+  libxml2-2.15.4-h7df9aa5_0                              159kB
+  libxml2-devel-2.15.4-h7df9aa5_0                        441kB
+  libxslt-1.1.45-h8e12856_1                                1MB
+  libzip-1.11.4-h6008cf6_0                               390kB
+  libzlib-1.3.2-h25fd6f3_3                               142kB
+  lxml-6.1.3-py314h52646a4_0                               6MB
+  lz4-c-1.10.0-hee9eb32_2                                619kB
+  lzo-2.10-hebe6cf0_1003                                   1MB
+  markupsafe-3.0.3-py314h67df5f8_1                        93kB
+  metis-5.1.0-hd0bcaf9_1007                               13MB
+  minizip-4.2.2-haac24f3_1                                 2MB
+  mock-5.2.0-pyhd8ed1ab_0                                139kB
+  mpfr-4.2.2-ha2cb11d_1                                    6MB
+  mpg123-1.33.7-h877a99e_1                                 1MB
+  mpi-1.0.1-openmpi                                       15kB
+  muparser-2.3.5-hee9eb32_1                              856kB
+  narwhals-2.26.0-pyh5ded981_0                             2MB
+  ncurses-6.6-hdb14827_1                                   6MB
+  nitro-2.7.dev8-h59595ed_0                                4MB
+  nlohmann_json-3.12.0-h54a6638_2                          1MB
+  nose2-0.9.2-py_0                                       506kB
+  nspr-4.40-h29cc59b_0                                   981kB
+  nss-3.118-h445c969_0                                     8MB
+  numpy-2.5.3-py314hd3a7d6b_0                             41MB
+  ocl-icd-2.3.4-hb03c661_1                               644kB
+  opencl-headers-2025.06.13-hecca717_0                   439kB
+  openjpeg-2.5.4-heb1ab33_2                                2MB
+  openldap-2.6.13-hbde042b_0                               6MB
+  openmpi-5.0.10-hee33aa4_2                               13MB
+  openssl-3.6.4-h781a0a9_0                                12MB
+  orc-2.3.1-h443056b_0                                     6MB
+  owslib-0.36.0-pyhc364b38_0                               1MB
+  packaging-26.3-pyhc364b38_0                            534kB
+  pango-1.58.2-h7bb47b9_1                                  3MB
+  pcre2-10.47-h8b3dc9c_1                                   6MB
+  pixman-0.46.4-h54a6638_3                               979kB
+  plotly-7.1.0-pyhd8ed1ab_0                               41MB
+  ply-3.11-pyhd8ed1ab_3                                  247kB
+  poppler-26.07.0-he594abd_3                              10MB
+  poppler-data-0.4.12-hd8ed1ab_0                          13MB
+  postgresql-18.6-h1afe862_1                              21MB
+  proj-9.8.1-he0df7b0_0                                   17MB
+  prometheus-cpp-1.3.0-h26ae035_1                        768kB
+  psycopg2-2.9.12-py314hce6ae18_2                        685kB
+  pthread-stubs-0.4-h7cc23a3_1004                         23kB
+  pulseaudio-client-17.0-h9a6aba3_3                        4MB
+  pygments-2.21.0-pyhcf101f3_0                             5MB
+  pyparsing-3.3.3-pyh5ded981_0                           525kB
+  pyproj-3.8.0-py314hf1f854a_1                             3MB
+  pyqt-5.15.11-py314h92491ac_2                            33MB
+  pyqt5-sip-12.17.0-py314ha160325_2                      262kB
+  pyqtwebkit-5.15.11-py314h92491ac_1                     801kB
+  pysocks-1.7.1-pyha55dd90_7                              68kB
+  python-3.14.7-hcd007b5_106_cp314                        94MB
+  python-dateutil-2.9.0.post0-pyhe01879c_2               483kB
+  python_abi-3.14-9_cp314                                 19kB
+  pytz-2026.3.post1-pyhcf101f3_0                           1MB
+  pyyaml-6.0.3-py314h67df5f8_1                           769kB
+  qca-2.3.12-h1f335af_0                                    4MB
+  qgis-3.44.14-py314h4e48c20_1                           523MB
+  qjson-0.9.0-h0c700ba_1009                              258kB
+  qscintilla2-2.14.1-py314h92491ac_2                      10MB
+  qt-main-5.15.15-h0c412b5_8                             221MB
+  qtkeychain-0.17.0-hb3e13ba_0                           333kB
+  qtwebkit-5.212-h5d9a783_21                              62MB
+  qwt-6.2.0-h1a478b3_6                                    36MB
+  rdma-core-65.0-h7b4f2e6_0                                6MB
+  re2-2025.11.05-h94463f1_2                               88kB
+  readline-8.3-hd6e31c0_1                                  2MB
+  requests-2.34.2-pyhcf101f3_0                           278kB
+  s2n-1.7.5-h7e3ee7f_1                                     2MB
+  setuptools-84.0.0-pyh332efcf_0                           3MB
+  sip-6.10.0-py314ha160325_1                              13MB
+  six-1.17.0-pyhe01879c_1                                 68kB
+  snappy-1.2.2-h34e00bb_2                                158kB
+  spdlog-1.17.0-hb6aa676_2                                 1MB
+  sqlite-3.53.4-h9ffa6c4_1                               501kB
+  suitesparse-7.10.1-ha0f6916_7100102                     93kB
+  tiledb-2.30.1-h9482e22_21                               24MB
+  tk-8.6.13-noxft_h1df4ec4_4                              12MB
+  toml-0.10.2-pyhcf101f3_3                                96kB
+  tomli-2.4.1-pyhcf101f3_0                                74kB
+  tzcode-2026c-h280c20c_0                                222kB
+  tzdata-2026c-h151e31d_0                                668kB
+  ucc-1.8.0-h539fd1b_2                                    81MB
+  ucx-1.22.0-h6cc3e34_1                                   34MB
+  uriparser-0.9.8-hac33072_0                             167kB
+  urllib3-2.8.0-pyhd8ed1ab_0                             483kB
+  xcb-util-0.4.1-h4f16b4b_2                               91kB
+  xcb-util-image-0.4.0-hb711507_2                         94kB
+  xcb-util-keysyms-0.4.1-hb711507_0                       48kB
+  xcb-util-renderutil-0.3.10-hb711507_0                   67kB
+  xcb-util-wm-0.4.2-hb711507_0                           399kB
+  xerces-c-3.3.0-h78fed68_2                               10MB
+  xkeyboard-config-2.48-h280c20c_0                         4MB
+  xorg-libice-1.1.2-h280c20c_0                           200kB
+  xorg-libsm-1.2.6-h0d788c3_1                            110kB
+  xorg-libx11-1.8.13-he1eb515_1                            3MB
+  xorg-libxau-1.0.12-h7cc23a3_2                           53kB
+  xorg-libxcomposite-0.4.7-hb03c661_0                     44kB
+  xorg-libxdamage-1.1.6-hb9d3cd8_0                        39kB
+  xorg-libxdmcp-1.1.5-h7cc23a3_2                          68kB
+  xorg-libxext-1.3.7-h7cc23a3_1                          190kB
+  xorg-libxfixes-6.0.2-h7cc23a3_1                         68kB
+  xorg-libxi-1.8.3-h7cc23a3_1                            172kB
+  xorg-libxrender-0.9.12-hb03c661_1                      113kB
+  xorg-libxscrnsaver-1.2.4-hb9d3cd8_0                     43kB
+  xorg-libxshmfence-1.3.3-hb9d3cd8_0                      40kB
+  xorg-libxtst-1.2.5-h7cc23a3_4                          144kB
+  xorg-libxxf86vm-1.1.7-hb03c661_0                        61kB
+  yaml-0.2.5-hebe6cf0_3                                  402kB
+  zlib-1.3.2-h25fd6f3_3                                  307kB
+  zlib-ng-2.3.3-hce19668_1                               330kB
+  zstd-1.5.7-hb78ec9c_7                                    2MB
+
+  /root/.mamba/pkgs
+────────────────────────────────────────────────────────────────
+
+
+  
+────────────────────────────────────────────────────────────────
+
+  Total size:                                              3GB
+Cleaning packages..
+INFO:    Adding labels
+INFO:    Adding environment to container
+INFO:    Adding runscript
+INFO:    Creating SIF file...
+                        INFO:    Build complete: qgis.sif
+== deployed: /scratch/markov3/users/mxa1026/containers/sif/qgis.sif ==
+-rwxr-xr-x 1 mxa1026 hpcadmin 1845686272 Sep 22 22:08 /scratch/markov3/users/mxa1026/containers/sif/qgis.sif
+== build done: 2026-09-22T22:09:47-04:00 ==

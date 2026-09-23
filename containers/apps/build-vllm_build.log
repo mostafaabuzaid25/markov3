@@ -1,4 +1,6 @@
-== build start: 2026-09-22T21:07:00-04:00 name=vllm ==
+== build start: 2026-09-22T22:08:09-04:00 name=vllm ==
 WARNING: No default remote in use, falling back to default keyserver: https://keys.openpgp.org
 INFO:    Starting build...
 INFO:    Verifying bootstrap image /scratch/markov3/users/mxa1026/containers/sif/datasci.sif
+INFO:    Copying /home/mxa1026/ondemand/dev/markov3/containers/common to /opt/ood
+INFO:    Copying /scratch/markov3/users/vllm-runtime/env to /opt/envs/vllm

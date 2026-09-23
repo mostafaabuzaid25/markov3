@@ -1,4 +1,201 @@
-== build start: 2026-09-22T21:07:00-04:00 name=cops ==
+== build start: 2026-09-22T21:58:10-04:00 name=cops ==
 WARNING: No default remote in use, falling back to default keyserver: https://keys.openpgp.org
 INFO:    Starting build...
 INFO:    Verifying bootstrap image /scratch/markov3/users/mxa1026/containers/sif/rhel9-xfce.sif
+INFO:    Copying /home/mxa1026/ondemand/dev/markov3/containers/common to /opt/ood
+INFO:    Running post scriptlet
++ set -e
++ mkdir -p /opt/ood/loading /opt/ood/bin /opt/ood/apache /etc/markov3 /opt/app
++ chmod +x /opt/ood/bin/gen-cert.sh /opt/ood/bin/start-web.sh /opt/ood/bin/supervise.sh /opt/ood/bin/vnc-loading.sh /opt/ood/bin/markov-hostinfo /opt/ood/proxy.py
++ cp /opt/ood/bin/bashrc /etc/markov3/bashrc
++ printf 'export MARKOV3_APP_NAME=%s\n' cops
++ mkdir -p /etc/profile.d
++ printf 'export MARKOV3_APP_NAME=%s\n' cops
++ dnf install -y --setopt=tsflags=noscripts httpd mod_ssl procps-ng util-linux findutils less which bash-completion hostname
+Updating Subscription Management repositories.
+Red Hat CodeReady Linux Builder for RHEL 9 x86_ 118 kB/s | 4.5 kB     00:00    
+Red Hat Satellite Client 6 for RHEL 9 x86_64 (R 135 kB/s | 3.8 kB     00:00    
+Red Hat Enterprise Linux 9 for x86_64 - BaseOS   86 kB/s | 4.1 kB     00:00    
+Red Hat Enterprise Linux 9 for x86_64 - AppStre  71 kB/s | 4.5 kB     00:00    
+Package procps-ng-3.3.17-14.el9.x86_64 is already installed.
+Package util-linux-2.37.4-25.el9.x86_64 is already installed.
+Package findutils-1:4.8.0-7.el9.x86_64 is already installed.
+Package which-2.21-30.el9_6.x86_64 is already installed.
+Package hostname-3.23-6.el9.x86_64 is already installed.
+Dependencies resolved.
+=========================================================================================
+ Package              Arch    Version             Repository                         Size
+=========================================================================================
+Installing:
+ bash-completion      noarch  1:2.11-5.el9        rhel-9-for-x86_64-baseos-rpms     459 k
+ httpd                x86_64  2.4.62-13.el9_8.6   rhel-9-for-x86_64-appstream-rpms   55 k
+ less                 x86_64  590-6.el9           rhel-9-for-x86_64-baseos-rpms     162 k
+ mod_ssl              x86_64  1:2.4.62-13.el9_8.6 rhel-9-for-x86_64-appstream-rpms  117 k
+Installing dependencies:
+ apr                  x86_64  1.7.0-12.el9_3      rhel-9-for-x86_64-appstream-rpms  126 k
+ apr-util             x86_64  1.6.1-23.el9_8.1    rhel-9-for-x86_64-appstream-rpms  101 k
+ apr-util-bdb         x86_64  1.6.1-23.el9_8.1    rhel-9-for-x86_64-appstream-rpms   18 k
+ httpd-core           x86_64  2.4.62-13.el9_8.6   rhel-9-for-x86_64-appstream-rpms  1.5 M
+ httpd-filesystem     noarch  2.4.62-13.el9_8.6   rhel-9-for-x86_64-appstream-rpms   19 k
+ httpd-tools          x86_64  2.4.62-13.el9_8.6   rhel-9-for-x86_64-appstream-rpms   88 k
+ mailcap              noarch  2.1.49-5.el9        rhel-9-for-x86_64-baseos-rpms      35 k
+ redhat-logos-httpd   noarch  90.6-1.el9          rhel-9-for-x86_64-appstream-rpms   15 k
+ sscg                 x86_64  4.0.3-2.el9         rhel-9-for-x86_64-appstream-rpms   49 k
+Installing weak dependencies:
+ apr-util-openssl     x86_64  1.6.1-23.el9_8.1    rhel-9-for-x86_64-appstream-rpms   21 k
+ mod_http2            x86_64  2.0.26-6.el9_8.2    rhel-9-for-x86_64-appstream-rpms  170 k
+ mod_lua              x86_64  2.4.62-13.el9_8.6   rhel-9-for-x86_64-appstream-rpms   66 k
+
+Transaction Summary
+=========================================================================================
+Install  16 Packages
+
+Total download size: 3.0 M
+Installed size: 7.9 M
+Downloading Packages:
+(1/16): mailcap-2.1.49-5.el9.noarch.rpm         405 kB/s |  35 kB     00:00    
+(2/16): bash-completion-2.11-5.el9.noarch.rpm   5.0 MB/s | 459 kB     00:00    
+(3/16): less-590-6.el9.x86_64.rpm               1.7 MB/s | 162 kB     00:00    
+(4/16): sscg-4.0.3-2.el9.x86_64.rpm             452 kB/s |  49 kB     00:00    
+(5/16): apr-1.7.0-12.el9_3.x86_64.rpm           996 kB/s | 126 kB     00:00    
+(6/16): redhat-logos-httpd-90.6-1.el9.noarch.rp 126 kB/s |  15 kB     00:00    
+(7/16): httpd-2.4.62-13.el9_8.6.x86_64.rpm      435 kB/s |  55 kB     00:00    
+(8/16): httpd-core-2.4.62-13.el9_8.6.x86_64.rpm  13 MB/s | 1.5 MB     00:00    
+(9/16): httpd-filesystem-2.4.62-13.el9_8.6.noar  96 kB/s |  19 kB     00:00    
+(10/16): mod_lua-2.4.62-13.el9_8.6.x86_64.rpm   600 kB/s |  66 kB     00:00    
+(11/16): httpd-tools-2.4.62-13.el9_8.6.x86_64.r 727 kB/s |  88 kB     00:00    
+(12/16): mod_http2-2.0.26-6.el9_8.2.x86_64.rpm  1.5 MB/s | 170 kB     00:00    
+(13/16): apr-util-1.6.1-23.el9_8.1.x86_64.rpm   916 kB/s | 101 kB     00:00    
+(14/16): mod_ssl-2.4.62-13.el9_8.6.x86_64.rpm   584 kB/s | 117 kB     00:00    
+(15/16): apr-util-bdb-1.6.1-23.el9_8.1.x86_64.r  82 kB/s |  18 kB     00:00    
+(16/16): apr-util-openssl-1.6.1-23.el9_8.1.x86_  94 kB/s |  21 kB     00:00    
+--------------------------------------------------------------------------------
+Total                                           3.8 MB/s | 3.0 MB     00:00     
+Running transaction check
+Transaction check succeeded.
+Running transaction test
+Transaction test succeeded.
+Running transaction
+  Preparing        :                                                        1/1 
+  Installing       : apr-1.7.0-12.el9_3.x86_64                             1/16 
+  Installing       : apr-util-bdb-1.6.1-23.el9_8.1.x86_64                  2/16 
+  Installing       : apr-util-openssl-1.6.1-23.el9_8.1.x86_64              3/16 
+  Installing       : apr-util-1.6.1-23.el9_8.1.x86_64                      4/16 
+  Installing       : httpd-filesystem-2.4.62-13.el9_8.6.noarch             5/16 
+  Installing       : httpd-tools-2.4.62-13.el9_8.6.x86_64                  6/16 
+  Installing       : redhat-logos-httpd-90.6-1.el9.noarch                  7/16 
+  Installing       : sscg-4.0.3-2.el9.x86_64                               8/16 
+  Installing       : mailcap-2.1.49-5.el9.noarch                           9/16 
+  Installing       : httpd-core-2.4.62-13.el9_8.6.x86_64                  10/16 
+warning: group apache does not exist - using root
+warning: user apache does not exist - using root
+warning: group apache does not exist - using root
+warning: group apache does not exist - using root
+warning: user apache does not exist - using root
+warning: group apache does not exist - using root
+warning: user apache does not exist - using root
+warning: group apache does not exist - using root
+warning: user apache does not exist - using root
+warning: group apache does not exist - using root
+
+  Installing       : mod_lua-2.4.62-13.el9_8.6.x86_64                     11/16 
+  Installing       : httpd-2.4.62-13.el9_8.6.x86_64                       12/16 
+  Installing       : mod_http2-2.0.26-6.el9_8.2.x86_64                    13/16 
+  Installing       : mod_ssl-1:2.4.62-13.el9_8.6.x86_64                   14/16 
+warning: user apache does not exist - using root
+
+  Installing       : less-590-6.el9.x86_64                                15/16 
+  Installing       : bash-completion-1:2.11-5.el9.noarch                  16/16 
+  Verifying        : mailcap-2.1.49-5.el9.noarch                           1/16 
+  Verifying        : bash-completion-1:2.11-5.el9.noarch                   2/16 
+  Verifying        : less-590-6.el9.x86_64                                 3/16 
+  Verifying        : apr-1.7.0-12.el9_3.x86_64                             4/16 
+  Verifying        : sscg-4.0.3-2.el9.x86_64                               5/16 
+  Verifying        : redhat-logos-httpd-90.6-1.el9.noarch                  6/16 
+  Verifying        : httpd-2.4.62-13.el9_8.6.x86_64                        7/16 
+  Verifying        : httpd-core-2.4.62-13.el9_8.6.x86_64                   8/16 
+  Verifying        : httpd-filesystem-2.4.62-13.el9_8.6.noarch             9/16 
+  Verifying        : httpd-tools-2.4.62-13.el9_8.6.x86_64                 10/16 
+  Verifying        : mod_lua-2.4.62-13.el9_8.6.x86_64                     11/16 
+  Verifying        : mod_ssl-1:2.4.62-13.el9_8.6.x86_64                   12/16 
+  Verifying        : mod_http2-2.0.26-6.el9_8.2.x86_64                    13/16 
+  Verifying        : apr-util-1.6.1-23.el9_8.1.x86_64                     14/16 
+  Verifying        : apr-util-bdb-1.6.1-23.el9_8.1.x86_64                 15/16 
+  Verifying        : apr-util-openssl-1.6.1-23.el9_8.1.x86_64             16/16 
+Installed products updated.
+/usr/sbin/virt-what: line 207: /proc/1/environ: Permission denied
+/usr/sbin/virt-what: line 214: /proc/1/environ: Permission denied
+cat: /proc/1/environ: Permission denied
+cat: /proc/1/environ: Permission denied
+cat: /proc/1/environ: Permission denied
+cat: /proc/1/environ: Permission denied
+Traceback (most recent call last):
+  File "/usr/lib/python3.9/site-packages/dnf-plugins/subscription-manager.py", line 301, in _upload_profile
+    with open("/var/lock/subsys/rhsmcertd", "r") as lock_file:
+FileNotFoundError: [Errno 2] No such file or directory: '/var/lock/subsys/rhsmcertd'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/lib/python3.9/site-packages/dnf/plugin.py", line 107, in _caller
+    getattr(plugin, method)()
+  File "/usr/lib/python3.9/site-packages/dnf-plugins/subscription-manager.py", line 273, in transaction
+    self._upload_profile()
+  File "/usr/lib/python3.9/site-packages/dnf-plugins/subscription-manager.py", line 305, in _upload_profile
+    self._upload_profile_blocking()
+  File "/usr/lib/python3.9/site-packages/dnf-plugins/subscription-manager.py", line 291, in _upload_profile_blocking
+    log.error("Unable to upload profile: {err}".format(err=str(err)))
+  File "/usr/lib/python3.9/site-packages/dnf-plugins/subscription-manager.py", line 287, in _upload_profile_blocking
+    profile_mgr.update_check(cp_provider.get_consumer_auth_cp(), identity.uuid)
+  File "/usr/lib64/python3.9/site-packages/subscription_manager/cache.py", line 540, in update_check
+    return CacheManager.update_check(self, uep, consumer_uuid, force)
+  File "/usr/lib64/python3.9/site-packages/subscription_manager/cache.py", line 199, in update_check
+    raise re
+  File "/usr/lib64/python3.9/site-packages/subscription_manager/cache.py", line 193, in update_check
+    self._sync_with_server(uep, consumer_uuid)
+  File "/usr/lib64/python3.9/site-packages/subscription_manager/cache.py", line 569, in _sync_with_server
+    uep.updateCombinedProfile(consumer_uuid, _combined_profile)
+  File "/usr/lib64/python3.9/site-packages/rhsm/connection.py", line 1863, in updateCombinedProfile
+    return self.conn.request_put(method, profile, description=_("Updating profile information"))
+  File "/usr/lib64/python3.9/site-packages/rhsm/connection.py", line 1451, in request_put
+    result: Dict[str, Any] = self._request(
+  File "/usr/lib64/python3.9/site-packages/rhsm/connection.py", line 1270, in _request
+    self.validateResult(result, request_type, handler)
+  File "/usr/lib64/python3.9/site-packages/rhsm/connection.py", line 1335, in validateResult
+    raise GoneException(result["status"], parsed["displayMessage"], parsed["deletedId"])
+rhsm.connection.GoneException: HTTP error (410 - Gone): Unit 795bfe8c-526c-44c0-859f-d9fcc1aff120 has been deleted
+
+
+Installed:
+  apr-1.7.0-12.el9_3.x86_64                                                     
+  apr-util-1.6.1-23.el9_8.1.x86_64                                              
+  apr-util-bdb-1.6.1-23.el9_8.1.x86_64                                          
+  apr-util-openssl-1.6.1-23.el9_8.1.x86_64                                      
+  bash-completion-1:2.11-5.el9.noarch                                           
+  httpd-2.4.62-13.el9_8.6.x86_64                                                
+  httpd-core-2.4.62-13.el9_8.6.x86_64                                           
+  httpd-filesystem-2.4.62-13.el9_8.6.noarch                                     
+  httpd-tools-2.4.62-13.el9_8.6.x86_64                                          
+  less-590-6.el9.x86_64                                                         
+  mailcap-2.1.49-5.el9.noarch                                                   
+  mod_http2-2.0.26-6.el9_8.2.x86_64                                             
+  mod_lua-2.4.62-13.el9_8.6.x86_64                                              
+  mod_ssl-1:2.4.62-13.el9_8.6.x86_64                                            
+  redhat-logos-httpd-90.6-1.el9.noarch                                          
+  sscg-4.0.3-2.el9.x86_64                                                       
+
+Complete!
++ rpm -q httpd mod_ssl
++ mkdir -p /etc/httpd/run /var/log/httpd
++ dnf clean all
+Updating Subscription Management repositories.
+76 files removed
++ test -f /etc/httpd/modules/mod_ssl.so
+INFO:    Adding labels
+INFO:    Adding environment to container
+INFO:    Adding runscript
+INFO:    Creating SIF file...
+INFO:    Build complete: cops.sif
+== deployed: /scratch/markov3/users/mxa1026/containers/sif/cops.sif ==
+-rwxr-xr-x 1 mxa1026 hpcadmin 702296064 Sep 22 21:59 /scratch/markov3/users/mxa1026/containers/sif/cops.sif
+== build done: 2026-09-22T21:59:42-04:00 ==

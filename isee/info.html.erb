@@ -5,9 +5,8 @@
   <div class="card-body">
     <p><strong>iSEE</strong> — University Research Computing / Markov3.
       iSEE is a Bioconductor package (Rex, Rue-Albrecht et al.); this app serves it from a
-      Singularity container using the cluster R&nbsp;4.5.2 + Bioconductor&nbsp;3.22 modules.
-      All dependencies are baked into the app image; per-session state lives at <code>/scratch/markov3/users/$USER/isee</code>.
-      (<code>~/.local/share/ondemand/isee</code>) and can take several minutes.</p>
+      Singularity container. All dependencies (R + Bioconductor packages) are baked
+      into the app image; per-session state lives under <code>/scratch/markov3/users/$USER/apps/apps/isee</code>.</p>
     <details>
       <summary>Session logs</summary>
       <% if File.exist?(output_file) %>

@@ -6,8 +6,8 @@
     <p><strong>Streamlit</strong> — University Research Computing / Markov3.
       Streamlit is an open-source project (Hugging Face); this app runs it inside a
       Singularity container. It serves the <code>streamlit_app.py</code> in your chosen directory —
-      a starter demo is written if none exists. The first launch creates a Python
-      environment under <code>~/.local/share/ondemand/streamlit</code>(scratch-backed).</p>
+      a starter demo is written if none exists. The Streamlit runtime is baked into
+      the app image; your apps and data persist under <code>/scratch/markov3/users/$USER/apps/apps/streamlit</code>.</p>
     <details>
       <summary>Session logs</summary>
       <% if File.exist?(output_file) %>

@@ -5,7 +5,7 @@
   <div class="card-body">
     <p><strong>vLLM</strong> — University Research Computing / Markov3.
       vLLM is developed by the vLLM project (UC Berkeley); this app runs inside a Singularity container.
-      Serves an OpenAI-compatible /v1 API for the model you chose at launch; models cache on scratch. Persistent state lives under <code>~/.local/share/ondemand/vllm</code> (scratch-backed).</p>
+      Serves an OpenAI-compatible /v1 API for the model you chose at launch; models cache on scratch. Persistent state lives under <code>/scratch/markov3/users/$USER/apps/apps/vllm</code> (scratch-backed).</p>
     <details>
       <summary>Session logs</summary>
       <% if File.exist?(output_file) %>

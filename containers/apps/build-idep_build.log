@@ -1,6 +1,7 @@
-== build start: 2026-09-22T20:18:37-04:00 name=idep ==
+== build start: 2026-09-22T21:58:10-04:00 name=idep ==
 WARNING: No default remote in use, falling back to default keyserver: https://keys.openpgp.org
 INFO:    Starting build...
 INFO:    Verifying bootstrap image /scratch/markov3/users/mxa1026/containers/sif/rshiny.sif
-FATAL:   While performing build: while running engine: exit status 1
+/var/spool/slurm/job51767/slurm_script: line 40: 2180250 Killed                  unshare -Ur "$APPTAINER" build "${NAME}.sif" "$DEF" 2>&1
+     2180251 Done                    | tee -a "$BUILD_ROOT/logs/$NAME/build.log"
 FATAL: apptainer build failed

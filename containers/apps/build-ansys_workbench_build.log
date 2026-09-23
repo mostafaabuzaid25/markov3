@@ -15,3 +15,7 @@ INFO:    Adding labels
 INFO:    Adding environment to container
 INFO:    Adding runscript
 INFO:    Creating SIF file...
+INFO:    Build complete: ansys_workbench.sif
+== deployed: /scratch/markov3/users/mxa1026/containers/sif/ansys_workbench.sif ==
+-rwxr-xr-x 1 mxa1026 hpcadmin 1168850944 Sep 22 21:25 /scratch/markov3/users/mxa1026/containers/sif/ansys_workbench.sif
+== build done: 2026-09-22T21:46:13-04:00 ==

@@ -120,6 +120,12 @@ environment creation of any kind. No Python/R envs on scratch
 - **Idempotency** — first launch copies any baked seed DB
   (`/opt/app/seed/` → `apps/<app>/database/`); later launches reuse
   user data. Seed DBs contain no identity/secrets/machine state.
-- **Builds** — build in Slurm node-local `$TMPDIR` (fakeroot fails on
-  network FS), publish to `/scratch/markov3/users/mxa1026/containers/sif/`
-  for dev, promote to `/usr/local/ha/containers/markov3/` for prod.
+- **Builds** — build in Slurm node-local `$TMPDIR` *and* set
+  `APPTAINER_TMPDIR` inside it (fakeroot on Lustre fails: rpm payload
+  unpack dies `cpio: open failed - Inappropriate ioctl`, hardlink/xattr
+  ops corrupt). `build-app.slurm` requires ≥12G + 2.5× base image free
+  and excludes small-`/tmp` nodes (classc028t has only 10G). Publish to
+  `/scratch/markov3/users/mxa1026/containers/sif/` for dev, promote to
+  `/usr/local/ha/containers/markov3/` for prod. Never `kill -9` an
+  `apptainer build` whose `cwd` is under `build/` — check the Slurm job
+  is actually dead first (scancel leaves unshare'd children briefly).

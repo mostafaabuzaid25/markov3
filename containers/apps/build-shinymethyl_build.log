@@ -1,4 +1,16 @@
-== build start: 2026-09-22T21:07:00-04:00 name=shinymethyl ==
+== build start: 2026-09-22T22:08:06-04:00 name=shinymethyl ==
 WARNING: No default remote in use, falling back to default keyserver: https://keys.openpgp.org
 INFO:    Starting build...
 INFO:    Verifying bootstrap image /scratch/markov3/users/mxa1026/containers/sif/rshiny.sif
+INFO:    Copying /home/mxa1026/ondemand/dev/markov3/containers/common to /opt/ood
+INFO:    Copying /home/mxa1026/ondemand/dev/markov3/containers/apps/shinymethyl/backend.sh to /opt/app/start-backend.sh
+INFO:    Running post scriptlet
++ set -e
++ mkdir -p /opt/ood/loading /opt/ood/bin /opt/ood/apache /etc/markov3 /opt/app
++ chmod +x /opt/ood/bin/gen-cert.sh /opt/ood/bin/start-web.sh /opt/ood/bin/supervise.sh /opt/ood/bin/vnc-loading.sh /opt/ood/bin/markov-hostinfo /opt/ood/proxy.py
++ cp /opt/ood/bin/bashrc /etc/markov3/bashrc
++ printf 'export MARKOV3_APP_NAME=%s\n' shinymethyl
++ mkdir -p /etc/profile.d
++ printf 'export MARKOV3_APP_NAME=%s\n' shinymethyl
++ dnf install -y --setopt=tsflags=noscripts httpd mod_ssl procps-ng util-linux findutils less which bash-completion hostname
+Rocky Linux 9 - BaseOS                          142  B/s | 4.3 kB     00:31    

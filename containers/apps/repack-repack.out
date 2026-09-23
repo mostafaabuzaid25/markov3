@@ -1,3 +1,11 @@
-repacking rhel9-gnome.sif (squashfs @ |45056) -> rhel9-gnome-fixed.sif
-unsquashfs: -o missing or invalid offset size
-FATAL: unsquashfs rhel9-gnome.sif failed
+repacking rhel9-gnome.sif (squashfs @ 45056) -> rhel9-gnome-fixed.sif
+
+set_attributes: failed to change uid and gids on rhel9-gnome-fixed-root/etc/brlapi.key, because Invalid argument
+
+set_attributes: failed to change uid and gids on rhel9-gnome-fixed-root/etc/polkit-1/localauthority, because Invalid argument
+
+set_attributes: failed to change uid and gids on rhel9-gnome-fixed-root/etc/polkit-1/rules.d, because Invalid argument
+
+set_attributes: failed to change uid and gids on rhel9-gnome-fixed-root/run/gdm, because Invalid argument
+
+set_attributes: failed to change uid and gids on rhel9-gnome-fixed-root/run/lock/lockdev, because Invalid argument

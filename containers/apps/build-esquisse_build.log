@@ -1,4 +1,190 @@
-== build start: 2026-09-22T21:07:04-04:00 name=esquisse ==
+== build start: 2026-09-22T21:58:10-04:00 name=esquisse ==
 WARNING: No default remote in use, falling back to default keyserver: https://keys.openpgp.org
 INFO:    Starting build...
 INFO:    Verifying bootstrap image /scratch/markov3/users/mxa1026/containers/sif/rshiny.sif
+INFO:    Copying /home/mxa1026/ondemand/dev/markov3/containers/common to /opt/ood
+INFO:    Copying /home/mxa1026/ondemand/dev/markov3/containers/apps/esquisse/backend.sh to /opt/app/start-backend.sh
+INFO:    Running post scriptlet
++ set -e
++ mkdir -p /opt/ood/loading /opt/ood/bin /opt/ood/apache /etc/markov3 /opt/app
++ chmod +x /opt/ood/bin/gen-cert.sh /opt/ood/bin/start-web.sh /opt/ood/bin/supervise.sh /opt/ood/bin/vnc-loading.sh /opt/ood/bin/markov-hostinfo /opt/ood/proxy.py
++ cp /opt/ood/bin/bashrc /etc/markov3/bashrc
++ printf 'export MARKOV3_APP_NAME=%s\n' esquisse
++ mkdir -p /etc/profile.d
++ printf 'export MARKOV3_APP_NAME=%s\n' esquisse
++ dnf install -y --setopt=tsflags=noscripts httpd mod_ssl procps-ng util-linux findutils less which bash-completion hostname
+Rocky Linux 9 - BaseOS                          142  B/s | 4.3 kB     00:31    
+Rocky Linux 9 - BaseOS                          4.2 MB/s |  31 MB     00:07    
+Rocky Linux 9 - AppStream                       157  B/s | 4.8 kB     00:31    
+Rocky Linux 9 - AppStream                       4.0 MB/s |  24 MB     00:06    
+Rocky Linux 9 - Extras                           23 kB/s | 3.1 kB     00:00    
+Package util-linux-2.37.4-15.el9.x86_64 is already installed.
+Package findutils-1:4.8.0-6.el9.x86_64 is already installed.
+Package less-590-2.el9_2.x86_64 is already installed.
+Package which-2.21-30.el9_6.x86_64 is already installed.
+Package hostname-3.23-6.el9.x86_64 is already installed.
+Dependencies resolved.
+================================================================================
+ Package               Arch      Version                     Repository    Size
+================================================================================
+Installing:
+ bash-completion       noarch    1:2.11-5.el9                baseos       291 k
+ httpd                 x86_64    2.4.62-13.el9_8.6           appstream     46 k
+ mod_ssl               x86_64    1:2.4.62-13.el9_8.6         appstream    111 k
+ procps-ng             x86_64    3.3.17-14.el9               baseos       332 k
+Upgrading:
+ findutils             x86_64    1:4.8.0-7.el9               baseos       536 k
+ less                  x86_64    590-6.el9                   baseos       160 k
+ libacl                x86_64    2.4.0-1.el9_8               baseos        25 k
+ libblkid              x86_64    2.37.4-25.el9               baseos       105 k
+ libfdisk              x86_64    2.37.4-25.el9               baseos       152 k
+ libmount              x86_64    2.37.4-25.el9               baseos       133 k
+ libsmartcols          x86_64    2.37.4-25.el9               baseos        61 k
+ libuuid               x86_64    2.37.4-25.el9               baseos        26 k
+ systemd-libs          x86_64    252-67.el9_8.6.rocky.0.1    baseos       637 k
+ util-linux            x86_64    2.37.4-25.el9               baseos       2.2 M
+ util-linux-core       x86_64    2.37.4-25.el9               baseos       431 k
+Installing dependencies:
+ acl                   x86_64    2.4.0-1.el9_8               baseos        74 k
+ apr                   x86_64    1.7.0-12.el9_3              appstream    122 k
+ apr-util              x86_64    1.6.1-23.el9_8.1            appstream     94 k
+ apr-util-bdb          x86_64    1.6.1-23.el9_8.1            appstream     12 k
+ dbus                  x86_64    1:1.12.20-8.el9             baseos       6.8 k
+ dbus-broker           x86_64    28-9.el9_8                  baseos       169 k
+ dbus-common           noarch    1:1.12.20-8.el9             baseos        14 k
+ httpd-core            x86_64    2.4.62-13.el9_8.6           appstream    1.4 M
+ httpd-filesystem      noarch    2.4.62-13.el9_8.6           appstream     13 k
+ httpd-tools           x86_64    2.4.62-13.el9_8.6           appstream     79 k
+ kmod-libs             x86_64    28-11.el9                   baseos        62 k
+ libseccomp            x86_64    2.5.2-2.el9                 baseos        71 k
+ libtalloc             x86_64    2.4.3-1.el9                 baseos        33 k
+ mailcap               noarch    2.1.49-5.el9.0.2            baseos        32 k
+ rocky-logos-httpd     noarch    90.17-1.el9                 appstream     24 k
+ sscg                  x86_64    4.0.3-2.el9                 appstream     49 k
+ systemd               x86_64    252-67.el9_8.6.rocky.0.1    baseos       4.0 M
+ systemd-pam           x86_64    252-67.el9_8.6.rocky.0.1    baseos       244 k
+ systemd-rpm-macros    noarch    252-67.el9_8.6.rocky.0.1    baseos        32 k
+Installing weak dependencies:
+ apr-util-openssl      x86_64    1.6.1-23.el9_8.1            appstream     14 k
+ mod_http2             x86_64    2.0.26-6.el9_8.2            appstream    163 k
+ mod_lua               x86_64    2.4.62-13.el9_8.6           appstream     60 k
+
+Transaction Summary
+================================================================================
+Install  26 Packages
+Upgrade  11 Packages
+
+Total download size: 12 M
+Downloading Packages:
+(1/37): dbus-1.12.20-8.el9.x86_64.rpm           8.6 kB/s | 6.8 kB     00:00    
+(2/37): acl-2.4.0-1.el9_8.x86_64.rpm             62 kB/s |  74 kB     00:01    
+(3/37): bash-completion-2.11-5.el9.noarch.rpm   150 kB/s | 291 kB     00:01    
+(4/37): dbus-broker-28-9.el9_8.x86_64.rpm       113 kB/s | 169 kB     00:01    
+(5/37): dbus-common-1.12.20-8.el9.noarch.rpm    9.1 kB/s |  14 kB     00:01    
+(6/37): kmod-libs-28-11.el9.x86_64.rpm           58 kB/s |  62 kB     00:01    
+(7/37): libseccomp-2.5.2-2.el9.x86_64.rpm       110 kB/s |  71 kB     00:00    
+(8/37): libtalloc-2.4.3-1.el9.x86_64.rpm         33 kB/s |  33 kB     00:00    
+(9/37): mailcap-2.1.49-5.el9.0.2.noarch.rpm      37 kB/s |  32 kB     00:00    
+(10/37): procps-ng-3.3.17-14.el9.x86_64.rpm     283 kB/s | 332 kB     00:01    
+(11/37): systemd-252-67.el9_8.6.rocky.0.1.x86_6 1.3 MB/s | 4.0 MB     00:03    
+(12/37): systemd-pam-252-67.el9_8.6.rocky.0.1.x  69 kB/s | 244 kB     00:03    
+(13/37): systemd-rpm-macros-252-67.el9_8.6.rock  11 kB/s |  32 kB     00:02    
+(14/37): apr-util-bdb-1.6.1-23.el9_8.1.x86_64.r  24 kB/s |  12 kB     00:00    
+(15/37): apr-util-1.6.1-23.el9_8.1.x86_64.rpm   114 kB/s |  94 kB     00:00    
+(16/37): apr-util-openssl-1.6.1-23.el9_8.1.x86_  28 kB/s |  14 kB     00:00    
+(17/37): apr-1.7.0-12.el9_3.x86_64.rpm           55 kB/s | 122 kB     00:02    
+(18/37): httpd-2.4.62-13.el9_8.6.x86_64.rpm      55 kB/s |  46 kB     00:00    
+(19/37): httpd-filesystem-2.4.62-13.el9_8.6.noa  22 kB/s |  13 kB     00:00    
+(20/37): httpd-tools-2.4.62-13.el9_8.6.x86_64.r 138 kB/s |  79 kB     00:00    
+(21/37): mod_lua-2.4.62-13.el9_8.6.x86_64.rpm    99 kB/s |  60 kB     00:00    
+(22/37): mod_http2-2.0.26-6.el9_8.2.x86_64.rpm  124 kB/s | 163 kB     00:01    
+(23/37): mod_ssl-2.4.62-13.el9_8.6.x86_64.rpm   126 kB/s | 111 kB     00:00    
+(24/37): rocky-logos-httpd-90.17-1.el9.noarch.r  31 kB/s |  24 kB     00:00    
+(25/37): sscg-4.0.3-2.el9.x86_64.rpm             96 kB/s |  49 kB     00:00    
+(26/37): httpd-core-2.4.62-13.el9_8.6.x86_64.rp 400 kB/s | 1.4 MB     00:03    
+(27/37): less-590-6.el9.x86_64.rpm              103 kB/s | 160 kB     00:01    
+(28/37): findutils-4.8.0-7.el9.x86_64.rpm       227 kB/s | 536 kB     00:02    
+(29/37): libacl-2.4.0-1.el9_8.x86_64.rpm         12 kB/s |  25 kB     00:02    
+(30/37): libblkid-2.37.4-25.el9.x86_64.rpm       78 kB/s | 105 kB     00:01    
+(31/37): libfdisk-2.37.4-25.el9.x86_64.rpm      180 kB/s | 152 kB     00:00    
+(32/37): libmount-2.37.4-25.el9.x86_64.rpm      121 kB/s | 133 kB     00:01    
+(33/37): libsmartcols-2.37.4-25.el9.x86_64.rpm   79 kB/s |  61 kB     00:00    
+(34/37): libuuid-2.37.4-25.el9.x86_64.rpm        50 kB/s |  26 kB     00:00    
+(35/37): systemd-libs-252-67.el9_8.6.rocky.0.1. 838 kB/s | 637 kB     00:00    
+(36/37): util-linux-2.37.4-25.el9.x86_64.rpm    2.2 MB/s | 2.2 MB     00:00    
+(37/37): util-linux-core-2.37.4-25.el9.x86_64.r 630 kB/s | 431 kB     00:00    
+--------------------------------------------------------------------------------
+Total                                           713 kB/s |  12 MB     00:17     
+Running transaction check
+Transaction check succeeded.
+Running transaction test
+Transaction test succeeded.
+Running transaction
+  Preparing        :                                                        1/1 
+  Upgrading        : libuuid-2.37.4-25.el9.x86_64                          1/48 
+  Upgrading        : systemd-libs-252-67.el9_8.6.rocky.0.1.x86_64          2/48 
+  Upgrading        : libblkid-2.37.4-25.el9.x86_64                         3/48 
+  Upgrading        : libmount-2.37.4-25.el9.x86_64                         4/48 
+  Installing       : apr-1.7.0-12.el9_3.x86_64                             5/48 
+  Installing       : apr-util-bdb-1.6.1-23.el9_8.1.x86_64                  6/48 
+  Installing       : apr-util-openssl-1.6.1-23.el9_8.1.x86_64              7/48 
+  Installing       : apr-util-1.6.1-23.el9_8.1.x86_64                      8/48 
+  Upgrading        : libfdisk-2.37.4-25.el9.x86_64                         9/48 
+  Upgrading        : libsmartcols-2.37.4-25.el9.x86_64                    10/48 
+  Upgrading        : libacl-2.4.0-1.el9_8.x86_64                          11/48 
+  Installing       : httpd-filesystem-2.4.62-13.el9_8.6.noarch            12/48 
+  Installing       : acl-2.4.0-1.el9_8.x86_64                             13/48 
+  Upgrading        : util-linux-core-2.37.4-25.el9.x86_64                 14/48 
+  Upgrading        : util-linux-2.37.4-25.el9.x86_64                      15/48Error unpacking rpm package util-linux-2.37.4-25.el9.x86_64
+ 
+  Installing       : httpd-tools-2.4.62-13.el9_8.6.x86_64                 16/48 
+error: unpacking of archive failed on file /usr/bin/write;6ab33433: cpio: chown failed - Inappropriate ioctl for device
+error: util-linux-2.37.4-25.el9.x86_64: install failed
+
+  Installing       : rocky-logos-httpd-90.17-1.el9.noarch                 17/48 
+  Installing       : systemd-rpm-macros-252-67.el9_8.6.rocky.0.1.noarch   18/48 
+  Installing       : mailcap-2.1.49-5.el9.0.2.noarch                      19/48 
+  Installing       : httpd-core-2.4.62-13.el9_8.6.x86_64                  20/48 
+warning: group apache does not exist - using root
+warning: user apache does not exist - using root
+warning: group apache does not exist - using root
+
+Error unpacking rpm package httpd-core-2.4.62-13.el9_8.6.x86_64
+  Installing       : mod_lua-2.4.62-13.el9_8.6.x86_64                     21/48 
+error: unpacking of archive failed on file /usr/lib/.build-id/d9/98598f51a041cbe305ad6526232233477697c4;6ab33433: cpio: symlink failed - Inappropriate ioctl for device
+error: httpd-core-2.4.62-13.el9_8.6.x86_64: install failed
+
+  Installing       : libtalloc-2.4.3-1.el9.x86_64                         22/48 
+  Installing       : sscg-4.0.3-2.el9.x86_64                              23/48 
+  Installing       : libseccomp-2.5.2-2.el9.x86_64                        24/48 
+  Installing       : kmod-libs-28-11.el9.x86_64                           25/48 
+  Installing       : dbus-1:1.12.20-8.el9.x86_64                          26/48 
+  Installing       : systemd-pam-252-67.el9_8.6.rocky.0.1.x86_64          27/48 
+  Installing       : systemd-252-67.el9_8.6.rocky.0.1.x86_64              28/48 
+  Installing       : dbus-common-1:1.12.20-8.el9.noarch                   29/48 
+  Installing       : dbus-broker-28-9.el9_8.x86_64                        30/48 
+  Installing       : mod_http2-2.0.26-6.el9_8.2.x86_64                    31/48 
+  Installing       : httpd-2.4.62-13.el9_8.6.x86_64                       32/48 
+  Installing       : mod_ssl-1:2.4.62-13.el9_8.6.x86_64                   33/48 
+warning: user apache does not exist - using root
+
+  Installing       : procps-ng-3.3.17-14.el9.x86_64                       34/48Error unpacking rpm package procps-ng-3.3.17-14.el9.x86_64
+ 
+  Upgrading        : less-590-6.el9.x86_64                                35/48 
+error: unpacking of archive failed on file /usr/lib/.build-id/3a/c19a636683cdb2788ae48f3c51a65eb66ce079;6ab33433: cpio: symlink failed - Inappropriate ioctl for device
+error: procps-ng-3.3.17-14.el9.x86_64: install failed
+
+  Upgrading        : findutils-1:4.8.0-7.el9.x86_64                       36/48 
+  Installing       : bash-completion-1:2.11-5.el9.noarch                  37/48 
+  Cleanup          : util-linux-core-2.37.4-15.el9.x86_64                 38/48 
+error: util-linux-2.37.4-15.el9.x86_64: erase skipped
+
+  Cleanup          : libfdisk-2.37.4-15.el9.x86_64                        39/48 
+  Cleanup          : libmount-2.37.4-15.el9.x86_64                        40/48 
+  Cleanup          : libblkid-2.37.4-15.el9.x86_64                        41/48 
+  Cleanup          : libuuid-2.37.4-15.el9.x86_64                         42/48 
+  Cleanup          : libsmartcols-2.37.4-15.el9.x86_64                    43/48 
+  Cleanup          : systemd-libs-252-18.el9.x86_64                       44/48 
+  Cleanup          : libacl-2.3.1-3.el9.x86_64                            45/48 
+  Cleanup          : less-590-2.el9_2.x86_64                              46/48 
+  Cleanup          : findutils-1:4.8.0-6.el9.x86_64                       47/48
