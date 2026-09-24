@@ -74,6 +74,57 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# Register session Ollama as an OpenCode provider. The workbench reads custom
+# providers from the opencode.json it manages under
+#   $XDG_DATA_HOME/com.ai4s.workbench/runtime/xdg-config/opencode/
+# (first-class, removable in the UI). Merge our provider in — preserving any
+# settings the app already wrote — so Models shows "Ollama (session)".
+# The launcher re-runs this ~20s after the window maps in case the app
+# regenerated the file on first start.
+# ---------------------------------------------------------------------------
+cat > "$PWD/seed-opencode-provider.py" <<'PYEOF'
+import json, os, sys
+cfg_path, base_url, tags_path = sys.argv[1], sys.argv[2], sys.argv[3]
+try:
+    cfg = json.load(open(cfg_path))
+except Exception:
+    cfg = {"$schema": "https://opencode.ai/config.json"}
+try:
+    models = [m["name"] for m in json.load(open(tags_path)).get("models", [])]
+except Exception:
+    models = []
+prov = cfg.setdefault("provider", {})
+prov["ollama"] = {
+    "npm": "@ai-sdk/openai-compatible",
+    "name": "Ollama (session)",
+    "options": {"baseURL": base_url + "/v1"},
+    "models": {m: {"name": m} for m in models},
+}
+if models and "model" not in cfg:
+    cfg["model"] = "ollama/" + models[0]
+os.makedirs(os.path.dirname(cfg_path), exist_ok=True)
+json.dump(cfg, open(cfg_path, "w"), indent=2)
+PYEOF
+
+OC_CFG="$XDG_DATA_HOME/com.ai4s.workbench/runtime/xdg-config/opencode/opencode.json"
+export OC_CFG
+if [ -n "${OLLAMA_HOST:-}" ] && curl -sf "http://${OLLAMA_HOST}/api/tags" > "$PWD/.otags.json" 2>/dev/null; then
+    python3 "$PWD/seed-opencode-provider.py" "$OC_CFG" "$OLLAMA_BASE_URL" "$PWD/.otags.json" \
+        && echo "$(date): Ollama registered in opencode config" \
+        || echo "$(date): WARN: provider seed failed (non-fatal)"
+fi
+
+# The workbench writes session workspaces under ~/Documents/OpenScience
+# (NFS home) — redirect to the scratch app store (rule.md: no NFS state).
+OSD_DOCS="$HOME/Documents/OpenScience"
+if [ -d "$OSD_DOCS" ] && [ ! -L "$OSD_DOCS" ]; then
+    mkdir -p "$APP_ROOT/OpenScience"
+    cp -a "$OSD_DOCS/." "$APP_ROOT/OpenScience/" && rm -rf "$OSD_DOCS"
+fi
+mkdir -p "$APP_ROOT/OpenScience" "$HOME/Documents"
+ln -sfn "$APP_ROOT/OpenScience" "$OSD_DOCS"
+
+# ---------------------------------------------------------------------------
 # Foreground launcher — the desktop script execs APP_LAUNCHER.
 # ---------------------------------------------------------------------------
 cat > "$PWD/openscience-launch.sh" <<LAUNCHEOF
@@ -103,6 +154,12 @@ fi
     sleep 0.5
   done
   echo -e "T4_timeout\t\$(ts)" >> "$PWD/timing.tsv" ) &
+# Re-seed the provider after the app's first-run config write settles —
+# opencode hot-reloads opencode.json, so the Ollama provider appears live.
+[ -n "${OLLAMA_HOST:-}" ] && ( sleep 20
+  curl -sf "http://$OLLAMA_HOST/api/tags" > "$PWD/.otags.json" 2>/dev/null && \
+  python3 "$PWD/seed-opencode-provider.py" "${OC_CFG:?}" "$OLLAMA_BASE_URL" "$PWD/.otags.json" \
+    && echo "\$(date): provider re-seeded post-launch" ) &
 echo -e "T3_app_launch\t\$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
 exec ai4s-workbench
 LAUNCHEOF
