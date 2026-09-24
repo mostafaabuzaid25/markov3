@@ -5,7 +5,10 @@ set -euo pipefail
 SESSION_DIR="$PWD"
 cd "${HOME}"
 export APP_NAME="cvat"
-export APP_STORE="/scratch/markov3/users/${USER}/apps/cvat"
+# USER is 'django' — baked into the cvat-server docker ENV; resolve the real
+# user for the scratch path.
+export OOD_USER="$(id -un)"
+export APP_STORE="/scratch/markov3/users/${OOD_USER}/apps/cvat"
 export APP_HEALTH_URL="/"
 # cvat cold start is long: initdb + migrations + collectstatic + workers.
 export APP_HEALTH_TIMEOUT=900
@@ -22,6 +25,12 @@ APACHE_CONF="$SESSION_DIR/apache-app.conf"
 cat > "$APACHE_CONF" <<APPCONF
 LoadModule substitute_module modules/mod_substitute.so
 LoadModule filter_module modules/mod_filter.so
+# The template's "ProxyPreserveHost On" + RewriteRule[P] emits a duplicated
+# Host ("h, h") which django rejects as malformed. Off -> single Host from the
+# proxy target. X-Forwarded-Proto is unset so django sees a plain HTTP request
+# and skips strict Origin CSRF checks (browser Origin != backend host).
+ProxyPreserveHost Off
+RequestHeader unset X-Forwarded-Proto
 <Location "/">
     RequestHeader unset Accept-Encoding
     AddOutputFilterByType SUBSTITUTE text/html
@@ -30,5 +39,6 @@ LoadModule filter_module modules/mod_filter.so
 APPCONF
 export APACHE_EXTRA_CONF="$APACHE_CONF"
 
-export APP_BACKEND_CMD="/opt/app/start-backend.sh"
+chmod +x "$SESSION_DIR/start-backend.sh" 2>/dev/null || true
+export APP_BACKEND_CMD="$SESSION_DIR/start-backend.sh"
 exec /opt/ood/bin/start-web.sh
