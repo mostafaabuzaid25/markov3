@@ -68,6 +68,10 @@ galaxy:
   enable_tool_shed_check: false
   require_login: false
   session_duration: 0
+  # Served under the OOD /node/<host>/<port> path — PROXY_STRIP_PREFIX=0
+  # keeps the prefix on the wire so galaxy both routes and emits URLs
+  # under it (absolute /static/... links would otherwise 404 → blank page).
+  galaxy_url_prefix: "/node/${host}/${port}"
 YML
 export GALAXY_CONFIG_FILE="$APP_STORE/config/galaxy.yml"
 export GALAXY_ROOT_DIR="$GX"

@@ -4,6 +4,10 @@
 export host=$(hostname)
 export port=$(find_port "${host}")
 export OOD_PORT="$port"
+# Galaxy mounts itself under the OOD path (url_prefix=/node/<h>/<p>) so
+# its absolute asset/API URLs stay valid through the portal — the proxy
+# must pass the prefix through instead of stripping it.
+export PROXY_STRIP_PREFIX=0
 export TLS_PORT=$(find_port "${host}")
 export BACKEND_PORT=$(find_port "${host}")
 while [ "$TLS_PORT" = "$port" ]; do TLS_PORT=$(find_port "${host}"); done
