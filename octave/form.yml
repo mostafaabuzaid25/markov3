@@ -44,6 +44,7 @@ form:
   - bc_num_hours
   - num_cores
   - num_mem
+  - num_gpu
   - bc_vnc_resolution
   - bc_email_on_started
 submit: "submit.yml.erb"
