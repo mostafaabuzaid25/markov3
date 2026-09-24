@@ -1,0 +1,41 @@
+<%
+    slurm_args = [ "-c", "#{num_cores}", "--mem", "#{num_mem}gb" ]
+    # cvat.sif — dedicated SIF bundling cvat server + postgres + redis +
+    # kvrocks + opa + UI statics; needs --writable-tmpfs (supervisord,
+    # nginx and django write under /var, /run, /home/django, /tmp).
+    image = "/scratch/markov3/users/mxa1026/containers/sif/cvat.sif"
+%>
+---
+script:
+  queue_name: <%= type_partition %>
+  job_environment:
+    SBATCH_EXPORT: "ALL"
+  native:
+    <%- slurm_args.each do |arg| %>
+    - "<%= arg %>"
+    <%- end %>
+    - "--time=0-<%= bc_num_hours.blank? ? 1 : bc_num_hours.to_i %>"
+batch_connect:
+  template: "basic"
+  script_wrapper: |
+    cat << "CTRSCRIPT" > container.sh
+    # # # # # # # # # # # # #
+    #
+    # START: RUNS IN CONTAINER
+    #
+    export XDG_RUNTIME_DIR=$TMPDIR
+    export host="${host}"
+    export port="${port}"
+    export PORT="${port}"
+    %s
+    #
+    # END: RUNS IN CONTAINER
+    # # # # # # # # # # # # #
+    CTRSCRIPT
+
+    # Session dir + home + scratch + tmp for the persistent stores.
+    APPTAINER_BIND="$PWD,$HOME,/scratch,$TMPDIR"
+    export APPTAINER_BIND
+    export APPTAINERENV_SESSION_STAGED_DIR="$PWD"
+
+    /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/bin/apptainer exec --writable-tmpfs <%= image %> /bin/bash container.sh

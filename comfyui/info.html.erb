@@ -1,0 +1,13 @@
+<% log_path = output_file rescue session.staged_root.join("output.log") %>
+
+<div class="card mt-3">
+  <div class="card-body">
+    <h5 class="card-title">ComfyUI</h5>
+    <p class="card-text">ComfyUI workspace. Models, outputs, and HF cache persist under <code>/scratch/markov3/users/$USER/apps/comfyui</code>. GPU recommended.</p>
+    <% if File.exist?(log_path) %>
+      <pre class="bg-light p-2 border" style="max-height: 300px; overflow: auto; font-size: 0.8rem; white-space: pre-wrap; word-break: break-word;"><%= File.read(log_path) %></pre>
+    <% else %>
+      <p class="text-muted mb-0">No output log yet.</p>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,8 @@
+---
+name: "ComfyUI"
+category: Interactive Apps
+subcategory: AI
+role: batch_connect
+description: |
+  ComfyUI — node-based interface for Stable Diffusion and image/video
+  generation workflows. Models, outputs, and HF cache persist on scratch.

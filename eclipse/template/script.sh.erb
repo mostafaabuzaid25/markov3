@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+
+# Clean the environment
+module purge 2>/dev/null || true
+
+# Set working directory to home directory
+cd "${HOME}"
+
+#
+# Launch Xfce Window Manager and Panel
+#
+(
+  export SEND_256_COLORS_TO_REMOTE=1
+  export XDG_CONFIG_HOME="<%= session.staged_root.join("config") %>"
+  export XDG_DATA_HOME="<%= session.staged_root.join("share") %>"
+  export XDG_CACHE_HOME="$(mktemp -d)"
+  module restore
+  set -x
+  xfwm4 --compositor=off --sm-client-disable &
+  xfsettingsd --sm-client-disable
+) &
+
+# Kiosk session: no xfce4-panel/xfdesktop/appfinder — the app IS the
+# session; when it exits the session ends. Remove shortcuts that could
+# launch other applications (Alt+F2 appfinder, terminal bindings).
+(
+  sleep 4
+  xfconf-query -c xfce4-keyboard-shortcuts -l -v 2>/dev/null \
+    | awk '/\/custom\// && $2 ~ /xfce4-popup|terminal|xterm|appfinder|exo-open/ {print $1}' \
+    | while read -r prop; do
+        xfconf-query -c xfce4-keyboard-shortcuts -p "$prop" -r -R 2>/dev/null
+      done
+) &
+
+#
+# Persistent app state on scratch (rule.md §2.0) — real dirs on scratch,
+# symlinks at the app's conventional $HOME locations.
+#
+APP_STORE="/scratch/markov3/users/${USER}/apps/eclipse"
+mkdir -p "$APP_STORE"
+
+#
+# Start Eclipse IDE
+#
+set -x
+export JAVA_HOME=/opt/java
+export PATH=/opt/java/bin:$PATH
+mkdir -p "$APP_STORE/eclipse-config"
+/opt/eclipse/eclipse -configuration "$APP_STORE/eclipse-config" &
+APP_PID=$!
+(
+  while true; do  # session-lifetime: wrapper scripts can exec/fork, killing $APP_PID
+    pgrep -x xfwm4 >/dev/null 2>&1 || xfwm4 --compositor=off >/dev/null 2>&1 &
+    while read -r wid _desk _x _y w _rest; do
+      case "$w" in ''|*[!0-9]*) continue;; esac
+      [ "$w" -lt 400 ] && continue
+      wmctrl -i -r "$wid" -b add,maximized_vert,maximized_horz 2>/dev/null
+    done < <(wmctrl -lG 2>/dev/null)
+    sleep 1
+  done
+) &
+wait "$APP_PID"

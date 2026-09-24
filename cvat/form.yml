@@ -1,0 +1,44 @@
+---
+cluster: "markov3"
+form:
+  - bc_account
+  - type_partition
+  - bc_num_hours
+  - num_cores
+  - num_mem
+attributes:
+  bc_account:
+    label: "Account"
+    help: "Slurm account"
+    value: "arc_staff"
+    widget: "hidden_field"
+  type_partition:
+    label: "Partition"
+    help: "CVAT is CPU-only; pick markov_cpu."
+    widget: "select"
+    options:
+      - [ "markov_cpu", "markov_cpu" ]
+    value: "markov_cpu"
+    cacheable: false
+  bc_num_hours:
+    label: "Number of hours"
+    widget: "number_field"
+    value: 4
+    min: 1
+    max: 24
+    step: 1
+    help: "Session walltime."
+  num_cores:
+    label: "CPU cores"
+    widget: "number_field"
+    value: 8
+    min: 4
+    max: 32
+    step: 1
+  num_mem:
+    label: "Memory (GB)"
+    widget: "number_field"
+    value: 32
+    min: 16
+    max: 128
+    step: 4

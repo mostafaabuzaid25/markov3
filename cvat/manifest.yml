@@ -1,0 +1,9 @@
+---
+name: CVAT
+category: Interactive Apps
+subcategory: Apps
+role: batch_connect
+description: >-
+  Computer Vision Annotation Tool — bundled server, workers, PostgreSQL,
+  Redis, Kvrocks and OPA in one session. State persists on scratch.
+icon: "fas fa-tags"

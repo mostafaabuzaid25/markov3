@@ -1,0 +1,7 @@
+---
+name: "CLion"
+category: Interactive Apps
+subcategory: Development
+role: batch_connect
+description: |
+  CLion 2025.2 — C/C++ IDE, in a remote desktop session on the cluster.

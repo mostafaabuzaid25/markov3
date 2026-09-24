@@ -1,0 +1,91 @@
+<%
+    # Pack slurm args into array for easier enumeration in template
+    slurm_args = [ "-c", "#{num_cores}", "--mem", "#{num_mem}gb" ]
+    if Integer(num_gpu) > 0
+      slurm_args += [ "--gpus-per-node", "#{num_gpu}" ]
+    end
+
+    # Dedicated app image (rule.md)
+    image = "/scratch/markov3/users/mxa1026/containers/sif/nsightsystems.sif"
+
+    # Set --nv flag depending on request of GPUs
+    nv_flag = ""
+    if Integer(num_gpu) > 0
+        nv_flag = "--nv"
+    end
+%>
+
+script:
+  queue_name: <%= type_partition %>
+  job_environment:
+    SBATCH_EXPORT: "ALL"
+  native:
+    <%- slurm_args.each do |arg| %>
+    - "<%= arg %>"
+    <%- end %>
+    - "--time=0-<%= bc_num_hours.blank? ? 1 : bc_num_hours.to_i %>"
+
+batch_connect:
+  template: "vnc"
+  websockify_cmd: '/usr/bin/websockify'
+  script_wrapper: |
+    cat << "CTRSCRIPT" > container.sh
+    # # # # # # # # # # # # #
+    #
+    # START: RUNS IN CONTAINER
+    # From here to the closing comment, these bash statements
+    # are run inside the container
+    #
+    export PATH="$PATH:/opt/TurboVNC/bin:/usr/local/ha/extbin"
+    export XDG_RUNTIME_DIR=$TMPDIR
+    export LD_LIBRARY_PATH="$LD_LIBRARY_PATH:/opt/libjpeg-turbo/lib64"
+
+    # Unset these inside the container to make running singularity
+    # inside the container mimic running it on the native OS
+    unset APPTAINER_BIND
+
+    mkdir -p $TMPDIR/.singularity/cache
+    export APPTAINER_CACHEDIR=$TMPDIR/.singularity/cache
+
+    # This defines the slurm user and group in the container so
+    # slurm commands will work
+    echo "slurm:x:975" >> /etc/group
+    echo "slurm:x:975:975::/etc/slurm:/bin/false" >> /etc/passwd
+    %s
+    #
+    # END: RUNS IN CONTAINER
+    # After this comment, the bash statements run on the host OS
+    #
+    # # # # # # # # # # # # #
+    CTRSCRIPT
+
+    # Basic paths we need to bind into the container for functionality
+    APPTAINER_BIND="$HOME,/run,/scratch,/mnt/vstor,/var/lib/sss/pipes/,/etc/pam.d/system-auth,$TMPDIR,$TMPDIR/log:/var/log"
+    # The SIF is read-only, but dbus/xfconf need a valid
+    # /etc/machine-id inside the container — generate a
+    # per-session one on the host and bind-mount it in.
+    tr -d '-' < /proc/sys/kernel/random/uuid > "$PWD/machine-id"
+    APPTAINER_BIND="$APPTAINER_BIND,$PWD/machine-id:/etc/machine-id"
+
+    # Slurm files/paths we need to bind so job control works from Desktop terminal
+    SLURM_DIRS="/etc/slurm,/var/run/munge,/usr/lib64/slurm"
+    SLURM_COMMANDS="/usr/bin/squeue,/usr/bin/sbatch,/usr/bin/sinfo,/usr/bin/sacct,/usr/bin/sdiag,/usr/bin/sprio,/usr/bin/scontrol"
+    SLURM_LIBS=`find /usr/lib64/ -type f -name "libreadline*" -or -name "libhistory*" -or -name "libtinfo*" -or -name "libmunge*" | tr '\n' ','`
+    APPTAINER_BIND="$APPTAINER_BIND,$SLURM_DIRS,$SLURM_COMMANDS,$SLURM_LIBS"
+
+    # Libraries and commands we need to bind into container to support GPU/Nvidia functionality
+    <% if Integer(num_gpu) > 0 %>
+    NVIDIA_DRIVERS=`find  /usr/lib64/ -type f -name "libnv*" -or -name "libcuda*" | tr '\n' ','`
+    NVIDIA_COMMANDS=`find /usr/bin/ -type f -name "nvidia*" | tr '\n' ','`
+    APPTAINER_BIND="$APPTAINER_BIND,$NVIDIA_DRIVERS,$NVIDIA_COMMANDS"
+    <% end %>
+
+    # Without exporting this variable here, the SIngularity command
+    # below does not bind the file paths. We unset the variable
+    # in the script that runs inside the container.
+    export APPTAINER_BIND
+
+    # Create the log directory we will bind
+    mkdir $TMPDIR/log
+
+    /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/bin/apptainer exec <%= nv_flag %> <%= image %> /bin/bash container.sh

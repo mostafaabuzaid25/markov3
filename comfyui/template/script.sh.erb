@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# comfyui — dedicated SIF runtime. No installs at launch: everything baked.
+# Chain: ComfyUI (loopback) <- Apache TLS <- OOD proxy <- browser.
+set -euo pipefail
+SESSION_DIR="$PWD"
+cd "${HOME}"
+export APP_NAME="comfyui"
+export APP_STORE="/scratch/markov3/users/${USER}/apps/comfyui"
+export APP_HEALTH_URL="/"
+export APP_HEALTH_TIMEOUT=300
+
+mkdir -p "$APP_STORE"
+
+# OOD prefix shim — the ComfyUI SPA fetches /api, /ws, /view, /upload…
+# as absolute paths which escape /rnode/<h>/<p>. The shim (fetch/XHR/
+# EventSource/WebSocket/Worker + element src/href patcher) is injected
+# INLINE into index.html via mod_substitute — the template's catch-all
+# proxy rewrite would eat any externally-aliased shim URL.
+SHIM=$(awk 'BEGIN{c=0} /\/\*/{c=1} !c&&NF{print} /\*\//{c=0}' "$SESSION_DIR/rootpath-shim.js" \
+       | tr '\n' ' ' | tr -s ' ' \
+       | sed "s|__PREFIX__|/rnode/${host}/${port}|g")
+APACHE_CONF="$SESSION_DIR/apache-app.conf"
+cat > "$APACHE_CONF" <<APPCONF
+LoadModule substitute_module modules/mod_substitute.so
+LoadModule filter_module modules/mod_filter.so
+<Location "/">
+    RequestHeader unset Accept-Encoding
+    AddOutputFilterByType SUBSTITUTE text/html
+    Substitute "s#</head>#<script>${SHIM}</script></head>#n"
+</Location>
+APPCONF
+export APACHE_EXTRA_CONF="$APACHE_CONF"
+
+chmod +x "$SESSION_DIR/start-backend.sh" 2>/dev/null || true
+export APP_BACKEND_CMD="$SESSION_DIR/start-backend.sh"
+exec /opt/ood/bin/start-web.sh

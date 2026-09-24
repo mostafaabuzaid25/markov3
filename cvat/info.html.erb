@@ -1,0 +1,9 @@
+<p>CVAT bundles its full service set (PostgreSQL, Redis, Kvrocks, OPA,
+server + workers + UI) inside one containerized session.</p>
+<ul>
+  <li>First launch initializes the database — allow a few minutes.</li>
+  <li>Admin user: your cluster username; password is written to
+      <code>/scratch/markov3/users/$USER/apps/cvat/.admin-created</code>.</li>
+  <li>Projects, tasks, media and DB persist under
+      <code>apps/cvat</code> on scratch.</li>
+</ul>

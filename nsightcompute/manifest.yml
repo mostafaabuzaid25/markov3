@@ -1,0 +1,7 @@
+---
+name: "Nsight Compute"
+category: Interactive Apps
+subcategory: Development
+role: batch_connect
+description: |
+  NVIDIA Nsight Compute 2025.4 — kernel profiler UI (the Visual Profiler successor for kernel analysis). GPU recommended for profiling; CPU sessions can view saved reports.

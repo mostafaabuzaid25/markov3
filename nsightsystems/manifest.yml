@@ -1,0 +1,7 @@
+---
+name: "Nsight Systems"
+category: Interactive Apps
+subcategory: Development
+role: batch_connect
+description: |
+  NVIDIA Nsight Systems 2025.6 — system-wide trace profiler (the Visual Profiler successor for timeline analysis). GPU recommended for live capture; CPU sessions can view saved reports.

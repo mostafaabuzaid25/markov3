@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# cvat — dedicated SIF bundling server + workers + pg + redis + kvrocks + opa.
+# Chain: frontend httpd (SPA + API proxy, loopback) <- Apache TLS <- OOD proxy.
+set -euo pipefail
+SESSION_DIR="$PWD"
+cd "${HOME}"
+export APP_NAME="cvat"
+export APP_STORE="/scratch/markov3/users/${USER}/apps/cvat"
+export APP_HEALTH_URL="/"
+# cvat cold start is long: initdb + migrations + collectstatic + workers.
+export APP_HEALTH_TIMEOUT=900
+
+mkdir -p "$APP_STORE"
+
+# OOD prefix shim — the CVAT SPA fetches /api, /git, /documentation… as
+# absolute paths which escape /rnode/<h>/<p>. Injected INLINE into
+# index.html via mod_substitute (see fiftyone for the same pattern).
+SHIM=$(awk 'BEGIN{c=0} /\/\*/{c=1} !c&&NF{print} /\*\//{c=0}' "$SESSION_DIR/rootpath-shim.js" \
+       | tr '\n' ' ' | tr -s ' ' \
+       | sed "s|__PREFIX__|/rnode/${host}/${port}|g")
+APACHE_CONF="$SESSION_DIR/apache-app.conf"
+cat > "$APACHE_CONF" <<APPCONF
+LoadModule substitute_module modules/mod_substitute.so
+LoadModule filter_module modules/mod_filter.so
+<Location "/">
+    RequestHeader unset Accept-Encoding
+    AddOutputFilterByType SUBSTITUTE text/html
+    Substitute "s#</head>#<script>${SHIM}</script></head>#n"
+</Location>
+APPCONF
+export APACHE_EXTRA_CONF="$APACHE_CONF"
+
+export APP_BACKEND_CMD="/opt/app/start-backend.sh"
+exec /opt/ood/bin/start-web.sh

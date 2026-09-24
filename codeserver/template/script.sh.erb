@@ -13,4 +13,8 @@ export APP_BACKEND_CMD="/opt/app/start-backend.sh"
 export SESSION_ID="<%= session.id %>"
 export PASSWORD="${password}"
 export CS_WORKDIR="<%= context.working_dir %>"
+# DVC client (shared py311 env on scratch — shim picks a matching
+# interpreter; env built inside the datasci py311 userspace)
+export PATH="/scratch/markov3/users/dvc-runtime/bin:${PATH}"
+
 exec /opt/ood/bin/start-web.sh

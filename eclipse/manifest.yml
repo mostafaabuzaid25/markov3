@@ -1,0 +1,7 @@
+---
+name: "Eclipse IDE"
+category: Interactive Apps
+subcategory: Development
+role: batch_connect
+description: |
+  Eclipse IDE for Java development (2025-09), in a remote desktop session on the cluster.

@@ -1,0 +1,7 @@
+---
+name: "PyCharm"
+category: Interactive Apps
+subcategory: Development
+role: batch_connect
+description: |
+  PyCharm Community 2025.2 — Python IDE, in a remote desktop session on the cluster.

@@ -1,0 +1,7 @@
+---
+name: "Apache NetBeans"
+category: Interactive Apps
+subcategory: Development
+role: batch_connect
+description: |
+  Apache NetBeans 31 IDE, in a remote desktop session on the cluster.

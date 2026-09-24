@@ -1,0 +1,8 @@
+---
+name: "FiftyOne"
+category: Interactive Apps
+subcategory: Machine Learning
+role: batch_connect
+description: |
+  FiftyOne (Voxel51) — visualize, curate, and evaluate image/video
+  datasets and model outputs. Per-user MongoDB-backed store on scratch.

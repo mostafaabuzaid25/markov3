@@ -13,4 +13,8 @@ export APP_BACKEND_CMD="/opt/app/start-backend.sh"
 export CONFIG_FILE
 export SERVER_TYPE="<%= context.jupyter_server_type rescue "lab" %>"
 export PROXY_STRIP_PREFIX=0
+# DVC client (py312 env built inside this image's /opt/jvenv
+# userspace — shebangs resolve in-session)
+export PATH="/scratch/markov3/users/dvc-runtime/env312/bin:${PATH}"
+
 exec /opt/ood/bin/start-web.sh
