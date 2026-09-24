@@ -1,0 +1,7 @@
+---
+name: "Open Science"
+category: Interactive Apps
+subcategory: AI
+role: batch_connect
+description: |
+  Open Science Desktop — local-first, model-agnostic AI research workbench (Tauri + MCP + agent skills).

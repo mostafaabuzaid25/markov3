@@ -1,0 +1,7 @@
+---
+name: "GNU Octave"
+category: Interactive Apps
+subcategory: Scientific Applications
+role: batch_connect
+description: |
+  GNU Octave — MATLAB-compatible numerical computing with a Qt GUI.

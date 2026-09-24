@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+ts(){ date +%s%3N; }
+echo -e "T2_container_start\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
+set -uo pipefail
+export PS1='[\u@\h \W]\$ '
+
+APP_ROOT="/scratch/markov3/users/${USER}/apps/octave"
+mkdir -p "$APP_ROOT" "$APP_ROOT/logs"
+export XDG_CONFIG_HOME="$APP_ROOT/xdg-config"
+export XDG_CACHE_HOME="$APP_ROOT/xdg-cache"
+export XDG_DATA_HOME="$APP_ROOT/xdg-data"
+mkdir -p "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME" "$XDG_DATA_HOME"
+
+echo "=== GNU Octave session ==="
+echo "Compute node : $(hostname)"
+echo "Slurm job    : ${SLURM_JOB_ID:-none}"
+echo "Install root : $APP_ROOT"
+
+command -v octave >/dev/null 2>&1 \
+    || { echo "ERROR: octave not found in image — rebuild octave.sif"; exit 1; }
+echo "$(date): $(octave --version | head -1)"
+
+# Foreground launcher — the desktop script execs APP_LAUNCHER.
+cat > "$PWD/octave-launch.sh" <<LAUNCHEOF
+#!/usr/bin/env bash
+ts(){ date +%s%3N; }
+LOG="$APP_ROOT/logs/octave.log"
+exec >>"\$LOG" 2>&1
+echo "=== \$(date) GNU Octave launch ==="
+export XDG_CONFIG_HOME="$XDG_CONFIG_HOME"
+export XDG_CACHE_HOME="$XDG_CACHE_HOME"
+export XDG_DATA_HOME="$XDG_DATA_HOME"
+if [ -z "\${DISPLAY:-}" ]; then
+    echo "ERROR: DISPLAY not set — desktop not ready"; exit 1
+fi
+# GUI readiness: T4 when the Octave window is mapped
+( for i in \$(seq 1 480); do
+    wmctrl -l 2>/dev/null | grep -qi "octave" && \
+        { echo -e "T4_ready\t\$(ts)" >> "$PWD/timing.tsv"; exit 0; }
+    sleep 0.5
+  done
+  echo -e "T4_timeout\t\$(ts)" >> "$PWD/timing.tsv" ) &
+echo -e "T3_app_launch\t\$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
+exec octave --gui
+LAUNCHEOF
+chmod +x "$PWD/octave-launch.sh"
+export APP_LAUNCHER="$PWD/octave-launch.sh"
+echo "$(date): GNU Octave will run via ${APP_LAUNCHER}"
+
+cd "${HOME}"
+export SHELL="$(getent passwd $USER | cut -d: -f7)"
+SAFE_PATH=$(echo -n "$PATH" | tr : '\0' | grep -zvE ^"$HOME"'($|/)' | tr '\0' : | head -c -1)
+DESKTOP_SH="<%= session.staged_root.join("desktops", "#{context.desktop}.sh") %>"
+if [ ! -f "$DESKTOP_SH" ]; then
+    DESKTOP_SH=$(ls "$PWD"/desktops/*.sh 2>/dev/null | head -1)
+    echo "$(date): WARN: desktop '<%= context.desktop %>' not staged — falling back"
+fi
+echo "Launching desktop '<%= context.desktop %>'..."
+PATH="$SAFE_PATH" source "$DESKTOP_SH"
+echo "Desktop '<%= context.desktop %>' ended with $? status..."

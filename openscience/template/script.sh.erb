@@ -1,0 +1,123 @@
+#!/usr/bin/env bash
+ts(){ date +%s%3N; }
+echo -e "T2_container_start\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
+set -uo pipefail
+export PS1='[\u@\h \W]\$ '
+
+# ---------------------------------------------------------------------------
+# Persistent app store (rule.md layout)
+# ---------------------------------------------------------------------------
+APP_ROOT="/scratch/markov3/users/${USER}/apps/openscience"
+mkdir -p "$APP_ROOT" "$APP_ROOT/logs" "$APP_ROOT/bin" "$APP_ROOT/lib"
+export XDG_CONFIG_HOME="$APP_ROOT/xdg-config"
+export XDG_CACHE_HOME="$APP_ROOT/xdg-cache"
+export XDG_DATA_HOME="$APP_ROOT/xdg-data"
+mkdir -p "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME" "$XDG_DATA_HOME"
+
+echo "=== Open Science session ==="
+echo "Compute node : $(hostname)"
+echo "Slurm job    : ${SLURM_JOB_ID:-none}"
+echo "GPUs         : ${NUM_GPU:-0}"
+echo "Install root : $APP_ROOT"
+
+# Session cleanup: kill the per-session Ollama when the script exits.
+trap 'kill ${OLLAMA_PID:-} 2>/dev/null' EXIT
+
+# ---------------------------------------------------------------------------
+# Verify the baked binary resolves its libs before touching the desktop.
+# ---------------------------------------------------------------------------
+command -v ai4s-workbench >/dev/null 2>&1 \
+    || { echo "ERROR: ai4s-workbench not found in image — rebuild openscience.sif"; exit 1; }
+MISSING="$(ldd "$(command -v ai4s-workbench)" 2>/dev/null | awk '/not found/{print $1}' | sort -u | tr '\n' ' ')"
+[ -z "$MISSING" ] || { echo "ERROR: unresolved libs: $MISSING"; exit 1; }
+echo "$(date): dependency check OK — ai4s-workbench libs resolved"
+
+# ---------------------------------------------------------------------------
+# Session-local Ollama backend (rule.md: AI apps wire Ollama in).
+# The workbench's osd_core probes Ollama at the default endpoint; run ours
+# on 11434 when free so its probe collides with the live instance, else
+# fall back to the random before.sh port.
+# ---------------------------------------------------------------------------
+export PATH="$APP_ROOT/bin:$PATH"
+if ! command -v ollama >/dev/null 2>&1 && [ -d /scratch/markov3/users/ollama-runtime ]; then
+    ln -sfn /scratch/markov3/users/ollama-runtime/bin/ollama "$APP_ROOT/bin/ollama"
+    ln -sfn /scratch/markov3/users/ollama-runtime/lib/ollama "$APP_ROOT/lib/ollama"
+fi
+
+export OLLAMA_MODELS="/scratch/markov3/users/${USER}/ollama/models"
+mkdir -p "$OLLAMA_MODELS"
+if [ ! -f "$OLLAMA_MODELS/.preseeded" ] && [ -d /scratch/markov3/users/ollama-runtime/models ]; then
+    cp -asn /scratch/markov3/users/ollama-runtime/models/. "$OLLAMA_MODELS/" 2>/dev/null
+    touch "$OLLAMA_MODELS/.preseeded"
+fi
+
+if command -v ollama >/dev/null 2>&1; then
+    if (exec 3<>/dev/tcp/127.0.0.1/11434) 2>/dev/null; then
+        exec 3>&- 3<&-
+    else
+        OLLAMA_LOCAL_PORT=11434
+    fi
+    export OLLAMA_HOST="127.0.0.1:${OLLAMA_LOCAL_PORT:-11434}"
+    export OLLAMA_BASE_URL="http://${OLLAMA_HOST}"
+    export OLLAMA_KEEP_ALIVE="-1"
+    echo "$(date): Ollama backend: $OLLAMA_BASE_URL"
+    ollama serve & OLLAMA_PID=$!
+    for i in $(seq 1 60); do
+        curl -sf "http://${OLLAMA_HOST}/api/version" >/dev/null 2>&1 && break
+        sleep 2
+    done
+    curl -sf "http://${OLLAMA_HOST}/api/version" >/dev/null 2>&1 \
+        && echo "$(date): Ollama ready" \
+        || echo "$(date): WARN: Ollama not ready — workbench falls back to remote providers"
+else
+    echo "$(date): WARN: no ollama (image + /scratch runtime) — model-agnostic app continues without a local backend"
+fi
+
+# ---------------------------------------------------------------------------
+# Foreground launcher — the desktop script execs APP_LAUNCHER.
+# ---------------------------------------------------------------------------
+cat > "$PWD/openscience-launch.sh" <<LAUNCHEOF
+#!/usr/bin/env bash
+ts(){ date +%s%3N; }
+LOG="$APP_ROOT/logs/openscience.log"
+exec >>"\$LOG" 2>&1
+echo "=== \$(date) Open Science launch ==="
+export XDG_CONFIG_HOME="$XDG_CONFIG_HOME"
+export XDG_CACHE_HOME="$XDG_CACHE_HOME"
+export XDG_DATA_HOME="$XDG_DATA_HOME"
+export OLLAMA_HOST="${OLLAMA_HOST:-}"
+export OLLAMA_MODELS="$OLLAMA_MODELS"
+# WebKitGTK's DMABUF renderer requires GPU/GL — under VNC there is none
+# and the webview crashes. And on GPU nodes (--nv binds /dev/dri) WebKit
+# otherwise probes the NVIDIA card and renders a blank window — force
+# software GL for the UI. Ollama still uses the GPU via CUDA (unaffected).
+export WEBKIT_DISABLE_DMABUF_RENDERER=1
+export LIBGL_ALWAYS_SOFTWARE=1
+if [ -z "\${DISPLAY:-}" ]; then
+    echo "ERROR: DISPLAY not set — desktop not ready"; exit 1
+fi
+# GUI readiness: T4 when a workbench window is mapped
+( for i in \$(seq 1 480); do
+    wmctrl -l 2>/dev/null | grep -qi "science\|workbench\|ai4s" && \
+        { echo -e "T4_ready\t\$(ts)" >> "$PWD/timing.tsv"; exit 0; }
+    sleep 0.5
+  done
+  echo -e "T4_timeout\t\$(ts)" >> "$PWD/timing.tsv" ) &
+echo -e "T3_app_launch\t\$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
+exec ai4s-workbench
+LAUNCHEOF
+chmod +x "$PWD/openscience-launch.sh"
+export APP_LAUNCHER="$PWD/openscience-launch.sh"
+echo "$(date): Open Science will run via ${APP_LAUNCHER}"
+
+cd "${HOME}"
+export SHELL="$(getent passwd $USER | cut -d: -f7)"
+SAFE_PATH=$(echo -n "$PATH" | tr : '\0' | grep -zvE ^"$HOME"'($|/)' | tr '\0' : | head -c -1)
+DESKTOP_SH="<%= session.staged_root.join("desktops", "#{context.desktop}.sh") %>"
+if [ ! -f "$DESKTOP_SH" ]; then
+    DESKTOP_SH=$(ls "$PWD"/desktops/*.sh 2>/dev/null | head -1)
+    echo "$(date): WARN: desktop '<%= context.desktop %>' not staged — falling back"
+fi
+echo "Launching desktop '<%= context.desktop %>'..."
+PATH="$SAFE_PATH" source "$DESKTOP_SH"
+echo "Desktop '<%= context.desktop %>' ended with $? status..."

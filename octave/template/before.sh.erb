@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+
+# before.sh — vnc template: `port` is RESERVED for the Xvnc RFB port
+# (OOD assigns it before sourcing this). Nothing to reassign here.
+
+# Export the module function if it exists
+[[ $(type -t module) == "function" ]] && export -f module
+
+# TurboVNC refuses a symlinked ~/.vnc ("Wrong type or access mode") -
+# TigerVNC-era installs often link it to ~/.config/tigervnc. Fix in place.
+if [ -L "$HOME/.vnc" ]; then
+    tgt=$(readlink -f "$HOME/.vnc")
+    rm -f "$HOME/.vnc"
+    if [ -d "$tgt" ]; then mv "$tgt" "$HOME/.vnc"; else mkdir -p "$HOME/.vnc"; fi
+    chmod 700 "$HOME/.vnc"
+fi
+
+# Make sure the generated app script is executable for the wrapper.
+chmod +x "${PWD}/script.sh" 2>/dev/null || true

@@ -1,0 +1,58 @@
+---
+title: "Open Science"
+cluster: "markov3"
+description: |
+  Open Science Desktop — local-first, model-agnostic AI research workbench
+  (Tauri + MCP + agent skills), running in a remote desktop on a Markov3
+  compute node. A session-local Ollama backend starts alongside it so the
+  workbench's model probing finds local models automatically.
+attributes:
+  bc_account:
+    label: "Slurm Group (Lab Group)"
+    value: "arc_staff"
+  desktop:
+    value: "fedora-xfce"
+    widget: "hidden_field"
+  type_partition:
+    widget: select
+    value: "markov_cpu"
+    help: "Pick markov_gpu + ≥1 GPU to let the session Ollama backend run inference on the GPU."
+    options:
+      - [ "markov_cpu", "markov_cpu", data-set-num-gpu: 0]
+      - [ "markov_gpu", "markov_gpu", data-set-num-gpu: 1]
+  bc_num_hours:
+    label: "Session Duration (hours)"
+    widget: "number_field"
+    value: 4
+    min: 1
+    max: 60
+  num_cores:
+    label: "Number of CPU Cores"
+    widget: "number_field"
+    value: 4
+    min: 2
+    max: 64
+  num_mem:
+    label: "Memory (GB)"
+    widget: "number_field"
+    value: 16
+    min: 4
+    max: 256
+  num_gpu:
+    label: "GPUs (for Ollama backend)"
+    widget: "number_field"
+    value: 0
+    min: 0
+    max: 8
+form:
+  - bc_vnc_idle
+  - bc_account
+  - type_partition
+  - desktop
+  - bc_num_hours
+  - num_cores
+  - num_mem
+  - num_gpu
+  - bc_vnc_resolution
+  - bc_email_on_started
+submit: "submit.yml.erb"
