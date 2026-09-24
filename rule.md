@@ -463,6 +463,14 @@ Hard-won build rules:
   fails the whole build on `cannot stat` (galaxy-runtime test/doc
   links, vllm-runtime's `env/bin/python`). Audit before building:
   `find -L <src> -type l`.
+- **`%files <dir> /` lands the dir at `/root/`** — the destination is
+  the *parent*, so to merge a payload tree at FHS paths stage it under
+  `/opt/<app>-root` and `cp -a /opt/<app>-root/. /` in `%post`
+  (openscience def). Same pattern as `payload/apache/root`.
+- **A `%files` copy into `/tmp` does not survive into `%post`** — the
+  build mounts a tmpfs over `/tmp` before `%post` runs, so `rpm2cpio
+  /tmp/x.rpm` fails with "No such file". Pre-extract archives into the
+  sources tree on the host and `%files` the extracted root.
 - **Build-host sanity checks must be device-agnostic** — `vllm
   --version` infers GPU device type and fails on CPU-only build nodes;
   use `python -c 'import vllm'` instead. Same for any CLI that probes

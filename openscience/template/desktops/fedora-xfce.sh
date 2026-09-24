@@ -1,4 +1,4 @@
-# Kiosk session for ChatOSS — xfwm4 + xfsettingsd only, no panel/desktop/
+# Kiosk session for Open Science — xfwm4 + xfsettingsd only, no panel/desktop/
 # session manager (menus, launchers, appfinder = escape vectors). The app
 # runs in the foreground under `wait`; closing it ends the session.
 

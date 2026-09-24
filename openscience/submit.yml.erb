@@ -74,9 +74,10 @@ batch_connect:
     CTRSCRIPT
 
     # Basic paths we need to bind into the container for functionality.
-    # No /usr/local bind (rule.md): everything ChatOSS needs is in the
-    # image — TurboVNC /opt/TurboVNC, websockify, xfwm4, chat-oss — and
-    # Ollama is staged from /scratch, not the host tree.
+    # No /usr/local bind (rule.md): everything Open Science needs is in
+    # the image — TurboVNC /opt/TurboVNC, websockify, xfwm4,
+    # ai4s-workbench — and Ollama is staged from /scratch, not the host
+    # tree.
     APPTAINER_BIND="$HOME,/run,/scratch,/mnt/vstor,/var/lib/sss/pipes/,/etc/pam.d/system-auth,$TMPDIR,$TMPDIR/log:/var/log"
     # The SIF is read-only, but dbus/xfconf need a valid
     # /etc/machine-id inside the container — generate a
