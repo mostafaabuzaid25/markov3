@@ -1,7 +1,0 @@
----
-name: "Genome Browser"
-category: Interactive Apps
-subcategory: Bioinformatics
-role: batch_connect
-description: |
-  Genome Browser — JBrowse 2 linear genome view embedded in an app.

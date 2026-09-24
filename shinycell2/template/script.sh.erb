@@ -8,6 +8,6 @@ export APP_STORE="/scratch/markov3/users/${USER}/apps/shinycell2"
 export TIMING_TSV="$PWD/timing.tsv"
 export APP_HEALTH_URL="/"
 export APP_HEALTH_TIMEOUT=300
-export SC2_APP_DIR="<%= app_dir %>"
+export SC2_APP_DIR="<%= context.app_dir.to_s %>"
 export APP_BACKEND_CMD="/opt/app/start-backend.sh"
 exec /opt/ood/bin/start-web.sh
