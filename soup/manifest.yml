@@ -1,0 +1,8 @@
+---
+name: "Soup"
+category: Interactive Apps
+subcategory: AI
+role: batch_connect
+description: |
+  Soup — fine-tune LLMs from one YAML config. Web UI with training
+  dashboard, data explorer, and model chat (session Ollama wired in).

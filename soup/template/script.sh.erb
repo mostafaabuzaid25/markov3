@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# soup — dedicated SIF runtime. No installs at launch: everything baked.
+# Chain: app backend (loopback) <- Apache TLS <- OOD proxy <- browser.
+set -euo pipefail
+ts(){ date +%s%3N; }
+SESSION_DIR="$PWD"
+cd "${HOME}"
+export APP_NAME="soup"
+export APP_STORE="/scratch/markov3/users/${USER}/apps/soup"
+export TIMING_TSV="$SESSION_DIR/timing.tsv"
+export APP_HEALTH_URL="/"
+export APP_HEALTH_TIMEOUT=300
+
+mkdir -p "$APP_STORE/workspace" "$APP_STORE/hf"
+export HF_HUB_CACHE="$APP_STORE/hf"
+export HF_HOME="$APP_STORE/hf"
+
+# ---- Session-local Ollama (shared runtime on scratch, per-user model store) ----
+trap 'kill ${OLLAMA_PID:-} 2>/dev/null' EXIT
+APP_ROOT="$APP_STORE"
+mkdir -p "$APP_ROOT/bin" "$APP_ROOT/lib"
+export PATH="$APP_ROOT/bin:$PATH"
+if ! command -v ollama >/dev/null 2>&1 && [ -d /scratch/markov3/users/ollama-runtime ]; then
+    ln -sfn /scratch/markov3/users/ollama-runtime/bin/ollama "$APP_ROOT/bin/ollama"
+    ln -sfn /scratch/markov3/users/ollama-runtime/lib/ollama "$APP_ROOT/lib/ollama"
+fi
+export OLLAMA_MODELS="/scratch/markov3/users/${USER}/ollama/models"
+mkdir -p "$OLLAMA_MODELS"
+if [ ! -f "$OLLAMA_MODELS/.preseeded" ] && [ -d /scratch/markov3/users/ollama-runtime/models ]; then
+    cp -asn /scratch/markov3/users/ollama-runtime/models/. "$OLLAMA_MODELS/" 2>/dev/null
+    touch "$OLLAMA_MODELS/.preseeded"
+fi
+OLLAMA_LOCAL_PORT=""
+if command -v ollama >/dev/null 2>&1; then
+    if (exec 3<>/dev/tcp/127.0.0.1/11434) 2>/dev/null; then
+        exec 3>&- 3<&-
+    else
+        OLLAMA_LOCAL_PORT=11434
+    fi
+    export OLLAMA_HOST="127.0.0.1:${OLLAMA_LOCAL_PORT:-11434}"
+    export OLLAMA_BASE_URL="http://${OLLAMA_HOST}"
+    export OLLAMA_KEEP_ALIVE="-1"
+    echo "$(date): Ollama backend: $OLLAMA_BASE_URL"
+    ollama serve & OLLAMA_PID=$!
+    for i in $(seq 1 30); do
+        curl -sf "http://${OLLAMA_HOST}/api/version" >/dev/null 2>&1 && break
+        sleep 2
+    done
+    curl -sf "http://${OLLAMA_HOST}/api/version" >/dev/null 2>&1 \
+        && echo "$(date): Ollama ready" \
+        || echo "$(date): WARN: Ollama not ready — chat page needs an external endpoint"
+else
+    echo "$(date): WARN: no ollama (image + /scratch runtime) — chat page needs an external endpoint"
+fi
+
+# ---- Prefix rewrites for soup's hardcoded absolute paths ----
+# app.js uses `const API = ''` + `fetch('/api/...')` and index.html links
+# /static/* absolutely — all escape the /rnode/ prefix. mod_substitute
+# rewrites them on the way out; start-web.sh installs this as RUN/app.conf.
+APACHE_CONF="$SESSION_DIR/apache-app.conf"
+cat > "$APACHE_CONF" <<APPCONF
+LoadModule substitute_module modules/mod_substitute.so
+LoadModule filter_module modules/mod_filter.so
+<Location "/">
+    AddOutputFilterByType SUBSTITUTE text/html application/javascript
+    Substitute "s|\\"/static/|\\"/rnode/${host}/${port}/static/|n"
+    Substitute "s|'/static/|'/rnode/${host}/${port}/static/|n"
+    Substitute "s|const API = '';|const API = '/rnode/${host}/${port}';|n"
+    Substitute "s|fetch\\('/api/|fetch('/rnode/${host}/${port}/api/|n"
+    Substitute "s|value=\\"http://localhost:8000\\"|value=\\"http://${OLLAMA_HOST:-127.0.0.1:11434}\\"|n"
+</Location>
+APPCONF
+export APACHE_EXTRA_CONF="$APACHE_CONF"
+
+chmod +x "$SESSION_DIR/start-backend.sh" 2>/dev/null || true
+export APP_BACKEND_CMD="$SESSION_DIR/start-backend.sh"
+exec /opt/ood/bin/start-web.sh

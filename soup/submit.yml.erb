@@ -1,0 +1,56 @@
+<%
+    slurm_args = [ "-c", "#{num_cores}", "--mem", "#{num_mem}gb" ]
+    if Integer(num_gpu) > 0
+        slurm_args += [ "--gpus-per-node", "#{num_gpu}" ]
+    end
+    # soup.sif — dedicated SIF with the soup-cli[train,ui,data] env baked
+    # at /opt/envs/soup (env provisioned on scratch, injected via %files).
+    image = "/scratch/markov3/users/mxa1026/containers/sif/soup.sif"
+    nv_flag = Integer(num_gpu) > 0 ? "--nv" : ""
+%>
+---
+script:
+  queue_name: <%= type_partition %>
+  job_environment:
+    SBATCH_EXPORT: "ALL"
+  native:
+    <%- slurm_args.each do |arg| %>
+    - "<%= arg %>"
+    <%- end %>
+    - "--time=0-<%= bc_num_hours.blank? ? 1 : bc_num_hours.to_i %>"
+batch_connect:
+  template: "basic"
+  script_wrapper: |
+    # STARTUP-PERF T0: job script begins on compute node
+    echo -e "T0_wrapper_start	$(date +%%s%%3N)" >> "$PWD/timing.tsv"
+    cat << "CTRSCRIPT" > container.sh
+    # # # # # # # # # # # # #
+    #
+    # START: RUNS IN CONTAINER
+    #
+    export XDG_RUNTIME_DIR=$TMPDIR
+    export host="${host}"
+    export port="${port}"
+    export PORT="${port}"
+    %s
+    #
+    # END: RUNS IN CONTAINER
+    # # # # # # # # # # # # #
+    CTRSCRIPT
+
+    # Session dir + home + scratch + tmp for the persistent workspace,
+    # HF cache and shared ollama-runtime.
+    APPTAINER_BIND="$PWD,$HOME,/scratch,$TMPDIR"
+
+    # Libraries and commands to bind for GPU/Nvidia functionality
+    <% if Integer(num_gpu) > 0 %>
+    NVIDIA_DRIVERS=`find /usr/lib64/ -type f -name "libnv*" -or -name "libcuda*" | tr '\n' ','`
+    NVIDIA_COMMANDS=`find /usr/bin/ -type f -name "nvidia*" | tr '\n' ','`
+    APPTAINER_BIND="$APPTAINER_BIND,$NVIDIA_DRIVERS,$NVIDIA_COMMANDS"
+    <% end %>
+    export APPTAINER_BIND
+
+    export APPTAINERENV_SESSION_STAGED_DIR="$PWD"
+
+    echo -e "T1_singularity_invoke	$(date +%%s%%3N)" >> "$PWD/timing.tsv"
+    /mnt/vstor/CSE_MSE_RXF131/sdle-ondemand/apptainer/x86_64/bin/apptainer exec <%= nv_flag %> <%= image %> /bin/bash container.sh
