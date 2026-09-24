@@ -10,4 +10,8 @@ export TIMING_TSV="$PWD/timing.tsv"
 export APP_HEALTH_URL="/"
 export APP_HEALTH_TIMEOUT=300
 export APP_BACKEND_CMD="/opt/app/start-backend.sh"
+# Species DBs download lazily to DATAPATH/db/ on first selection — the baked
+# /opt/idep-db is read-only SIF, so point the app at the writable shared
+# runtime copy on scratch (same data113 tree the image was built from).
+export IDEP_DATABASE="/scratch/markov3/users/idep-runtime"
 exec /opt/ood/bin/start-web.sh
