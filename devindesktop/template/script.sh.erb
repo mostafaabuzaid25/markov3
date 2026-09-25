@@ -14,7 +14,7 @@ cd "${HOME}"
   export XDG_CONFIG_HOME="<%= session.staged_root.join("config") %>"
   export XDG_DATA_HOME="<%= session.staged_root.join("share") %>"
   export XDG_CACHE_HOME="$(mktemp -d)"
-  module restore
+  module restore 2>/dev/null || true
   set -x
   xfwm4 --compositor=off --sm-client-disable &
   xfsettingsd --sm-client-disable

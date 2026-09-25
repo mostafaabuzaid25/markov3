@@ -1,4 +1,4 @@
-<% log_path = output_file rescue session.staged_root.join("output.log") %>
+<% log_path = (output_file rescue nil) || session.staged_root.join("output.log") %>
 
 <div class="card mt-3">
   <div class="card-body">
