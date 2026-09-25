@@ -39,11 +39,26 @@ cd "${HOME}"
 # Electron state in ~/.config/Devin; ~/.codeium covers windsurf-era state.
 #
 APP_STORE="/scratch/markov3/users/${USER}/apps/devindesktop"
-mkdir -p "$APP_STORE/devin" "$APP_STORE/config-Devin" "$APP_STORE/codeium" \
-         "$HOME/.config"
-ln -sfn "$APP_STORE/devin"        "$HOME/.devin"
-ln -sfn "$APP_STORE/config-Devin" "$HOME/.config/Devin"
-ln -sfn "$APP_STORE/codeium"      "$HOME/.codeium"
+mkdir -p "$APP_STORE" "$HOME/.config" "$HOME/.local/share"
+
+# migrate a real dir to scratch once, then replace with a symlink
+# (ln -sfn on an existing real dir silently nests the link inside it)
+persist() {
+  local name="$1" target="$2" link="$HOME/$1"
+  mkdir -p "$target"
+  if [ -d "$link" ] && [ ! -L "$link" ]; then
+    cp -a "$link/." "$target/" 2>/dev/null && rm -rf "$link"
+  fi
+  rm -f "$link" 2>/dev/null
+  ln -sfn "$target" "$link"
+}
+
+persist ".devin"              "$APP_STORE/devin"
+persist ".devin-server"       "$APP_STORE/devin-server"
+persist ".devin-shared"       "$APP_STORE/devin-shared"
+persist ".codeium"            "$APP_STORE/codeium"
+persist ".config/Devin"       "$APP_STORE/config-Devin"
+persist ".local/share/devin"  "$APP_STORE/local-share-devin"
 
 #
 # Start Devin Desktop (Electron — chrome-sandbox is not setuid inside the
