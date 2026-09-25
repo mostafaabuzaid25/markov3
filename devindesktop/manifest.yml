@@ -1,0 +1,7 @@
+---
+name: "Devin Desktop"
+category: Interactive Apps
+subcategory: Development
+role: batch_connect
+description: |
+  Devin Desktop IDE (3.10.x), in a remote desktop session on the cluster.

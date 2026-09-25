@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+
+# Clean the environment
+module purge 2>/dev/null || true
+
+# Set working directory to home directory
+cd "${HOME}"
+
+#
+# Launch Xfce Window Manager and Panel
+#
+(
+  export SEND_256_COLORS_TO_REMOTE=1
+  export XDG_CONFIG_HOME="<%= session.staged_root.join("config") %>"
+  export XDG_DATA_HOME="<%= session.staged_root.join("share") %>"
+  export XDG_CACHE_HOME="$(mktemp -d)"
+  module restore
+  set -x
+  xfwm4 --compositor=off --sm-client-disable &
+  xfsettingsd --sm-client-disable
+) &
+
+# Kiosk session: no xfce4-panel/xfdesktop/appfinder — the app IS the
+# session; when it exits the session ends. Remove shortcuts that could
+# launch other applications (Alt+F2 appfinder, terminal bindings).
+(
+  sleep 4
+  xfconf-query -c xfce4-keyboard-shortcuts -l -v 2>/dev/null \
+    | awk '/\/custom\// && $2 ~ /xfce4-popup|terminal|xterm|appfinder|exo-open/ {print $1}' \
+    | while read -r prop; do
+        xfconf-query -c xfce4-keyboard-shortcuts -p "$prop" -r -R 2>/dev/null
+      done
+) &
+
+#
+# Persistent app state on scratch (rule.md §2.0) — real dirs on scratch,
+# symlinks at the app's conventional $HOME locations. Devin (Electron /
+# VS Code-derived) keeps its user data in ~/.devin (dataFolderName) and
+# Electron state in ~/.config/Devin; ~/.codeium covers windsurf-era state.
+#
+APP_STORE="/scratch/markov3/users/${USER}/apps/devindesktop"
+mkdir -p "$APP_STORE/devin" "$APP_STORE/config-Devin" "$APP_STORE/codeium" \
+         "$HOME/.config"
+ln -sfn "$APP_STORE/devin"        "$HOME/.devin"
+ln -sfn "$APP_STORE/config-Devin" "$HOME/.config/Devin"
+ln -sfn "$APP_STORE/codeium"      "$HOME/.codeium"
+
+#
+# Start Devin Desktop (Electron — chrome-sandbox is not setuid inside the
+# SIF, GPU is software-rendered under TurboVNC).
+#
+set -x
+# bin/devin-desktop is the CLI broker: it spawns the real Electron main
+# process (grandchild) and exits, so we cannot wait on its PID.
+/opt/devin/bin/devin-desktop --no-sandbox --disable-gpu --disable-dev-shm-usage \
+    --ozone-platform=x11 --unity-launch "$HOME" &
+(
+  while true; do  # session-lifetime: wrapper scripts can exec/fork
+    pgrep -x xfwm4 >/dev/null 2>&1 || xfwm4 --compositor=off >/dev/null 2>&1 &
+    while read -r wid _desk _x _y w _rest; do
+      case "$w" in ''|*[!0-9]*) continue;; esac
+      [ "$w" -lt 400 ] && continue
+      wmctrl -i -r "$wid" -b add,maximized_vert,maximized_horz 2>/dev/null
+    done < <(wmctrl -lG 2>/dev/null)
+    sleep 1
+  done
+) &
+# find the Electron main proc: /opt/devin/devin-desktop without cli.js
+# (node broker) or --type= (renderer/gpu/utility children) in cmdline
+devin_main_pid() {
+  for p in $(pgrep -f '/opt/devin/devin-desktop' 2>/dev/null); do
+    c=$(tr '\0' ' ' <"/proc/$p/cmdline" 2>/dev/null)
+    case "$c" in *cli.js*|*--type=*) ;; *) [ -n "$c" ] && echo "$p" && return;; esac
+  done
+}
+MAIN=""
+for _i in $(seq 1 180); do
+  MAIN=$(devin_main_pid); [ -n "$MAIN" ] && break
+  sleep 1
+done
+echo "devin main pid: ${MAIN:-none}"
+while [ -n "$MAIN" ] && kill -0 "$MAIN" 2>/dev/null; do sleep 5; done
