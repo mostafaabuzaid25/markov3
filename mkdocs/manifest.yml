@@ -1,0 +1,9 @@
+---
+name: "CWRU HPC Docs (MkDocs)"
+category: Interactive Apps
+subcategory: Documentation
+role: batch_connect
+description: |
+  MkDocs live-reload server for the CWRU HPC documentation
+  (CWRU_HPC_Documentation_MDTest). Edits to the markdown source
+  rebuild automatically.
