@@ -96,10 +96,11 @@ mkdir -p "$(dirname "$NODELIST_FILE")"
 scontrol show hostnames "${SLURM_JOB_NODELIST:-$(hostname)}" > "$NODELIST_FILE" 2>/dev/null \
     || hostname > "$NODELIST_FILE"
 NODES=$(tr '\n' ',' < "$NODELIST_FILE" | sed 's/,$//g')
-cfx5parhosts -add "${NODES}" -user -file "${CFX5_HOSTS_CCL}"
+cfx5parhosts -add "${NODES}" -user -file "${CFX5_HOSTS_CCL}" \
+    || echo "$(date): WARN: cfx5parhosts failed — writing minimal host config" >&2
 
 # Only give OSC MPI option to user through GUI
-HOSTINFO=$(head -n -2 "${CFX5_HOSTS_CCL}")
+HOSTINFO=$(head -n -2 "${CFX5_HOSTS_CCL}" 2>/dev/null || true)
 cat > "${CFX5_HOSTS_CCL}" << EOL
 ${HOSTINFO}
     SOLVER STEP CONTROL:
