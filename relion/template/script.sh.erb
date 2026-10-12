@@ -94,7 +94,7 @@ himena relion list 2>/dev/null | grep -q himena-relion || \
   echo -e "T4_timeout\t$(ts)" >> "$TIMING_TSV" ) &
 echo -e "T3_app_launch\t$(ts)" >> "$TIMING_TSV" 2>/dev/null || true
 
-echo "$(date -Is) [DIAG] app=relion host=$(hostname) job=${SLURM_JOB_ID:-NA} user=$USER port=${port:-NA} display=${DISPLAY:-NA} exe=$(command -v himena || echo MISSING)"
+echo "$(date -Is) [DIAG] app=relion host=$(hostname 2>/dev/null || cat /proc/sys/kernel/hostname) job=${SLURM_JOB_ID:-NA} user=$USER port=${port:-NA} display=${DISPLAY:-NA} exe=$(command -v himena || echo MISSING)"
 (command -v himena >/dev/null && himena --version 2>&1 | head -1 | sed 's/^/[DIAG] version: /') || true
 # loading window until the real RELION/himena window maps
 /opt/ood/bin/vnc-loading.sh "RELION" "RELION|relion|himena" &

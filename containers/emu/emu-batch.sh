@@ -13,3 +13,10 @@ for APP in "$@"; do
     DIR=$(grep -o 'EMU_DIR=.*' "$EMU_ROOT/.last-$APP" 2>/dev/null | cut -d= -f2)
     [ -n "$DIR" ] && "$DRIVER/emu-collect.sh" "$DIR"
 done
+# cleanup: cancel only the jobs this batch recorded
+for APP in "$@"; do
+    DIR=$(grep -o 'EMU_DIR=.*' "$EMU_ROOT/.last-$APP" 2>/dev/null | cut -d= -f2)
+    [ -n "$DIR" ] && [ -f "$DIR/.jobid" ] || continue
+    JID=$(grep -o '[0-9]*' "$DIR/.jobid" | tail -1)
+    [ -n "$JID" ] && scancel "$JID" 2>/dev/null && echo "cancelled emu job $JID ($APP)"
+done

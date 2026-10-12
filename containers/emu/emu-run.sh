@@ -44,6 +44,10 @@ for tpl, out in [("before.sh.erb", "before.sh"), ("script.sh.erb", "script.sh")]
         open(f"{emu}/{out}", "w").write(txt)
         os.chmod(f"{emu}/{out}", 0o755)
 PY
+# verbatim template assets (non-.erb, non-desktops) OOD stages at submit time
+if [ -d "$REPO/$APP/template" ]; then
+    find "$REPO/$APP/template" -maxdepth 1 -type f ! -name '*.erb' -exec cp -a {} "$EMU/" \;
+fi
 python3 - "$EMU" <<'PY'
 import sys, re, os
 emu = sys.argv[1]

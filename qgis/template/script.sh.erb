@@ -83,7 +83,7 @@ QBIN="$(dirname "$(command -v qgis)")"
   echo -e "T4_timeout\t$(ts)" >> "$TIMING_TSV" ) &
 echo -e "T3_app_launch\t$(ts)" >> "$TIMING_TSV" 2>/dev/null || true
 
-echo "$(date -Is) [DIAG] app=qgis host=$(hostname) job=${SLURM_JOB_ID:-NA} user=$USER port=${port:-NA} display=${DISPLAY:-NA} exe=$(command -v qgis || echo MISSING)"
+echo "$(date -Is) [DIAG] app=qgis host=$(hostname 2>/dev/null || cat /proc/sys/kernel/hostname) job=${SLURM_JOB_ID:-NA} user=$USER port=${port:-NA} display=${DISPLAY:-NA} exe=$(command -v qgis || echo MISSING)"
 (command -v qgis >/dev/null && qgis --version 2>&1 | head -1 | sed 's/^/[DIAG] version: /') || true
 # loading window until the real QGIS window maps (no grey blank desktop)
 /opt/ood/bin/vnc-loading.sh "QGIS" "QGIS" &

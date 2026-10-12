@@ -13,7 +13,7 @@ export XDG_DATA_HOME="$APP_ROOT/xdg-data"
 mkdir -p "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME" "$XDG_DATA_HOME"
 
 echo "=== GNU Octave session ==="
-echo "Compute node : $(hostname)"
+echo "Compute node : $(hostname 2>/dev/null || cat /proc/sys/kernel/hostname)"
 echo "Slurm job    : ${SLURM_JOB_ID:-none}"
 echo "Install root : $APP_ROOT"
 

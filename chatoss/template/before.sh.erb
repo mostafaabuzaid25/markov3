@@ -5,7 +5,7 @@
 
 # Per-session Ollama backend port — never hard-code 11434; concurrent
 # sessions on the same node must not collide.
-export OLLAMA_LOCAL_PORT=$(find_port "$(hostname)")
+export OLLAMA_LOCAL_PORT=$(find_port "$(hostname 2>/dev/null || cat /proc/sys/kernel/hostname)")
 
 # TurboVNC refuses a symlinked ~/.vnc ("Wrong type or access mode") -
 # TigerVNC-era installs often link it to ~/.config/tigervnc. Fix in place.

@@ -3,7 +3,7 @@
 # BEFORE sourcing this file, and websockify proxies to localhost:$port —
 # never reassign `port` here. The web chain uses OOD_PORT/TLS_PORT/
 # BACKEND_PORT instead; find_port never returns the already-bound VNC port.
-export host=$(hostname)
+export host=$(hostname 2>/dev/null || cat /proc/sys/kernel/hostname)
 export OOD_PORT=$(find_port "${host}")
 export TLS_PORT=$(find_port "${host}")
 export BACKEND_PORT=$(find_port "${host}")

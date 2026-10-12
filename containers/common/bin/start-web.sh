@@ -29,7 +29,7 @@ if [ -n "${APP_STORE:-}" ]; then
     [ -w "$APP_STORE" ] || { echo "ERROR: $APP_STORE not writable" >&2; exit 1; }
 fi
 
-echo "$(date -Is) [DIAG] app=${APP_NAME} host=$(hostname) job=${SLURM_JOB_ID:-NA} user=${USER:-NA} store=${APP_STORE:-NA} ood_port=${OOD_PORT} tls_port=${TLS_PORT} backend_port=${BACKEND_PORT}"
+echo "$(date -Is) [DIAG] app=${APP_NAME} host=$(hostname 2>/dev/null || cat /proc/sys/kernel/hostname) job=${SLURM_JOB_ID:-NA} user=${USER:-NA} store=${APP_STORE:-NA} ood_port=${OOD_PORT} tls_port=${TLS_PORT} backend_port=${BACKEND_PORT}"
 
 # --- ephemeral session TLS cert (never baked into the SIF) ---
 /opt/ood/bin/gen-cert.sh "$RUN/tls"
@@ -37,7 +37,7 @@ echo "$(date -Is) [DIAG] app=${APP_NAME} host=$(hostname) job=${SLURM_JOB_ID:-NA
 # --- personalized loading page (app name + host baked in) ---
 mkdir -p "$RUN/loading"
 sed -e "s|@@APP_NAME@@|${APP_NAME}|g" \
-    -e "s|@@HOST@@|$(hostname)|g" \
+    -e "s|@@HOST@@|$(hostname 2>/dev/null || cat /proc/sys/kernel/hostname)|g" \
     /opt/ood/loading/index.html > "$RUN/loading/index.html"
 
 # --- session Apache config ---

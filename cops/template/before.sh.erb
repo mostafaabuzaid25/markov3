@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # Use the compute node short hostname for the OnDemand rnode proxy URL.
-export host=$(hostname)
+export host=$(hostname 2>/dev/null || cat /proc/sys/kernel/hostname)
 
 # Three independent ports: OOD-facing proxy, internal Apache TLS, loopback backend.
 export OOD_PORT=$(find_port "${host}")

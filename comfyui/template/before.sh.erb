@@ -1,5 +1,5 @@
 # before.sh — runs on the compute node before the container starts.
-export host=$(hostname)
+export host=$(hostname 2>/dev/null || cat /proc/sys/kernel/hostname)
 export port=$(find_port "${host}")
 export OOD_PORT="$port"
 export TLS_PORT=$(find_port "${host}")
