@@ -16,12 +16,11 @@ cd "${HOME}"
   export XDG_CACHE_HOME="$(mktemp -d)"
   module restore 2>/dev/null || true
   set -x
-  # Window manager — host may not carry XFCE; fall back gracefully.
+  # Kiosk: window manager + settings only — no panel, desktop icons, or
+  # appfinder. Devin IS the session; its exit ends the session.
   if command -v xfwm4 >/dev/null 2>&1; then
     xfwm4 --compositor=off --sm-client-disable &
     xfsettingsd --sm-client-disable &
-    xfdesktop --sm-client-disable &
-    xfce4-panel --sm-client-disable &
   elif command -v openbox >/dev/null 2>&1; then
     openbox &
   elif command -v metacity >/dev/null 2>&1; then
@@ -29,6 +28,16 @@ cd "${HOME}"
   else
     twm 2>/dev/null &
   fi
+) &
+
+# Strip shortcuts that could launch other apps (Alt+F2 appfinder, terminal)
+(
+  sleep 4
+  xfconf-query -c xfce4-keyboard-shortcuts -l -v 2>/dev/null \
+    | awk '/\/custom\// && $2 ~ /xfce4-popup|terminal|xterm|appfinder|exo-open/ {print $1}' \
+    | while read -r prop; do
+        xfconf-query -c xfce4-keyboard-shortcuts -p "$prop" -r -R 2>/dev/null
+      done
 ) &
 
 # Devin payload: native scratch install (devin-runtime), container /opt/devin
