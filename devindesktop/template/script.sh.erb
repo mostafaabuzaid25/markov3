@@ -86,11 +86,13 @@ set -x
     if command -v xfwm4 >/dev/null 2>&1; then
       pgrep -x xfwm4 >/dev/null 2>&1 || xfwm4 --compositor=off >/dev/null 2>&1 &
     fi
-    while read -r wid _desk _x _y w _rest; do
-      case "$w" in ''|*[!0-9]*) continue;; esac
-      [ "$w" -lt 400 ] && continue
+    # maximize every real window each pass — kiosk means the app fills
+    # the display; no width filter (Electron maps small before layout)
+    while read -r wid _rest; do
       wmctrl -i -r "$wid" -b add,maximized_vert,maximized_horz 2>/dev/null
-    done < <(wmctrl -lG 2>/dev/null)
+    done < <(wmctrl -l 2>/dev/null)
+    # also force the active window (covers fresh maps between passes)
+    wmctrl -r :ACTIVE: -b add,maximized_vert,maximized_horz 2>/dev/null
     sleep 1
   done
 ) &

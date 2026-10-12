@@ -376,6 +376,13 @@ browser
   app exit ends the session.
 - Software GL for GUI apps: `LIBGL_ALWAYS_SOFTWARE=1` unless the app
   requests a GPU.
+- **devindesktop is the sanctioned native exception** — it runs on the
+  compute host with NO container (payload:
+  `/scratch/markov3/users/devin-runtime/Devin`; VNC/XFCE/websockify:
+  `/scratch/markov3/users/vnc-runtime`). It is excluded from
+  catalog-wide container edits: never add it to SIF rebuild waves,
+  def-generation loops, common-layer `%files` syncs, or per-app SIF
+  audits. Its submit.yml.erb deliberately references no `.sif`.
 
 # 12. sqlite on NFS Is Forbidden for Live Databases
 
