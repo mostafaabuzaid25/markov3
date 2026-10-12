@@ -25,6 +25,28 @@ From: /scratch/markov3/users/mxa1026/containers/sif/bc_codeserver.sif
     mkdir -p /etc/httpd/run /var/log/httpd
     chmod +x /opt/app/start-backend.sh
 
+    # Bake DVC into the image — sessions must not PATH in scratch runtimes.
+    ( dnf -y install python3-pip git 2>/dev/null || true )
+    python3 -m pip install --no-cache-dir dvc \
+        || { echo 'FATAL: dvc install failed'; exit 1; }
+    command -v dvc >/dev/null || { echo 'FATAL: dvc binary missing'; exit 1; }
+    python3 -m pip cache purge 2>/dev/null || true
+    rm -rf /root/.cache
+
+    # Bake the approved default model — sessions never pull.
+    export OLLAMA_MODELS=/opt/ollama/models
+    mkdir -p "$OLLAMA_MODELS"
+    ( ollama serve & echo $! > /tmp/ollama.pid )
+    for i in $(seq 1 30); do
+        curl -sf http://127.0.0.1:11434/api/version >/dev/null 2>&1 && break
+        sleep 1
+    done
+    ollama pull llama3.2:1b \
+        || { echo 'FATAL: model pull failed'; kill "$(cat /tmp/ollama.pid)"; exit 1; }
+    kill "$(cat /tmp/ollama.pid)" 2>/dev/null || true
+    find /opt/ollama/models/manifests -name '1b' -path '*llama3.2*' | grep -q . \
+        || { echo 'FATAL: baked model manifest missing'; exit 1; }
+
 %environment
     export MARKOV3_APP_NAME=codeserver
     export OOD_COMMON=/opt/ood

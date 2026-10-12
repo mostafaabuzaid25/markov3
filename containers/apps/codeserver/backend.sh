@@ -22,9 +22,13 @@ python3 /opt/app/api_proxy.py >> "${TMPDIR:-/tmp}/api_proxy.log" 2>&1 &
         sleep 2
     done
     MODEL="${OLLAMA_MODEL:-llama3.2:1b}"
+    # Approved models only (fail-closed): allowlisted AND staged in the
+    # baked image store — sessions never pull from the registry.
+    ALLOW=/scratch/markov3/users/mxa1026/containers/sources/model-allowlist.txt
+    grep -v '^\s*#' "$ALLOW" 2>/dev/null | sed 's/^ollama\///' | grep -qxF "$MODEL" \
+        || { echo "DENY: model '$MODEL' not in approved registry" >&2; exit 1; }
     if ! ollama list 2>/dev/null | awk 'NR>1 {print $1}' | grep -qx "$MODEL"; then
-        ( flock -w 900 9 || exit 0
-          ollama pull "$MODEL" ) 9>"$APP_STORE/.model-lock"
+        echo "FATAL: approved model '$MODEL' not staged in image store" >&2; exit 1
     fi
     curl -sf "http://${OLLAMA_HOST}/api/generate" \
         -d "{\"model\":\"$MODEL\",\"prompt\":\"\",\"keep_alive\":-1}" \
@@ -59,7 +63,7 @@ d = os.environ["DATA"]
 gs_path = os.path.join(d, "globalState.json")
 try:    gs = json.load(open(gs_path))
 except Exception: gs = {}
-model = os.environ.get("CLINE_MODEL", "qwen2.5-coder:32b")
+model = os.environ.get("CLINE_MODEL", "llama3.2:1b")
 mi = {"maxTokens": 8192, "contextWindow": 131072,
       "supportsImages": False, "supportsPromptCache": False}
 gs.update({
@@ -74,7 +78,7 @@ json.dump(gs, open(gs_path, "w"), indent=2)
 sec_path = os.path.join(d, "secrets.json")
 try:    sec = json.load(open(sec_path))
 except Exception: sec = {}
-sec["openAiApiKey"] = os.environ.get("SESSION_ID", "")
+sec["openAiApiKey"] = os.environ.get("SESSION_API_TOKEN", "")
 json.dump(sec, open(sec_path, "w"))
 os.chmod(sec_path, 0o600)
 PYEOF

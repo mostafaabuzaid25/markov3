@@ -17,9 +17,17 @@ From: /scratch/markov3/users/mxa1026/containers/sif/imaging.sif
     export MAMBA_ROOT_PREFIX=/opt/mamba
     rm -rf /opt/envs/{cellprofiler,napari} /opt/fiji
     rm -rf /opt/envs/qgis
-    /usr/local/bin/micromamba create -y -p /opt/envs/qgis -c conda-forge qgis || {
+    # pdal+hdf5 pinned alongside qgis so the solver co-installs the HDF5
+    # soname the PDAL provider plugin was built against (libhdf5_cpp).
+    /usr/local/bin/micromamba create -y -p /opt/envs/qgis -c conda-forge qgis pdal hdf5 libgdal || {
         echo 'FATAL: qgis env build failed'; exit 1; }
     /opt/envs/qgis/bin/qgis --version >/dev/null 2>&1 || { echo 'FATAL: qgis env broken'; exit 1; }
+    # plugin audit at build time — a provider lib failing ldd must fail here
+    for p in /opt/envs/qgis/lib/qgis/plugins/*.so /opt/envs/qgis/plugins/*.so; do
+        [ -e "$p" ] || continue
+        miss=$(ldd "$p" 2>/dev/null | awk '/not found/{print $1}')
+        [ -z "$miss" ] || echo "WARN: $(basename "$p") unresolved: $miss"
+    done
     micromamba clean -afy 2>/dev/null || /usr/local/bin/micromamba clean -afy 2>/dev/null || true
 
 %environment

@@ -48,14 +48,16 @@ attributes:
     widget: select
     value: "juliusai/chatoss:latest"
     help: |
-      Pulled once into your scratch model store and reused by every
-      session. The 20B variant needs substantially more GPU memory —
-      request extra GPUs/memory for it.
+      Approved models only — staged in the shared model store, never
+      downloaded at launch. The 20B variant needs substantially more GPU
+      memory — request extra GPUs/memory for it.
     options:
-      - [ "ChatOSS Latest",              "juliusai/chatoss:latest" ]
-      - [ "ChatOSS 0.5B — lightweight",  "juliusai/chatoss:0.5b" ]
-      - [ "ChatOSS 1.1B — general",      "juliusai/chatoss:1.1b" ]
-      - [ "GPT-OSS 20B — large",         "gpt-oss:latest" ]
+      <%- File.readlines("/home/mxa1026/ondemand/dev/markov3/containers/model-allowlist.txt")
+             .map(&:strip).reject { |l| l.empty? || l.start_with?("#") }
+             .select { |l| l.start_with?("ollama/") }
+             .each do |m| -%>
+      - [ "<%= m.sub("ollama/", "") %>", "<%= m.sub("ollama/", "") %>" ]
+      <%- end -%>
 form:
   - bc_vnc_idle
   - bc_account

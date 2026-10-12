@@ -1,7 +1,12 @@
-# Markov3 approved AI model registry — one HF repo id per line.
-# Consumed by: vllm/form.yml.erb (form select), vllm/template/before.sh.erb
-# and start-backend.sh (fail-closed enforcement). Admin-edited only; a
+# Markov3 approved AI model registry — one model id per line.
+# vLLM entries are bare Hugging Face repo ids; Ollama entries carry the
+# `ollama/` prefix (registry tag).
+# Consumed by: vllm/form.yml.erb + before.sh.erb + start-backend.sh,
+# chatoss/template/script.sh.erb, openwebui/template/start-backend.sh,
+# codeserver backend (fail-closed enforcement). Admin-edited only; a
 # mirrored copy lives at containers/sources/model-allowlist.txt on scratch
 # (keepalive-protected) and is read on the compute node at session start.
 # rule.md: users consume approved models; they do not install arbitrary ones.
 Qwen/Qwen2.5-0.5B-Instruct
+ollama/juliusai/chatoss:latest
+ollama/llama3.2:1b

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 ts(){ date +%s%3N; }
-echo -e "T2_container_start\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
+TIMING_TSV="$PWD/timing.tsv"
+echo -e "T2_container_start\t$(ts)" >> "$TIMING_TSV" 2>/dev/null || true
 
 <%- gpu = false -%>
 
@@ -19,7 +20,7 @@ export XDG_DATA_HOME="<%= session.staged_root.join("share") %>"
 export XDG_CACHE_HOME="$(mktemp -d)"
 export $(dbus-launch)
 
-module restore
+command -v module >/dev/null 2>&1 && module restore || true
 set -x
 
 source /etc/os-release
@@ -51,7 +52,7 @@ fi
 #
 
 # ANSYS 2024 R1 lives on the bound /mnt/vstor share — no module needed
-export PATH="/mnt/vstor/admin/mxa1026_ansys_inc/v241/Framework/bin/Linux64:/mnt/vstor/admin/mxa1026_ansys_inc/v241/ansys/bin:$PATH"
+export PATH="/mnt/vstor/admin/mxa1026_ansys_inc/v241/Framework/bin/Linux64:/mnt/vstor/admin/mxa1026_ansys_inc/v241/ansys/bin:/mnt/vstor/admin/mxa1026_ansys_inc/v241/CFX/bin:$PATH"
 
 <% if "" == 'external' %>
 # Attempting to use a 3rd party license server
@@ -88,8 +89,13 @@ export ANS_NODEPCHECK='nothankyou'
 
 # Make a hosts file that CFX will use in Parallel Distributed
 mkdir -p "${HOME}/.cfx"
-export CFX5_HOSTS_CCL="${HOME}/.cfx/hostinfo.${PBS_JOBID}"
-NODES=$(tr '\n' ',' < "${PBS_NODEFILE}" | sed 's/,$//g')
+export CFX5_HOSTS_CCL="${HOME}/.cfx/hostinfo.${SLURM_JOB_ID}"
+# Slurm has no PBS_NODEFILE — expand the job's node list ourselves.
+NODELIST_FILE="${TMPDIR:-/tmp}/markov3-ood/nodes.${SLURM_JOB_ID}"
+mkdir -p "$(dirname "$NODELIST_FILE")"
+scontrol show hostnames "${SLURM_JOB_NODELIST:-$(hostname)}" > "$NODELIST_FILE" 2>/dev/null \
+    || hostname > "$NODELIST_FILE"
+NODES=$(tr '\n' ',' < "$NODELIST_FILE" | sed 's/,$//g')
 cfx5parhosts -add "${NODES}" -user -file "${CFX5_HOSTS_CCL}"
 
 # Only give OSC MPI option to user through GUI
@@ -128,21 +134,21 @@ export -n I_MPI_HYDRA_BOOTSTRAP_EXEC_EXTRA_ARGS
 # window once (>=400px wide, so dialogs stay floating). App exit ends
 # the session.
 <%- if gpu -%>
-module load virtualgl
-module list
+command -v module >/dev/null 2>&1 && module load virtualgl || true
+command -v module >/dev/null 2>&1 && module list || true
 set -x
 vglrun 
 # GUI readiness: T4 when the main window is mapped (wmctrl)
 ( for i in $(seq 1 480); do
     wmctrl -l 2>/dev/null | grep -qiE "ANSYS|Workbench" && \
-        { echo -e "T4_ready\t$(ts)" >> "$PWD/timing.tsv"; exit 0; }
+        { echo -e "T4_ready\t$(ts)" >> "$TIMING_TSV"; exit 0; }
     sleep 0.5
   done
-  echo -e "T4_timeout\t$(ts)" >> "$PWD/timing.tsv" ) &
-echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
+  echo -e "T4_timeout\t$(ts)" >> "$TIMING_TSV" ) &
+echo -e "T3_app_launch\t$(ts)" >> "$TIMING_TSV" 2>/dev/null || true
 runwb2 &
 <%- else -%>
-module list
+command -v module >/dev/null 2>&1 && module list || true
 set -x
 runwb2 &
 <%- end -%>

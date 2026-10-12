@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 ts(){ date +%s%3N; }
-echo -e "T2_container_start\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
+TIMING_TSV="$PWD/timing.tsv"
+echo -e "T2_container_start\t$(ts)" >> "$TIMING_TSV" 2>/dev/null || true
 
 # Clean the environment
 module purge
@@ -24,7 +25,7 @@ fi
 #
 (
   export SEND_256_COLORS_TO_REMOTE=1
-  module restore
+  command -v module >/dev/null 2>&1 && module restore || true
   set -x
   xfwm4 --compositor=off --sm-client-disable &
   xsetroot -solid "#D3D3D3"
@@ -87,11 +88,11 @@ himena relion list 2>/dev/null | grep -q himena-relion || \
 # GUI readiness: T4 when the main window is mapped (wmctrl)
 ( for i in $(seq 1 480); do
     wmctrl -l 2>/dev/null | grep -iE "RELION|relion|himena" | grep -qviE "starting" && \
-        { echo -e "T4_ready\t$(ts)" >> "$PWD/timing.tsv"; exit 0; }
+        { echo -e "T4_ready\t$(ts)" >> "$TIMING_TSV"; exit 0; }
     sleep 0.5
   done
-  echo -e "T4_timeout\t$(ts)" >> "$PWD/timing.tsv" ) &
-echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
+  echo -e "T4_timeout\t$(ts)" >> "$TIMING_TSV" ) &
+echo -e "T3_app_launch\t$(ts)" >> "$TIMING_TSV" 2>/dev/null || true
 
 echo "$(date -Is) [DIAG] app=relion host=$(hostname) job=${SLURM_JOB_ID:-NA} user=$USER port=${port:-NA} display=${DISPLAY:-NA} exe=$(command -v himena || echo MISSING)"
 (command -v himena >/dev/null && himena --version 2>&1 | head -1 | sed 's/^/[DIAG] version: /') || true

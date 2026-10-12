@@ -4,10 +4,12 @@
 Listens on OLLAMA_API_PORT and forwards every request to Ollama on
 OLLAMA_LOCAL_PORT (loopback). Requires:
 
-    Authorization: Bearer <SESSION_ID>
+    Authorization: Bearer <SESSION_API_TOKEN>
 
-where SESSION_ID is the OOD session UUID. Without a matching bearer
-token the request gets a 401 and never reaches Ollama.
+where SESSION_API_TOKEN is a per-session random token generated in
+before.sh (not the session UUID, which appears in dashboard URLs).
+Without a matching bearer token the request gets a 401 and never
+reaches Ollama.
 
 Stdlib only; streams response bodies so Ollama SSE/streaming works.
 """
@@ -18,7 +20,7 @@ import shutil
 import urllib.error
 import urllib.request
 
-SESSION_ID = os.environ["SESSION_ID"]
+SESSION_TOKEN = os.environ["SESSION_API_TOKEN"]
 UPSTREAM = f"http://127.0.0.1:{os.environ['OLLAMA_LOCAL_PORT']}"
 PORT = int(os.environ["OLLAMA_API_PORT"])
 
@@ -31,7 +33,7 @@ HOP_BY_HOP = {
 class Handler(http.server.BaseHTTPRequestHandler):
 
     def _authed(self):
-        return self.headers.get("Authorization") == f"Bearer {SESSION_ID}"
+        return self.headers.get("Authorization") == f"Bearer {SESSION_TOKEN}"
 
     def _reject(self):
         body = (b'{"error":{"message":"invalid or missing API key",'

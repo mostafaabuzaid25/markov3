@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 ts(){ date +%s%3N; }
-echo -e "T2_container_start\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
+TIMING_TSV="$PWD/timing.tsv"
+echo -e "T2_container_start\t$(ts)" >> "$TIMING_TSV" 2>/dev/null || true
 
 # Runs INSIDE the fedora42-xfce.sif container (see submit.yml.erb
 # script_wrapper).
@@ -25,22 +26,16 @@ export PS1='[\u@\h \W]\$ '
 # Version/paths — bump CHATOSS_VERSION (+CHATOSS_SHA256) to roll out a release.
 # ---------------------------------------------------------------------------
 CHATOSS_VERSION="1.26.5"
-CHATOSS_RPM_NAME="ChatOSS-${CHATOSS_VERSION}-1.x86_64.rpm"
-CHATOSS_SHA256="1950ce80dfa509e2ce1947b3c35aa1f2b073a7f9d7fc88b304afb513f89a472d"
-CHATOSS_URL="https://github.com/pagecow/chat-oss-releases/releases/download/v${CHATOSS_VERSION}/${CHATOSS_RPM_NAME}"
 
-# Persistent app store (rule.md layout): the extracted RPM payload,
-# XDG state, models symlink and logs all live under apps/chatoss.
+# Persistent app store (rule.md layout): XDG state, models symlink and
+# logs all live under apps/chatoss. The ChatOSS binary and its WebKitGTK
+# stack are baked into the image — nothing is installed or extracted at
+# session start.
 CHATOSS_ROOT="/scratch/markov3/users/${USER}/apps/chatoss"
 CHATOSS_STORE="$CHATOSS_ROOT"
-mkdir -p "$CHATOSS_ROOT"
-CHATOSS_VER_DIR="$CHATOSS_ROOT/versions/$CHATOSS_VERSION"   # .../root holds the payload tree
-CHATOSS_RPM="$CHATOSS_ROOT/cache/$CHATOSS_RPM_NAME"
 CHATOSS_LOGS="$CHATOSS_ROOT/logs"
 
-mkdir -p "$CHATOSS_ROOT/versions" "$CHATOSS_ROOT/cache" \
-         "$CHATOSS_ROOT/config" "$CHATOSS_ROOT/data" \
-         "$CHATOSS_ROOT/env" "$CHATOSS_ROOT/state" "$CHATOSS_LOGS"
+mkdir -p "$CHATOSS_ROOT/config" "$CHATOSS_ROOT/data" "$CHATOSS_LOGS"
 
 fail() {
     echo ""
@@ -66,91 +61,22 @@ echo "glibc        : $(ldd --version 2>/dev/null | head -1)"
 # Session cleanup: kill the per-session Ollama when the script exits.
 trap 'kill ${OLLAMA_PID:-} 2>/dev/null' EXIT
 
-# ---------------------------------------------------------------------------
-# Dependency discovery (per repo rule: modules first). ChatOSS's deps live
-# in the image, but log what the module tree offers so a future version
-# needing extra libs can resolve them without a rebuild.
-# ---------------------------------------------------------------------------
-if [[ $(type -t module) == "function" ]]; then
-    echo "$(date): module tree probe (informational):"
-    for m in webkit2gtk gtk3 glib2 mamba micromamba python; do
-        avail=$(module avail -t "$m" 2>&1 | grep -iv "^$" | tr '\n' ' ')
-        echo "  module avail $m -> ${avail:-none}"
-    done
-else
-    echo "$(date): module command not available in container (informational)"
-fi
+
 
 # ---------------------------------------------------------------------------
 # Idempotent install: image -> extracted version dir -> download+verify+
 # extract (flock-guarded, atomic). CHATOSS_RUN = what we exec;
 # CHATOSS_BIN  = ELF used for the ldd check.
 # ---------------------------------------------------------------------------
-find_binary() {
-    # Discover the real binary inside an extracted RPM payload tree —
-    # do not hardcode the path beyond the conventional usr/bin.
-    find "$1" -type f -path "*/usr/bin/*" -name "chat-oss" -print -quit 2>/dev/null
-}
-
-install_from_rpm() {
-    local rpm="$1" tmp="$CHATOSS_ROOT/versions/.extract.$$"
-    echo "$CHATOSS_SHA256  $rpm" | sha256sum -c - >/dev/null 2>&1 \
-        || { echo "$(date): checksum FAILED for $rpm"; return 1; }
-    mkdir -p "$tmp/root" || return 1
-    ( cd "$tmp/root" && rpm2cpio "$rpm" | cpio -idm --quiet ) || { rm -rf "$tmp"; return 1; }
-    [ -n "$(find_binary "$tmp")" ] || { rm -rf "$tmp"; return 1; }
-    rm -rf "$CHATOSS_VER_DIR.tmp"
-    mv "$tmp" "$CHATOSS_VER_DIR.tmp" \
-        && mv "$CHATOSS_VER_DIR.tmp" "$CHATOSS_VER_DIR" \
-        && touch "$CHATOSS_VER_DIR/.complete" \
-        && ln -sfn "versions/$CHATOSS_VERSION" "$CHATOSS_ROOT/current"
-    local rc=$?
-    rm -rf "$tmp"
-    return $rc
-}
-
+# ChatOSS is baked into the image at build time (checksum-verified RPM
+# payload in the .def). No runtime download, extraction or scratch
+# fallback — if it isn't in the image, fail fast and say to rebuild.
 if command -v chat-oss >/dev/null 2>&1; then
     CHATOSS_RUN="$(command -v chat-oss)"
     CHATOSS_BIN="$CHATOSS_RUN"
     echo "$(date): using image-provided ChatOSS ($CHATOSS_RUN)"
-elif [ -f "$CHATOSS_VER_DIR/.complete" ] && \
-     CHATOSS_BIN="$(find_binary "$CHATOSS_VER_DIR")" && [ -n "$CHATOSS_BIN" ]; then
-    CHATOSS_RUN="$CHATOSS_BIN"
-    echo "$(date): reusing extracted ChatOSS $CHATOSS_VERSION ($CHATOSS_VER_DIR)"
 else
-    # Serialized install — two sessions racing first-launch share the lock.
-    (
-        flock -w 600 9 || { echo "$(date): install lock timeout"; exit 97; }
-
-        # Re-check inside the lock: the other job may have finished.
-        if [ -f "$CHATOSS_VER_DIR/.complete" ] && [ -n "$(find_binary "$CHATOSS_VER_DIR")" ]; then
-            exit 0
-        fi
-        rm -rf "$CHATOSS_VER_DIR"   # drop any incomplete/partial extraction
-
-        if [ ! -f "$CHATOSS_RPM" ] || ! install_from_rpm "$CHATOSS_RPM"; then
-            rm -f "$CHATOSS_RPM"
-            echo "$(date): downloading $CHATOSS_URL"
-            if curl -fsSL -o "$CHATOSS_RPM.part" "$CHATOSS_URL"; then
-                mv "$CHATOSS_RPM.part" "$CHATOSS_RPM"
-            else
-                rm -f "$CHATOSS_RPM.part"
-                echo "$(date): download failed"
-                exit 98
-            fi
-            install_from_rpm "$CHATOSS_RPM" || { echo "$(date): extract failed"; exit 99; }
-        fi
-    ) 9>"$CHATOSS_ROOT/.install.lock"
-    rc=$?
-    case $rc in
-        0)  CHATOSS_BIN="$(find_binary "$CHATOSS_VER_DIR")"
-            CHATOSS_RUN="$CHATOSS_BIN"
-            [ -n "$CHATOSS_RUN" ] || fail "ChatOSS binary not found in $CHATOSS_VER_DIR after install"
-            ;;
-        97) fail "another session held the ChatOSS install lock for 10 minutes — retry, or remove $CHATOSS_ROOT/.install.lock if stale" ;;
-        98) fail "no cached ChatOSS RPM and download failed (no internet on the compute node?). Place $CHATOSS_RPM_NAME in $CHATOSS_ROOT/cache/ and retry." ;;
-        *)  fail "ChatOSS RPM checksum verification or extraction failed — corrupt or wrong release in $CHATOSS_ROOT/cache/" ;;
-    esac
+    fail "chat-oss not baked into ${CHATOSS_IMAGE:-this image} — rebuild chatoss.sif"
 fi
 
 [ -x "$CHATOSS_RUN" ] || fail "ChatOSS executable missing: $CHATOSS_RUN"
@@ -182,21 +108,18 @@ echo "$(date): dependency check OK — $CHATOSS_BIN libs resolved"
 # Same pattern as openwebui/codeserver: the /usr/local host bind masks any
 # image-provided ollama, so stage the shared runtime from scratch first.
 # ---------------------------------------------------------------------------
+# Ollama is baked into the image at /opt/ollama.
 export PATH="$CHATOSS_ROOT/bin:$PATH"
-if ! command -v ollama >/dev/null 2>&1 && [ -d /scratch/markov3/users/ollama-runtime ]; then
-    mkdir -p "$CHATOSS_ROOT/bin" "$CHATOSS_ROOT/lib"
-    ln -sfn /scratch/markov3/users/ollama-runtime/bin/ollama "$CHATOSS_ROOT/bin/ollama"
-    ln -sfn /scratch/markov3/users/ollama-runtime/lib/ollama "$CHATOSS_ROOT/lib/ollama"
-fi
-command -v ollama >/dev/null 2>&1 || fail "ollama not found — neither in the image nor at /scratch/markov3/users/ollama-runtime"
+[ -x /opt/ollama/bin/ollama ] && export PATH="/opt/ollama/bin:$PATH" \
+    && export LD_LIBRARY_PATH="/opt/ollama/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+command -v ollama >/dev/null 2>&1 || fail "ollama not baked into the image — rebuild chatoss.sif"
 
-# Multi-GB models live on scratch, not $HOME.
+# Multi-GB models live on scratch, not $HOME. The approved model set is
+# seeded from the image's baked store — sessions never pull.
 export OLLAMA_MODELS="/scratch/markov3/users/${USER}/ollama/models"
 mkdir -p "$OLLAMA_MODELS"
-# Seed the store with the shared runtime's pre-pulled models once (real
-# dirs + symlinked blobs: instant, and new pulls still land in real dirs).
-if [ ! -f "$OLLAMA_MODELS/.preseeded" ] && [ -d /scratch/markov3/users/ollama-runtime/models ]; then
-    cp -asn /scratch/markov3/users/ollama-runtime/models/. "$OLLAMA_MODELS/" 2>/dev/null
+if [ ! -f "$OLLAMA_MODELS/.preseeded" ] && [ -d /opt/ollama/models ]; then
+    cp -asn /opt/ollama/models/. "$OLLAMA_MODELS/" 2>/dev/null
     touch "$OLLAMA_MODELS/.preseeded"
 fi
 
@@ -230,18 +153,16 @@ echo ""
 [ "$OLLAMA_OK" = 1 ] || fail "Ollama did not become ready on $OLLAMA_HOST"
 echo "$(date): Ollama ready"
 
-# Pull the selected ChatOSS model only if missing. flock on the shared
-# model store serializes concurrent first launches by the same user.
+# Approved models only (fail-closed): the model must be in the
+# institutional allowlist AND already staged in the baked model store —
+# sessions never pull from the registry.
+ALLOW=/scratch/markov3/users/mxa1026/containers/sources/model-allowlist.txt
+grep -v '^\s*#' "$ALLOW" 2>/dev/null | sed 's/^ollama\///' | grep -qxF "$CHATOSS_MODEL" \
+    || fail "DENY: model '$CHATOSS_MODEL' is not in the approved registry"
 if ollama list 2>/dev/null | awk 'NR>1 {print $1}' | grep -qx "$CHATOSS_MODEL"; then
     echo "$(date): model cache hit — $CHATOSS_MODEL"
 else
-    echo "$(date): model cache miss — pulling $CHATOSS_MODEL (one-time)"
-    (
-        flock -w 1800 9 || exit 97
-        ollama list 2>/dev/null | awk 'NR>1 {print $1}' | grep -qx "$CHATOSS_MODEL" || \
-            ollama pull "$CHATOSS_MODEL"
-    ) 9>"$OLLAMA_MODELS/.pull.lock" \
-        || fail "Requested ChatOSS model $CHATOSS_MODEL could not be downloaded."
+    fail "approved model '$CHATOSS_MODEL' is not staged in the image model store — rebuild or stage it via the admin intake"
 fi
 
 # Metadata parse gate — a pulled model can still be unreadable (bad
@@ -382,11 +303,11 @@ fi
 # GUI readiness: T4 when the ChatOSS window is mapped
 ( for i in \$(seq 1 480); do
     wmctrl -l 2>/dev/null | grep -qi "chatoss\|ChatOSS" && \
-        { echo -e "T4_ready\t\$(ts)" >> "$PWD/timing.tsv"; exit 0; }
+        { echo -e "T4_ready\t\$(ts)" >> "$TIMING_TSV"; exit 0; }
     sleep 0.5
   done
-  echo -e "T4_timeout\t\$(ts)" >> "$PWD/timing.tsv" ) &
-echo -e "T3_app_launch\t\$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
+  echo -e "T4_timeout\t\$(ts)" >> "$TIMING_TSV" ) &
+echo -e "T3_app_launch\t\$(ts)" >> "$TIMING_TSV" 2>/dev/null || true
 exec "$CHATOSS_RUN"
 LAUNCHEOF
 chmod +x "$PWD/chatoss-launch.sh"
@@ -416,4 +337,8 @@ if [ ! -f "$DESKTOP_SH" ]; then
 fi
 echo "Launching desktop '<%= context.desktop %>'..."
 PATH="$SAFE_PATH" source "$DESKTOP_SH"
-echo "Desktop '<%= context.desktop %>' ended with $? status..."
+rc=$?
+echo "Desktop '<%= context.desktop %>' ended with $rc status..."
+# Propagate the app/desktop exit status to Slurm — a dead launcher must
+# not report COMPLETED 0:0.
+exit "$rc"

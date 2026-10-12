@@ -12,46 +12,21 @@ export TIMING_TSV="$PWD/timing.tsv"
 export APP_HEALTH_URL="/"
 export APP_HEALTH_TIMEOUT=600
 
-# Session-staged backend override: DATA_DIR on node-local $TMPDIR
-# (sqlite cannot take NFS cross-host locks). Remove once the baked
-# /opt/app/start-backend.sh carries the same fix.
-chmod +x "$SESSION_DIR/start-backend.sh" 2>/dev/null || true
-export APP_BACKEND_CMD="$SESSION_DIR/start-backend.sh"
+# Baked backend (/opt/app/start-backend.sh): DATA_DIR on node-local
+# $TMPDIR with checkpointed persistence to the scratch store.
+export APP_BACKEND_CMD="/opt/app/start-backend.sh"
 
 # Web chain (backend + Apache + proxy + readiness gate) in background.
 /opt/ood/bin/start-web.sh &
 
-# ---------------------------------------------------------------------------
-# Loading page: opens instantly so the desktop isn't empty while Open WebUI
-# boots; polls the backend and auto-navigates when ready.
-cat > "$SESSION_DIR/loading.html" <<LOADEOF
-<!doctype html>
-<meta charset="utf-8">
-<title>Starting Open WebUI…</title>
-<style>
-  body{background:#0d1117;color:#e6edf3;font-family:sans-serif;display:flex;
-       flex-direction:column;align-items:center;justify-content:center;height:100vh;margin:0}
-  .spin{width:48px;height:48px;border:4px solid #30363d;border-top-color:#58a6ff;
-        border-radius:50%;animation:s 1s linear infinite;margin-bottom:24px}
-  @keyframes s{to{transform:rotate(360deg)}}
-</style>
-<div class="spin"></div>
-<h2>Starting Open WebUI…</h2>
-<p>The backend is still coming up on this compute node.<br>This page will continue automatically.</p>
-<script>
-  const url = "http://127.0.0.1:${BACKEND_PORT}/";
-  async function waitForWebUI() {
-    for (;;) {
-      try { await fetch(url, {cache: "no-store", mode: "no-cors"}); location.replace(url); return; }
-      catch (e) { await new Promise(r => setTimeout(r, 2000)); }
-    }
-  }
-  waitForWebUI();
-</script>
-LOADEOF
+# The common-layer Apache serves its own loading page until the backend's
+# ready marker exists — no session-side loading HTML needed.
 
-# Kiosk launcher: firefox fullscreen at the backend (plain http — the
-# self-signed session cert would need a profile exception).
+# Kiosk launcher: firefox fullscreen at the Apache TLS port — the
+# approved browser→proxy→TLS→backend chain, entered at the TLS hop
+# (the OOD /rnode/ hop terminates on the web node for external clients;
+# inside the session the equivalent entry point is the Apache TLS port).
+# The per-session self-signed cert is trusted via the profile's NSS db.
 cat > "$SESSION_DIR/kiosk.sh" <<'KIOSKEOF'
 #!/bin/bash
 PROFILE="${TMPDIR:-/tmp}/markov3-ood/firefox-profile"
@@ -68,10 +43,9 @@ user_pref("toolkit.telemetry.reportingpolicy.firstRun", false);
 user_pref("gfx.webrender.software", true);
 user_pref("gfx.canvas.accelerated", false);
 user_pref("layers.acceleration.disabled", true);
-// Kiosk lock-in: route ALL web traffic through a dead proxy so external
-// links can never navigate away from the app. Exempt only localhost and
-// the model registries (ollama.com, huggingface.co) so the catalog can
-// be browsed; model pulls happen server-side and are unaffected.
+// Kiosk lock-in (defense in depth — NOT the enforcement point): route
+// non-app traffic through a dead proxy. Only loopback is exempt; model
+// supply is the baked image store — the browser cannot reach registries.
 user_pref("network.proxy.type", 1);
 user_pref("network.proxy.http", "127.0.0.1");
 user_pref("network.proxy.http_port", 9);
@@ -81,13 +55,18 @@ user_pref("network.proxy.socks", "127.0.0.1");
 user_pref("network.proxy.socks_port", 9);
 user_pref("network.proxy.socks_version", 5);
 user_pref("network.proxy.share_proxy_settings", true);
-user_pref("network.proxy.no_proxies_on", "localhost, 127.0.0.1, ::1, ollama.com, .ollama.com, huggingface.co, .huggingface.co, hf.co, .hf.co, cas-bridge.xethub.hf.co, .xethub.hf.co, cdn-lfs.huggingface.co, .cdn-lfs.huggingface.co");
+user_pref("network.proxy.no_proxies_on", "localhost, 127.0.0.1, ::1");
 PREFS
+# Trust the per-session self-signed cert so the TLS hop loads cleanly.
+CERT="${TMPDIR:-/tmp}/markov3-ood/tls/cert.pem"
+if command -v certutil >/dev/null 2>&1 && [ -f "$CERT" ]; then
+    mkdir -p "$PROFILE"
+    certutil -d "sql:$PROFILE" -A -n markov3-session -t "P,," -i "$CERT" 2>/dev/null || true
+fi
 [ -z "${DISPLAY:-}" ] && { echo "ERROR: DISPLAY not set — desktop not ready"; exit 1; }
 export LIBGL_ALWAYS_SOFTWARE=1
-exec firefox --kiosk --profile "$PROFILE" "LOADING_URL"
+exec firefox --kiosk --profile "$PROFILE" "https://127.0.0.1:${TLS_PORT}/"
 KIOSKEOF
-sed -i "s|LOADING_URL|file://$SESSION_DIR/loading.html|" "$SESSION_DIR/kiosk.sh"
 chmod +x "$SESSION_DIR/kiosk.sh"
 export KIOSK_SCRIPT="$SESSION_DIR/kiosk.sh"
 
@@ -102,4 +81,6 @@ if [ ! -f "$DESKTOP_SH" ]; then
 fi
 echo "Launching desktop '<%= context.desktop %>'..."
 PATH="$SAFE_PATH" source "$DESKTOP_SH"
-echo "Desktop '<%= context.desktop %>' ended with $? status..."
+rc=$?
+echo "Desktop '<%= context.desktop %>' ended with $rc status..."
+exit "$rc"

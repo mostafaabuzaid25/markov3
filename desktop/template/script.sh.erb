@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 ts(){ date +%s%3N; }
-echo -e "T2_container_start\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
+TIMING_TSV="$PWD/timing.tsv"
+echo -e "T2_container_start\t$(ts)" >> "$TIMING_TSV" 2>/dev/null || true
 
 # Change working directory to user's home directory
 cd "${HOME}"
@@ -17,11 +18,11 @@ SAFE_PATH=$(echo -n "$PATH" | tr : '\0' | grep -zvE ^"$HOME"'($|/)' | tr '\0' : 
 # GUI readiness: T4 when xfwm4 is up and EWMH is answering (wmctrl -l)
 ( for i in $(seq 1 240); do
     pgrep -x xfwm4 >/dev/null 2>&1 && wmctrl -l >/dev/null 2>&1 && \
-        { echo -e "T4_ready\t$(ts)" >> "$PWD/timing.tsv"; exit 0; }
+        { echo -e "T4_ready\t$(ts)" >> "$TIMING_TSV"; exit 0; }
     sleep 0.5
   done
-  echo -e "T4_timeout\t$(ts)" >> "$PWD/timing.tsv" ) &
-echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
+  echo -e "T4_timeout\t$(ts)" >> "$TIMING_TSV" ) &
+echo -e "T3_app_launch\t$(ts)" >> "$TIMING_TSV" 2>/dev/null || true
 DESKTOP_SH="<%= session.staged_root.join("desktops", "#{context.desktop}.sh") %>"
 if [ ! -f "$DESKTOP_SH" ]; then
     DESKTOP_SH=$(ls "$PWD"/desktops/*.sh 2>/dev/null | head -1)

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 ts(){ date +%s%3N; }
-echo -e "T2_container_start\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
+TIMING_TSV="$PWD/timing.tsv"
+echo -e "T2_container_start\t$(ts)" >> "$TIMING_TSV" 2>/dev/null || true
 set -uo pipefail
 export PS1='[\u@\h \W]\$ '
 
@@ -36,11 +37,11 @@ fi
 # GUI readiness: T4 when the Octave window is mapped
 ( for i in \$(seq 1 480); do
     wmctrl -l 2>/dev/null | grep -qi "octave" && \
-        { echo -e "T4_ready\t\$(ts)" >> "$PWD/timing.tsv"; exit 0; }
+        { echo -e "T4_ready\t\$(ts)" >> "$TIMING_TSV"; exit 0; }
     sleep 0.5
   done
-  echo -e "T4_timeout\t\$(ts)" >> "$PWD/timing.tsv" ) &
-echo -e "T3_app_launch\t\$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
+  echo -e "T4_timeout\t\$(ts)" >> "$TIMING_TSV" ) &
+echo -e "T3_app_launch\t\$(ts)" >> "$TIMING_TSV" 2>/dev/null || true
 exec octave --gui
 LAUNCHEOF
 chmod +x "$PWD/octave-launch.sh"

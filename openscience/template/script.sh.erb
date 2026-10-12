@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 ts(){ date +%s%3N; }
-echo -e "T2_container_start\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
+TIMING_TSV="$PWD/timing.tsv"
+echo -e "T2_container_start\t$(ts)" >> "$TIMING_TSV" 2>/dev/null || true
 set -uo pipefail
 export PS1='[\u@\h \W]\$ '
 
@@ -39,15 +40,16 @@ echo "$(date): dependency check OK — ai4s-workbench libs resolved"
 # fall back to the random before.sh port.
 # ---------------------------------------------------------------------------
 export PATH="$APP_ROOT/bin:$PATH"
-if ! command -v ollama >/dev/null 2>&1 && [ -d /scratch/markov3/users/ollama-runtime ]; then
-    ln -sfn /scratch/markov3/users/ollama-runtime/bin/ollama "$APP_ROOT/bin/ollama"
-    ln -sfn /scratch/markov3/users/ollama-runtime/lib/ollama "$APP_ROOT/lib/ollama"
-fi
+# Ollama binary is baked into the image at /opt/ollama (build time — not a
+# scratch fallback). If the image predates the bake, continue without a
+# local backend.
+[ -x /opt/ollama/bin/ollama ] && export PATH="/opt/ollama/bin:$PATH" \
+    && export LD_LIBRARY_PATH="/opt/ollama/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
 export OLLAMA_MODELS="/scratch/markov3/users/${USER}/ollama/models"
 mkdir -p "$OLLAMA_MODELS"
-if [ ! -f "$OLLAMA_MODELS/.preseeded" ] && [ -d /scratch/markov3/users/ollama-runtime/models ]; then
-    cp -asn /scratch/markov3/users/ollama-runtime/models/. "$OLLAMA_MODELS/" 2>/dev/null
+if [ ! -f "$OLLAMA_MODELS/.preseeded" ] && [ -d /opt/ollama/models ]; then
+    cp -asn /opt/ollama/models/. "$OLLAMA_MODELS/" 2>/dev/null
     touch "$OLLAMA_MODELS/.preseeded"
 fi
 
@@ -137,6 +139,7 @@ export XDG_CONFIG_HOME="$XDG_CONFIG_HOME"
 export XDG_CACHE_HOME="$XDG_CACHE_HOME"
 export XDG_DATA_HOME="$XDG_DATA_HOME"
 export OLLAMA_HOST="${OLLAMA_HOST:-}"
+export OLLAMA_BASE_URL="${OLLAMA_BASE_URL:-}"
 export OLLAMA_MODELS="$OLLAMA_MODELS"
 # WebKitGTK's DMABUF renderer requires GPU/GL — under VNC there is none
 # and the webview crashes. And on GPU nodes (--nv binds /dev/dri) WebKit
@@ -150,17 +153,17 @@ fi
 # GUI readiness: T4 when a workbench window is mapped
 ( for i in \$(seq 1 480); do
     wmctrl -l 2>/dev/null | grep -qi "science\|workbench\|ai4s" && \
-        { echo -e "T4_ready\t\$(ts)" >> "$PWD/timing.tsv"; exit 0; }
+        { echo -e "T4_ready\t\$(ts)" >> "$TIMING_TSV"; exit 0; }
     sleep 0.5
   done
-  echo -e "T4_timeout\t\$(ts)" >> "$PWD/timing.tsv" ) &
+  echo -e "T4_timeout\t\$(ts)" >> "$TIMING_TSV" ) &
 # Re-seed the provider after the app's first-run config write settles —
 # opencode hot-reloads opencode.json, so the Ollama provider appears live.
 [ -n "${OLLAMA_HOST:-}" ] && ( sleep 20
-  curl -sf "http://$OLLAMA_HOST/api/tags" > "$PWD/.otags.json" 2>/dev/null && \
-  python3 "$PWD/seed-opencode-provider.py" "${OC_CFG:?}" "$OLLAMA_BASE_URL" "$PWD/.otags.json" \
+  curl -sf "http://\$OLLAMA_HOST/api/tags" > "$PWD/.otags.json" 2>/dev/null && \
+  python3 "$PWD/seed-opencode-provider.py" "${OC_CFG:?}" "\$OLLAMA_BASE_URL" "$PWD/.otags.json" \
     && echo "\$(date): provider re-seeded post-launch" ) &
-echo -e "T3_app_launch\t\$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
+echo -e "T3_app_launch\t\$(ts)" >> "$TIMING_TSV" 2>/dev/null || true
 exec ai4s-workbench
 LAUNCHEOF
 chmod +x "$PWD/openscience-launch.sh"
@@ -177,4 +180,8 @@ if [ ! -f "$DESKTOP_SH" ]; then
 fi
 echo "Launching desktop '<%= context.desktop %>'..."
 PATH="$SAFE_PATH" source "$DESKTOP_SH"
-echo "Desktop '<%= context.desktop %>' ended with $? status..."
+rc=$?
+echo "Desktop '<%= context.desktop %>' ended with $rc status..."
+# Propagate the app/desktop exit status to Slurm — a dead launcher must not
+# report COMPLETED 0:0.
+exit "$rc"

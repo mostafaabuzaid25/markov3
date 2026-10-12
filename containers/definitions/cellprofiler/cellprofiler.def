@@ -17,6 +17,15 @@ From: /scratch/markov3/users/mxa1026/containers/sif/imaging.sif
     rm -rf /opt/envs/{napari,qgis} /opt/fiji
     /opt/envs/cellprofiler/bin/python -c 'import cellprofiler_core' || { echo 'FATAL: cellprofiler env broken'; exit 1; }
     test -x /opt/envs/cellprofiler/bin/cellprofiler || { echo 'FATAL: cellprofiler binary missing'; exit 1; }
+    # Upstream bug (cellprofiler 4.2.8 + wxPython>=4.2): FlexGridSizer
+    # layout passes a float to wx.Point → every sizer calc raises.
+    # Build-time patch is justified: cellprofiler is dead upstream, and a
+    # pip pin/downgrade would churn the whole env. Coerce to int.
+    SIZER=/opt/envs/cellprofiler/lib/python3.10/site-packages/cellprofiler/gui/module_view/_module_sizer.py
+    grep -q 'wx.Point(item_x, item_y)' "$SIZER" \
+        && sed -i 's/wx\.Point(item_x, item_y)/wx.Point(int(item_x), int(item_y))/' "$SIZER"
+    grep -q 'wx.Point(int(item_x), int(item_y))' "$SIZER" || { echo 'FATAL: sizer patch failed'; exit 1; }
+    /opt/envs/cellprofiler/bin/python -c 'import wx, cellprofiler.gui.module_view._module_sizer' || { echo 'FATAL: patched env broken'; exit 1; }
 
 %environment
     export MARKOV3_APP_NAME=cellprofiler

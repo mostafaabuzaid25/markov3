@@ -16,6 +16,9 @@ From: /scratch/markov3/users/mxa1026/containers/sif/fedora42-xfce_noxattr.sif
     mkdir -p /etc/profile.d && cp /opt/ood/profile.d/00-markov3-user-env.sh /etc/profile.d/ 2>/dev/null || true
     test "$(cat /opt/ood/VERSION 2>/dev/null)" = 'v3-readyfix-20260923' || { echo 'FATAL: stale common layer'; exit 1; }
     mkdir -p /etc/profile.d && printf 'export MARKOV3_APP_NAME=%s\n' 'openscience' > /etc/profile.d/markov3-ood.sh
+    # payload integrity: pinned Open.Science-0.5.2-1.x86_64.rpm
+    echo '2e23a4497ced08286b323cdbcf289b5c6595344c6fdaaf3a1bc20e1814d425aa  /opt/open-science.rpm' | sha256sum -c - \
+        || { echo 'FATAL: open-science.rpm checksum mismatch'; exit 1; }
     # stage the extracted RPM payload then merge into / (FHS merge needs
     # the usrmerge-aware copy — fedora42 symlinks /usr/sbin -> bin)
     mkdir -p /opt/openscience-rpm
@@ -35,6 +38,21 @@ From: /scratch/markov3/users/mxa1026/containers/sif/fedora42-xfce_noxattr.sif
     dnf -y install webkit2gtk4.1 gtk3 libappindicator-gtk3 librsvg2 openssl-libs && dnf clean all && rm -rf /var/cache/dnf
     command -v ai4s-workbench >/dev/null 2>&1 || find / -name 'ai4s-workbench*' -type f 2>/dev/null | head
     command -v ai4s-workbench >/dev/null 2>&1 || { echo 'FATAL: ai4s-workbench missing'; exit 1; }
+    ldd "$(command -v ai4s-workbench)" | grep 'not found' && { echo 'FATAL: ai4s-workbench unresolved libs'; exit 1; } || true
+
+    # Bake Ollama (pinned release, checksum-verified) — the session-local
+    # model backend. Models come from the shared approved store.
+    export OLLAMA_VERSION="0.40.3"
+    export OLLAMA_SHA256="ce6f8b671a699bf1ebafb28d60dbbabf4f37b30b499145fa308a8ba72de021d6"
+    dnf -y install zstd tar && dnf clean all && rm -rf /var/cache/dnf
+    curl -fsSL -o /tmp/ollama.tar.zst \
+        "https://github.com/ollama/ollama/releases/download/v${OLLAMA_VERSION}/ollama-linux-amd64.tar.zst"
+    echo "${OLLAMA_SHA256}  /tmp/ollama.tar.zst" | sha256sum -c - \
+        || { echo 'FATAL: ollama tarball checksum mismatch'; exit 1; }
+    mkdir -p /opt/ollama && tar --zstd -xf /tmp/ollama.tar.zst -C /opt/ollama
+    rm -f /tmp/ollama.tar.zst
+    test -x /opt/ollama/bin/ollama || { echo 'FATAL: /opt/ollama/bin/ollama missing'; exit 1; }
+    /opt/ollama/bin/ollama --version >/dev/null || { echo 'FATAL: ollama --version failed'; exit 1; }
 
 %environment
     export MARKOV3_APP_NAME=openscience
