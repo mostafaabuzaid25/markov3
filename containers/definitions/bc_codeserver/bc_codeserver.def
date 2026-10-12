@@ -1,0 +1,29 @@
+# bc_codeserver.sif — code-server BASE image for the codeserver OOD app.
+# rhel9-ollama base (Ollama + /opt/webui-venv) PLUS code-server + git.
+# git comes from conda-forge via the base's micromamba — rpm payload
+# unpack dies under unshare -Ur on Lustre (cpio ENOTTY); no dnf in %post.
+Bootstrap: localimage
+From: /scratch/markov3/users/mxa1026/containers/sif/rhel9-ollama_noxattr.sif
+
+%post
+    # git for Source Control — conda-forge package, self-contained
+    export MAMBA_ROOT_PREFIX=/opt/mamba
+    /opt/micromamba/bin/micromamba create -y -p /opt/git-env -c conda-forge git
+    ln -sf /opt/git-env/bin/git /usr/local/bin/git
+    git --version || { echo 'FATAL: git missing'; exit 1; }
+
+    # code-server standalone (self-contained node runtime)
+    CS_VER=4.96.2
+    wget -qO /tmp/cs.tgz "https://github.com/coder/code-server/releases/download/v${CS_VER}/code-server-${CS_VER}-linux-amd64.tar.gz" && \
+        mkdir -p /opt/code-server && \
+        tar -xzf /tmp/cs.tgz -C /opt/code-server --strip-components=1 && \
+        rm -f /tmp/cs.tgz || { echo 'FATAL: code-server fetch failed'; exit 1; }
+    ln -sf /opt/code-server/bin/code-server /usr/local/bin/code-server
+    code-server --version || { echo 'FATAL: code-server check failed'; exit 1; }
+
+%environment
+export PATH=/opt/code-server/bin:$PATH
+
+%labels
+App bc_codeserver
+Purpose code-server+Ollama base image for Markov3 OOD

@@ -1,0 +1,38 @@
+Bootstrap: docker
+From: ubuntu:24.04
+
+%post
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update
+    # XFCE desktop + VNC (OOD 'vnc' template calls vncserver inside the
+    # container), WebKitGTK 4.1 for Tauri apps like ChatOSS, fonts/icons.
+    apt-get install -y --no-install-recommends \
+        xfce4 xfce4-terminal dbus-x11 xterm \
+        tigervnc-standalone-server tigervnc-tools \
+        websockify perl xdg-utils xdg-user-dirs \
+        wmctrl x11-utils x11-xserver-utils \
+        libwebkit2gtk-4.1-0 libjavascriptcoregtk-4.1-0 \
+        libegl1 libgl1 libegl-mesa0 libxkbcommon0 \
+        fonts-dejavu adwaita-icon-theme-full librsvg2-common \
+        gsettings-desktop-schemas libglib2.0-bin \
+        curl ca-certificates sudo locales procps psmisc
+
+    # ChatOSS desktop client — the .deb is the native package for this
+    # Ubuntu image (the RPM can't fix RHEL 9's glibc anyway). If the fetch
+    # fails the build continues: the OOD app falls back to extracting the
+    # AppImage per-user at runtime.
+    curl -fsSL -o /tmp/chatoss.deb \
+        "https://github.com/pagecow/chat-oss-releases/releases/download/v1.26.5/ChatOSS_1.26.5_amd64.deb" \
+        && apt-get install -y /tmp/chatoss.deb \
+        || echo "WARNING: ChatOSS .deb not installed — runtime AppImage fallback will be used"
+    rm -f /tmp/chatoss.deb
+
+    apt-get clean
+    rm -rf /var/lib/apt/lists/*
+
+%environment
+    export LC_ALL=C.UTF-8
+
+%labels
+    Name ubuntu24-xfce
+    Purpose "XFCE + TigerVNC + WebKitGTK 4.1 desktop for OOD apps (ChatOSS)"

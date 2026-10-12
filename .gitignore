@@ -7,3 +7,8 @@ containers/*/ollama_build.log
 path/to/large-file
 ood.zip
 ood.zip
+# ad-hoc Slurm/probe output captured at repo root during debugging
+/*.out
+/probe-*.out
+/copybases-*.out
+/basechk-*.out

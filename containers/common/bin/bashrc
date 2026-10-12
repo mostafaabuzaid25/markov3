@@ -1,0 +1,35 @@
+# /etc/markov3/bashrc — immutable interactive shell for Markov3 OOD
+# containers. Sourced via: bash --noprofile --rcfile /etc/markov3/bashrc -i
+# Host bashrc/profile are intentionally NOT read.
+
+# prompt: [markov3/<app> user@host cwd]$  — never pretend to be the host.
+APP_TAG="${MARKOV3_APP_NAME:-container}"
+PS1="[markov3/${APP_TAG} \u@\h \W]\$ "
+
+# sane basics
+alias ll='ls -alF'
+alias la='ls -A'
+export LESS=-R
+export EDITOR=vi
+umask 022
+
+# user environment — present in every container for every user
+export USER="${USER:-$(id -un 2>/dev/null || echo unknown)}"
+export LOGNAME="${LOGNAME:-$USER}"
+export HOME="${HOME:-$(getent passwd "$USER" 2>/dev/null | cut -d: -f6 || echo /tmp)}"
+export SHELL=/bin/bash
+export LANG=C.UTF-8
+export MARKOV3_SCRATCH="/scratch/markov3/users/$USER"
+export SCRATCH="$MARKOV3_SCRATCH"
+export OOD_APP_STORE="$MARKOV3_SCRATCH/apps/${MARKOV3_APP_NAME:-app}"
+
+# app binaries first; system dirs stay available
+[ -d /opt/app/bin ] && PATH="/opt/app/bin:$PATH"
+[ -n "${MARKOV3_EXTRA_PATH:-}" ] && PATH="${MARKOV3_EXTRA_PATH}:$PATH"
+export PATH
+
+# optional user customization — loaded AFTER immutable defaults; a broken
+# file can never break session startup.
+USER_RC="/scratch/markov3/users/${USER}/shell/bashrc"
+[ -f "$USER_RC" ] && source "$USER_RC" 2>/dev/null || true
+unset USER_RC APP_TAG

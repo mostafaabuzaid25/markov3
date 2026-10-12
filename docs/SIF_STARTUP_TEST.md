@@ -66,32 +66,33 @@ Cold = first launch on a node (SIF not page-cached); warm = repeat launch.
 
 ## Image map
 
-| Test SIF | Base | Apps | Baked runtime |
-|---|---|---|---|
-| `rshiny.sif` | rockylinux:9 + micromamba | radiant, esquisse, pavian, shinymethyl, isee, idep, shinygo, start | R 4.5 + shiny + CRAN/Bioconda pkgs at `/opt/rshiny`; app sources at `/opt/apps/` (idep, shinygo, start); radiant/pavian via minicran at build |
-| `datasci.sif` | rockylinux:9 | mlflow, ray, tensorboard, galaxy | `/opt/envs/<app>` micromamba envs |
-| `imaging.sif` | localimage rhel9-xfce.sif | napari, fiji, qgis, cellprofiler | `/opt/envs/<app>` conda envs + `/opt/fiji` + JRE 11 (xfce/VNC stack from base) |
-| `paraview.sif` | localimage rhel9-xfce.sif | paraview | `/opt/paraview` binary kit 6.0.1 |
-| `spark.sif` | rockylinux:9 | spark | `/opt/spark` conda env: openjdk 21, pyspark 4.0.1, jupyterlab |
-| `pluto.sif` | rockylinux:9 | pluto | `/opt/pluto` julia + Pluto precompiled in `/opt/pluto-depot` |
-| `vllm.sif` | rockylinux:9 | vllm | `/opt/envs/vllm` vllm + torch/CUDA wheels |
-| `codeserver.sif` | localimage rhel9-ollama.sif | codeserver | `/opt/code-server` 4.96.2 + git (ollama/webui-venv from base) |
-| `relion-test.sif` | localimage relion.sif | relion | `/opt/envs/himena` himena + himena-relion GUI |
-| `rhel9-xfce.sif` | copied prod | matlab, mathematica, ansys_workbench, chimerax, cops | xfce/VNC stack; vendor trees stay bound |
-| `rhel9-ollama.sif` | copied prod | openwebui | ollama + `/opt/webui-venv` baked |
-| `fedora42-xfce.sif` | copied prod | chatoss | ChatOSS baked |
-| `bc_jupyter.sif` | copied prod | jupyter | jvenv baked; user-selected modules kept |
-| `bc_rstudio.sif` | copied prod | rstudio | rserver baked; R_VERSION is user-selected module (documented exception) |
-| `rhel9-gnome.sif` | copied prod | desktop | gnome variant of the desktop product |
+**Runtime model (current):** every app runs its own `sif/<app>.sif`.
+The images below are **build bases only** — no app submits them at
+runtime (rule.md §2). Each app SIF bakes the base + app payload.
+
+| Build base | Apps built on it | Baked runtime carried into app SIFs |
+|---|---|---|
+| `rshiny.sif` | radiant, esquisse, pavian, shinymethyl, isee, idep, shinygo, start, covid19, drawcell, druginteract | R 4.5 + shiny + CRAN/Bioconda pkgs at `/opt/rshiny`; app sources at `/opt/apps/` (idep, shinygo, start); radiant/pavian via minicran at build |
+| `datasci.sif` | mlflow, ray, tensorboard, galaxy, bc_pluto, bc_spark | `/opt/envs/<app>` micromamba envs |
+| `imaging.sif` | napari, fiji, qgis, cellprofiler | `/opt/envs/<app>` conda envs + `/opt/fiji` + JRE 11 (xfce/VNC stack from rhel9-xfce) |
+| `bc_paraview.sif` | paraview | `/opt/paraview` binary kit 6.0.1 |
+| `bc_spark.sif` | spark | `/opt/spark` conda env: openjdk 21, pyspark 4.0.1, jupyterlab |
+| `bc_pluto.sif` | pluto | `/opt/pluto` julia + Pluto precompiled in `/opt/pluto-depot` |
+| `bc_codeserver.sif` | codeserver | `/opt/code-server` 4.96.2 + git (ollama/webui-venv from rhel9-ollama base) |
+| `rhel9-xfce.sif` (→`_noxattr` build base) | matlab, mathematica, ansys_workbench, cops, relion, octave, mkdocs… | xfce/VNC stack; vendor trees stay bound |
+| `rhel9-ollama.sif` (→`_noxattr`) | openwebui, bc_codeserver | ollama + `/opt/webui-venv` baked |
+| `fedora42-xfce.sif` (→`_noxattr`) | chatoss, devindesktop, eclipse, pycharm, clion, netbeans, nsightcompute, nsightsystems, openscience, octave | xfce/VNC + newer glibc |
+| `bc_jupyter.sif` (→`_noxattr`) | jupyter | jvenv baked; user-selected modules kept |
+| `bc_rstudio.sif` (→`_noxattr`) | rstudio | rserver baked; R_VERSION is user-selected module (documented exception) |
+| `rhel9-gnome.sif` (→`_noxattr`) | desktop (gnome flavor → `desktop-gnome.sif`) | gnome variant of the desktop product |
 
 ## Exceptions
 
 | App | Reason |
 |---|---|
 | jupyter, rstudio | User picks module-provided runtime per launch — legitimate form feature |
-| matlab, mathematica, ansys_workbench | Proprietary — vendor trees stay host-bound (license) |
-| chimerax | License-gated binary; no local payload to bake |
-| cops | External-service proxy (COPS appliance) — no app deps |
+| matlab, mathematica, ansys_workbench | Proprietary — vendor trees stay host-bound (license); each still runs its own `<app>.sif` for the VNC stack |
+| cops | External-service proxy (COPS appliance) — own `cops.sif`, no app deps |
 | vllm, openwebui, codeserver, chatoss | User-selected models download to scratch at runtime (HF/ollama caches) — software deps baked |
 | activejobs, module_browser, myjobs, projects, shell, dashboard | NATIVE_OOD_APP — Rails/Passenger plugins, no Batch Connect job |
 

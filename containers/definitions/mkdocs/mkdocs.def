@@ -1,0 +1,56 @@
+# mkdocs.sif — dedicated immutable runtime for the CWRU HPC docs MkDocs app.
+# base: fedora42-xfce_noxattr.sif | type: web
+# Payload: requirements.txt staged at sources/apps/mkdocs/.
+Bootstrap: localimage
+From: /scratch/markov3/users/mxa1026/containers/sif/fedora42-xfce_noxattr.sif
+
+%files
+    /scratch/markov3/users/mxa1026/containers/sources/common /opt/ood
+    /scratch/markov3/users/mxa1026/containers/payload/apache/root /opt/apache-payload
+    /scratch/markov3/users/mxa1026/containers/sources/apps/mkdocs/requirements.txt /opt/mkdocs-requirements.txt
+
+%post
+    set -e
+    mkdir -p /opt/ood/loading /opt/ood/bin /opt/ood/apache /etc/markov3 /opt/app
+    chmod +x /opt/ood/bin/*.sh /opt/ood/bin/markov-hostinfo /opt/ood/proxy.py 2>/dev/null || true
+    # merge payload through usrmerge symlinks — fedora42 has /usr/sbin ->
+    # bin etc., so a dir copy fails; resolve each target dir first
+    cd /opt/apache-payload
+    find . -mindepth 1 -type d | while read -r d; do
+        rel=${d#./}; t="/$rel"
+        [ -L "$t" ] && t=$(readlink -f "$t")
+        mkdir -p "$t"
+    done
+    find . -mindepth 1 ! -type d | while read -r f; do
+        rel=${f#./}; t="/$rel"
+        td=$(dirname "$t"); [ -L "$td" ] && td=$(readlink -f "$td")
+        mkdir -p "$td"
+        rm -f "$t" 2>/dev/null
+        cp -a "$f" "$t"
+    done
+    cd /
+    rm -rf /opt/apache-payload
+    test -x /usr/sbin/httpd || { echo 'FATAL: httpd missing from payload'; exit 1; }
+    cp /opt/ood/bin/bashrc /etc/markov3/bashrc
+    mkdir -p /etc/profile.d && cp /opt/ood/profile.d/00-markov3-user-env.sh /etc/profile.d/ 2>/dev/null || true
+    mkdir -p /etc/profile.d && printf 'export MARKOV3_APP_NAME=%s\n' 'mkdocs' > /etc/profile.d/markov3-ood.sh
+
+    # openssl cli for gen-cert.sh (fedora42-xfce ships the libs, not the tool)
+    dnf -y install openssl && dnf clean all && rm -rf /var/cache/dnf
+
+    python3 -m venv /opt/envs/mkdocs
+    /opt/envs/mkdocs/bin/pip install --no-cache-dir -r /opt/mkdocs-requirements.txt
+    /opt/envs/mkdocs/bin/mkdocs --version
+    rm -f /opt/mkdocs-requirements.txt
+
+%environment
+    export MARKOV3_APP_NAME=mkdocs
+    export OOD_COMMON=/opt/ood
+
+%labels
+    App mkdocs
+    Base fedora42-xfce
+    Type web
+
+%runscript
+    exec /bin/bash "$@"

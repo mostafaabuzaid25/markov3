@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starting @@APP_NAME@@…</title>
+<style>
+  :root { --bg:#0f1420; --card:#1a2233; --accent:#4f8cff; --text:#e8ecf4; --muted:#8b95ab; }
+  * { box-sizing:border-box; margin:0; }
+  body { font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+         background:var(--bg); color:var(--text); min-height:100vh;
+         display:flex; align-items:center; justify-content:center; }
+  .card { background:var(--card); border:1px solid #2a3550; border-radius:14px;
+          padding:2.5rem 3rem; text-align:center; max-width:26rem;
+          box-shadow:0 12px 40px rgba(0,0,0,.45); }
+  .spinner { width:56px; height:56px; margin:0 auto 1.4rem;
+             border:5px solid #2a3550; border-top-color:var(--accent);
+             border-radius:50%; animation:spin 1s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  h1 { font-size:1.25rem; font-weight:600; margin-bottom:.5rem; }
+  p.sub { color:var(--muted); font-size:.9rem; line-height:1.5; }
+  p.status { color:var(--accent); font-size:.8rem; margin-top:1.2rem;
+             font-variant-numeric:tabular-nums; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="spinner"></div>
+  <h1 id="app-name">Starting @@APP_NAME@@…</h1>
+  <p class="sub">Preparing your session on <b id="host">@@HOST@@</b>.<br>
+     This page will open automatically when ready.</p>
+  <p class="status" id="status">waiting for backend…</p>
+</div>
+<script>
+(function () {
+  var base = location.pathname.replace(/[^/]*$/, '');
+  var t0 = Date.now();
+  var el = document.getElementById('status');
+  function poll() {
+    var s = Math.round((Date.now() - t0) / 1000);
+    fetch(base + '__ood_ready', { cache: 'no-store' }).then(function (r) {
+      if (r.ok) { location.reload(); return; }
+      el.textContent = 'waiting for backend… ' + s + 's';
+      setTimeout(poll, 2000);
+    }).catch(function () {
+      el.textContent = 'waiting for backend… ' + s + 's';
+      setTimeout(poll, 2000);
+    });
+  }
+  poll();
+})();
+</script>
+</body>
+</html>

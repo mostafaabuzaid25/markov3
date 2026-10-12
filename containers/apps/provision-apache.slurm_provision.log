@@ -1,0 +1,41 @@
+Not root, Subscription Management repositories not updated
+Red Hat CodeReady Linux Builder for RHEL 9 x86_ 121 kB/s | 4.5 kB     00:00    
+Red Hat CodeReady Linux Builder for RHEL 9 x86_  91 MB/s |  22 MB     00:00    
+Red Hat Satellite Client 6 for RHEL 9 x86_64 (R 121 kB/s | 3.8 kB     00:00    
+Red Hat Enterprise Linux 9 for x86_64 - AppStre  69 kB/s | 4.5 kB     00:00    
+Red Hat Enterprise Linux 9 for x86_64 - AppStre 165 MB/s | 114 MB     00:00    
+Red Hat Enterprise Linux 9 for x86_64 - BaseOS   90 kB/s | 4.1 kB     00:00    
+Red Hat Enterprise Linux 9 for x86_64 - BaseOS  206 MB/s | 156 MB     00:00    
+(1/16): httpd-filesystem-2.4.62-13.el9_8.6.noar  60 kB/s |  19 kB     00:00    
+(2/16): httpd-2.4.62-13.el9_8.6.x86_64.rpm      164 kB/s |  55 kB     00:00    
+(3/16): httpd-core-2.4.62-13.el9_8.6.x86_64.rpm 4.1 MB/s | 1.5 MB     00:00    
+(4/16): httpd-tools-2.4.62-13.el9_8.6.x86_64.rp 705 kB/s |  88 kB     00:00    
+(5/16): mod_ssl-2.4.62-13.el9_8.6.x86_64.rpm    930 kB/s | 117 kB     00:00    
+(6/16): mod_http2-2.0.26-6.el9_8.2.x86_64.rpm   936 kB/s | 170 kB     00:00    
+(7/16): apr-1.7.0-12.el9_3.i686.rpm             1.1 MB/s | 137 kB     00:00    
+(8/16): apr-1.7.0-12.el9_3.x86_64.rpm           967 kB/s | 126 kB     00:00    
+(9/16): apr-util-1.6.1-23.el9_8.1.x86_64.rpm    284 kB/s | 101 kB     00:00    
+(10/16): apr-util-1.6.1-23.el9_8.1.i686.rpm     314 kB/s | 110 kB     00:00    
+(11/16): apr-util-openssl-1.6.1-23.el9_8.1.x86_  65 kB/s |  21 kB     00:00    
+(12/16): apr-util-bdb-1.6.1-23.el9_8.1.x86_64.r 118 kB/s |  18 kB     00:00    
+(13/16): apr-util-bdb-1.6.1-23.el9_8.1.i686.rpm  73 kB/s |  18 kB     00:00    
+(14/16): brotli-1.0.9-10.el9_8.x86_64.rpm       1.2 MB/s | 317 kB     00:00    
+(15/16): mailcap-2.1.49-5.el9.noarch.rpm        497 kB/s |  35 kB     00:00    
+(16/16): brotli-1.0.9-10.el9_8.i686.rpm         1.8 MB/s | 320 kB     00:00    
+downloaded 16 rpms
+cpio: ./usr/share/doc/apr/CHANGES not created: newer or same age version exists
+cpio: ./usr/share/doc/apr/LICENSE not created: newer or same age version exists
+cpio: ./usr/share/doc/apr/NOTICE not created: newer or same age version exists
+cpio: ./usr/share/doc/apr/README not created: newer or same age version exists
+cpio: ./usr/share/doc/apr/README.cmake not created: newer or same age version exists
+cpio: ./usr/share/doc/apr-util/CHANGES not created: newer or same age version exists
+cpio: ./usr/share/doc/apr-util/LICENSE not created: newer or same age version exists
+cpio: ./usr/share/doc/apr-util/NOTICE not created: newer or same age version exists
+cpio: ./usr/lib/.build-id/35/b06da835c03881df9dfa17b29b87aa4e99cb12 not created: newer or same age version exists
+cpio: ./usr/lib/.build-id/44/c62f7f36fe0fa768053f2300680363200dd369 not created: newer or same age version exists
+cpio: ./usr/lib/.build-id/a1/19b3afb084398613d8651e575c4275a2184297 not created: newer or same age version exists
+-- ldd missing libs:
+	libaprutil-1.so.0 => not found
+	libapr-1.so.0 => not found
+7.6M	/scratch/markov3/users/mxa1026/containers/payload/apache/root
+payload staged: /scratch/markov3/users/mxa1026/containers/payload/apache/root

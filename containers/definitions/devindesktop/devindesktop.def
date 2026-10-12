@@ -1,0 +1,40 @@
+# devindesktop.sif — Devin Desktop (Windsurf) OOD VNC app.
+# base: fedora42-xfce | type: vnc | rebuilt with latest stable 3.10.48
+Bootstrap: localimage
+From: /scratch/markov3/users/mxa1026/containers/sif/fedora42-xfce_noxattr.sif
+
+%files
+    /scratch/markov3/users/mxa1026/containers/sources/common /opt/ood
+    /scratch/markov3/users/mxa1026/containers/sources/apps/devindesktop/devin.tar.gz /opt/devin.tar.gz
+
+%post
+    set -e
+    mkdir -p /opt/ood/loading /opt/ood/bin /opt/ood/apache /etc/markov3 /opt/app
+    chmod +x /opt/ood/bin/*.sh /opt/ood/bin/markov-hostinfo /opt/ood/proxy.py 2>/dev/null || true
+    cp /opt/ood/bin/bashrc /etc/markov3/bashrc
+    mkdir -p /etc/profile.d && cp /opt/ood/profile.d/00-markov3-user-env.sh /etc/profile.d/ 2>/dev/null || true
+    test "$(cat /opt/ood/VERSION 2>/dev/null)" = 'v3-readyfix-20260923' || { echo 'FATAL: stale common layer'; exit 1; }
+    mkdir -p /etc/profile.d && printf 'export MARKOV3_APP_NAME=%s\n' 'devindesktop' > /etc/profile.d/markov3-ood.sh
+    tar -xzf /opt/devin.tar.gz -C /opt/ && rm -f /opt/devin.tar.gz
+    mv /opt/Devin /opt/devin
+    test -x /opt/devin/bin/devin-desktop || { echo 'FATAL: /opt/devin/bin/devin-desktop missing'; exit 1; }
+    test -x /opt/devin/devin-desktop || { echo 'FATAL: /opt/devin/devin-desktop missing'; exit 1; }
+    # /bin/bash must exist — agent/tool backends spawn it by absolute path
+    [ -e /bin/bash ] || ln -s "$(command -v bash || echo /usr/sbin/bash)" /bin/bash
+    # Electron runtime deps under TurboVNC (software GL, no setuid sandbox)
+    dnf -y install gtk3 libXtst libXrender nss libdrm mesa-libgbm alsa-lib \
+        libxkbcommon fontconfig at-spi2-atk cups-libs \
+        && dnf clean all && rm -rf /var/cache/dnf
+
+%environment
+    export MARKOV3_APP_NAME=devindesktop
+    export OOD_COMMON=/opt/ood
+
+%labels
+    App devindesktop
+    Base fedora42-xfce
+    Type vnc
+    Version 3.10.48
+
+%runscript
+    exec /bin/bash "$@"

@@ -1,0 +1,30 @@
+# octave.sif — GNU Octave VNC app (octave --gui on the XFCE kiosk).
+# base: fedora42-xfce | type: vnc | regenerated after scratch purge
+Bootstrap: localimage
+From: /scratch/markov3/users/mxa1026/containers/sif/fedora42-xfce_noxattr.sif
+
+%files
+    /scratch/markov3/users/mxa1026/containers/sources/common /opt/ood
+
+%post
+    set -e
+    mkdir -p /opt/ood/loading /opt/ood/bin /opt/ood/apache /etc/markov3 /opt/app
+    chmod +x /opt/ood/bin/*.sh /opt/ood/bin/markov-hostinfo /opt/ood/proxy.py 2>/dev/null || true
+    cp /opt/ood/bin/bashrc /etc/markov3/bashrc
+    mkdir -p /etc/profile.d && cp /opt/ood/profile.d/00-markov3-user-env.sh /etc/profile.d/ 2>/dev/null || true
+    test "$(cat /opt/ood/VERSION 2>/dev/null)" = 'v3-readyfix-20260923' || { echo 'FATAL: stale common layer'; exit 1; }
+    mkdir -p /etc/profile.d && printf 'export MARKOV3_APP_NAME=%s\n' 'octave' > /etc/profile.d/markov3-ood.sh
+    dnf -y install octave && dnf clean all && rm -rf /var/cache/dnf
+    command -v octave || { echo 'FATAL: octave missing'; exit 1; }
+
+%environment
+    export MARKOV3_APP_NAME=octave
+    export OOD_COMMON=/opt/ood
+
+%labels
+    App octave
+    Base fedora42-xfce
+    Type vnc
+
+%runscript
+    exec /bin/bash "$@"

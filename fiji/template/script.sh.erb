@@ -59,7 +59,7 @@ export LIBGL_ALWAYS_SOFTWARE=1
   done
   echo -e "T4_timeout\t$(ts)" >> "$PWD/timing.tsv" ) &
 echo -e "T3_app_launch\t$(ts)" >> "$PWD/timing.tsv" 2>/dev/null || true
-"$FIJI_ROOT/ImageJ-linux64" &
+"$FIJI_ROOT/fiji" &
 APP_PID=$!
 (
   while true; do  # session-lifetime: wrapper scripts can exec/fork, killing $APP_PID

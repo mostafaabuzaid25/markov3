@@ -1,0 +1,1 @@
+    /home/mxa1026/ondemand/dev/markov3/example_shiny/template/app /opt/apps/example_shiny

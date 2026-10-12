@@ -1,0 +1,8 @@
+    /scratch/markov3/users/start-runtime/repo /opt/apps/start-src
+    /scratch/markov3/users/rshiny-runtime/lib /opt/rshiny/lib/R/library
+    # janitor+snakecase were added to the lib after the tree was staged;
+    # compute nodes keep serving the lib/ dir listing without them. Copy
+    # by explicit path — a direct %files source never consults the parent
+    # dir listing.
+    /scratch/markov3/users/rshiny-runtime/lib/janitor /opt/rshiny/lib/R/library/janitor
+    /scratch/markov3/users/rshiny-runtime/lib/snakecase /opt/rshiny/lib/R/library/snakecase

@@ -16,21 +16,24 @@ cd "${HOME}"
   export XDG_CACHE_HOME="$(mktemp -d)"
   module restore 2>/dev/null || true
   set -x
-  xfwm4 --compositor=off --sm-client-disable &
-  xfsettingsd --sm-client-disable
+  # Window manager — host may not carry XFCE; fall back gracefully.
+  if command -v xfwm4 >/dev/null 2>&1; then
+    xfwm4 --compositor=off --sm-client-disable &
+    xfsettingsd --sm-client-disable &
+    xfdesktop --sm-client-disable &
+    xfce4-panel --sm-client-disable &
+  elif command -v openbox >/dev/null 2>&1; then
+    openbox &
+  elif command -v metacity >/dev/null 2>&1; then
+    metacity &
+  else
+    twm 2>/dev/null &
+  fi
 ) &
 
-# Kiosk session: no xfce4-panel/xfdesktop/appfinder — the app IS the
-# session; when it exits the session ends. Remove shortcuts that could
-# launch other applications (Alt+F2 appfinder, terminal bindings).
-(
-  sleep 4
-  xfconf-query -c xfce4-keyboard-shortcuts -l -v 2>/dev/null \
-    | awk '/\/custom\// && $2 ~ /xfce4-popup|terminal|xterm|appfinder|exo-open/ {print $1}' \
-    | while read -r prop; do
-        xfconf-query -c xfce4-keyboard-shortcuts -p "$prop" -r -R 2>/dev/null
-      done
-) &
+# Devin payload: native scratch install (devin-runtime), container /opt/devin
+# kept as fallback so the SIF path still works if ever reverted.
+DEVIN_HOME="${DEVIN_HOME:-/opt/devin}"
 
 #
 # Persistent app state on scratch (rule.md §2.0) — real dirs on scratch,
@@ -67,11 +70,13 @@ persist ".local/share/devin"  "$APP_STORE/local-share-devin"
 set -x
 # bin/devin-desktop is the CLI broker: it spawns the real Electron main
 # process (grandchild) and exits, so we cannot wait on its PID.
-/opt/devin/bin/devin-desktop --no-sandbox --disable-gpu --disable-dev-shm-usage \
+"${DEVIN_HOME}/bin/devin-desktop" --no-sandbox --disable-gpu --disable-dev-shm-usage \
     --ozone-platform=x11 --unity-launch "$HOME" &
 (
   while true; do  # session-lifetime: wrapper scripts can exec/fork
-    pgrep -x xfwm4 >/dev/null 2>&1 || xfwm4 --compositor=off >/dev/null 2>&1 &
+    if command -v xfwm4 >/dev/null 2>&1; then
+      pgrep -x xfwm4 >/dev/null 2>&1 || xfwm4 --compositor=off >/dev/null 2>&1 &
+    fi
     while read -r wid _desk _x _y w _rest; do
       case "$w" in ''|*[!0-9]*) continue;; esac
       [ "$w" -lt 400 ] && continue
@@ -80,10 +85,10 @@ set -x
     sleep 1
   done
 ) &
-# find the Electron main proc: /opt/devin/devin-desktop without cli.js
+# find the Electron main proc: $DEVIN_HOME/devin-desktop without cli.js
 # (node broker) or --type= (renderer/gpu/utility children) in cmdline
 devin_main_pid() {
-  for p in $(pgrep -f '/opt/devin/devin-desktop' 2>/dev/null); do
+  for p in $(pgrep -f "${DEVIN_HOME}/devin-desktop" 2>/dev/null); do
     c=$(tr '\0' ' ' <"/proc/$p/cmdline" 2>/dev/null)
     case "$c" in *cli.js*|*--type=*) ;; *) [ -n "$c" ] && echo "$p" && return;; esac
   done

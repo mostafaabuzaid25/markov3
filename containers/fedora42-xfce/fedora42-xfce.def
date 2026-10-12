@@ -1,0 +1,64 @@
+Bootstrap: docker
+From: fedora:42
+
+# Fedora image for the ChatOSS OOD desktop app.
+#
+# Why Fedora: ChatOSS's RPM links the *system* WebKitGTK 4.1 stack
+# (libwebkit2gtk-4.1.so.0 / libjavascriptcoregtk-4.1.so.0 / libsoup-3.0).
+# RHEL 9 ships only the older webkit2gtk3 (4.0 API) — verified absent from
+# AppStream/BaseOS/CRB/EPEL — so the RHEL 9 image could never satisfy it.
+# Fedora 42 carries webkit2gtk4.1 natively and its glibc (2.41) far exceeds
+# the RPM's GLIBC_2.34 requirement.
+#
+# ChatOSS is baked in at build time: the pinned RPM is downloaded,
+# SHA-256-verified, and its payload extracted with rpm2cpio|cpio to real
+# paths (/usr/bin/chat-oss). No rpm db, no services, no host changes.
+#
+# Build:  sbatch containers/fedora42-xfce/build.slurm
+# Output: /usr/local/ha/containers/fedora42-xfce.sif
+
+%post
+    export CHATOSS_VERSION="1.26.5"
+    export CHATOSS_SHA256="1950ce80dfa509e2ce1947b3c35aa1f2b073a7f9d7fc88b304afb513f89a472d"
+
+    # Minimal XFCE kiosk stack — the desktop script only needs the WM,
+    # settings daemon, xfconf and dbus (no panel/session/appfinder).
+    dnf install -y \
+        xfwm4 xfce4-settings xfconf xfdesktop dbus-x11 \
+        xorg-x11-xauth \
+        dejavu-sans-fonts fontconfig \
+        procps-ng hostname wget cpio findutils \
+        wmctrl \
+        sssd-client krb5-workstation libXt \
+        mesa-libEGL mesa-libGL mesa-dri-drivers
+
+    # VNC/noVNC plumbing — same OSC builds used by the RHEL images.
+    dnf install -y https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/3.1.90/libjpeg-turbo-official-3.1.90.x86_64.rpm
+    dnf install -y https://yum.osc.edu/ondemand/latest/compute/el9Server/x86_64/turbovnc-3.2.1-1.el9.x86_64.rpm \
+        || dnf install -y turbovnc 2>/dev/null || true
+    dnf install -y python3-websockify \
+        || dnf install -y https://yum.osc.edu/ondemand/latest/compute/el9Server/x86_64/python3-websockify-0.11.0-2.el9.noarch.rpm
+
+    # ChatOSS runtime deps — Fedora ships WebKitGTK 4.1 natively.
+    dnf install -y webkit2gtk4.1 javascriptcoregtk4.1 libsoup3 gtk3
+
+    # Bake ChatOSS into the image — checksum-gated payload extraction.
+    curl -fsSL -o /tmp/chatoss.rpm \
+        "https://github.com/pagecow/chat-oss-releases/releases/download/v${CHATOSS_VERSION}/ChatOSS-${CHATOSS_VERSION}-1.x86_64.rpm"
+    echo "${CHATOSS_SHA256}  /tmp/chatoss.rpm" | sha256sum -c - \
+        || { echo "FATAL: ChatOSS RPM checksum mismatch"; exit 1; }
+    cd / && rpm2cpio /tmp/chatoss.rpm | cpio -idm
+    rm -f /tmp/chatoss.rpm
+    # Fail the build loudly if any shared library can't be resolved.
+    ldd /usr/bin/chat-oss | grep "not found" && exit 1 || true
+
+    dnf clean all
+    rm -rf /var/cache/dnf/*
+    echo "export SHELL=/bin/bash" > /etc/profile.d/z02_setenv.sh
+
+%environment
+    export LC_ALL=C.UTF-8
+
+%labels
+    Name fedora42-xfce
+    Purpose "Fedora 42 + XFCE kiosk + TurboVNC + WebKitGTK4.1 + ChatOSS"

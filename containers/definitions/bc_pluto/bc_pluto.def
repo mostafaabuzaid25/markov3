@@ -1,0 +1,29 @@
+# bc_pluto.sif — Julia + Pluto BASE image for the pluto OOD app.
+# Same recipe as containers/pluto/pluto.def but bootstrapped from
+# datasci.sif (micromamba already present) — rpm/dnf cannot run in %post
+# under unshare -Ur on Lustre. Named bc_pluto so the app SIF no longer
+# overwrites its own base.
+Bootstrap: localimage
+From: /scratch/markov3/users/mxa1026/containers/sif/datasci.sif
+
+%post
+    export MAMBA_ROOT_PREFIX=/opt/mamba
+    micromamba create -y -p /opt/pluto -c conda-forge julia || {
+        echo "FATAL: julia env failed" >&2; exit 1; }
+
+    mkdir -p /opt/pluto-depot
+    export JULIA_DEPOT_PATH=/opt/pluto-depot
+    /opt/pluto/bin/julia -e 'using Pkg; Pkg.add("Pluto")' || {
+        echo "FATAL: Pluto install failed" >&2; exit 1; }
+    # warm the precompile cache so first launch is fast
+    /opt/pluto/bin/julia -e 'using Pluto' || true
+
+    micromamba clean -afy
+    echo "pluto: $(/opt/pluto/bin/julia --version)"
+
+%environment
+export PATH=/opt/pluto/bin:$PATH
+
+%labels
+App bc_pluto
+Purpose Julia+Pluto base image for Markov3 OOD

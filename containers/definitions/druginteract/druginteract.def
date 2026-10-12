@@ -1,0 +1,49 @@
+# druginteract.sif — Drug Interaction Checker (gigikenneth/mini-ddi +
+# DDInter data) on the rshiny base.
+# base: rshiny | type: web | regenerated after scratch purge
+Bootstrap: localimage
+From: /scratch/markov3/users/mxa1026/containers/sif/rshiny.sif
+
+%files
+    /scratch/markov3/users/mxa1026/containers/build/druginteract/common-src/common /opt/ood
+    /scratch/markov3/users/mxa1026/containers/payload/apache/root /opt/apache-payload
+    /home/mxa1026/ondemand/dev/markov3/druginteract/template/start-backend.sh /opt/app/start-backend.sh
+
+%post
+    set -e
+    mkdir -p /opt/ood/loading /opt/ood/bin /opt/ood/apache /etc/markov3 /opt/app
+    chmod +x /opt/ood/bin/*.sh /opt/ood/bin/markov-hostinfo /opt/ood/proxy.py 2>/dev/null || true
+    cp /opt/ood/bin/bashrc /etc/markov3/bashrc
+    mkdir -p /etc/profile.d && cp /opt/ood/profile.d/00-markov3-user-env.sh /etc/profile.d/ 2>/dev/null || true
+    test "$(cat /opt/ood/VERSION 2>/dev/null)" = 'v3-readyfix-20260923' || { echo 'FATAL: stale common layer'; exit 1; }
+    mkdir -p /etc/profile.d && printf 'export MARKOV3_APP_NAME=%s\n' 'druginteract' > /etc/profile.d/markov3-ood.sh
+    find /etc /usr /var -type d -exec chmod u+w {} + 2>/dev/null || true
+    cp -a --remove-destination /opt/apache-payload/. / && rm -rf /opt/apache-payload
+    test -x /usr/sbin/httpd || { echo 'FATAL: httpd missing from payload'; exit 1; }
+    test -f /etc/httpd/modules/mod_ssl.so || { echo 'FATAL: mod_ssl missing'; exit 1; }
+    mkdir -p /etc/httpd/run /var/log/httpd
+    chmod +x /opt/app/start-backend.sh
+
+    # app sources: gigikenneth/mini-ddi (Shiny front-end for DDInter)
+    mkdir -p /opt/app/druginteract
+    wget -qO /tmp/ddi.tar.gz https://github.com/gigikenneth/mini-ddi/archive/refs/heads/main.tar.gz \
+        || wget -qO /tmp/ddi.tar.gz https://github.com/gigikenneth/mini-ddi/archive/refs/heads/master.tar.gz
+    tar -xzf /tmp/ddi.tar.gz -C /opt/app/druginteract --strip-components=1 && rm -f /tmp/ddi.tar.gz
+    # DDInter interaction data
+    wget -qO /tmp/ddinter.zip https://github.com/DDInter/DDInter.github.io/raw/master/DDInter2.0/DDInter%20data%20V2.0.zip \
+        || wget -qO /tmp/ddinter.zip https://ddinter2.scbdd.com/static/media/download/DDInter%20data%20V2.0.zip || true
+    mkdir -p /opt/app/druginteract/data && (cd /opt/app/druginteract/data && unzip -oq /tmp/ddinter.zip 2>/dev/null || true) && rm -f /tmp/ddinter.zip
+    /opt/rshiny/bin/Rscript -e 'install.packages(c("shinydashboard","DT","dplyr","readr","stringr","tidyr"), repos="https://cloud.r-project.org", lib="/opt/rshiny/lib/R/library", Ncpus=8)' || echo "WARN: druginteract dep install partially failed"
+
+%environment
+    export MARKOV3_APP_NAME=druginteract
+    export OOD_COMMON=/opt/ood
+
+%labels
+    App druginteract
+    Base rshiny
+    Type web
+
+%runscript
+    [ $# -eq 0 ] && set -- /bin/bash
+    exec "$@"

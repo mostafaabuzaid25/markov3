@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH -p markov_cpu
-#SBATCH -c 4
-#SBATCH --mem=16G
+#SBATCH -c 16
+#SBATCH --mem=48G
 #SBATCH --time=06:00:00
 #SBATCH -o "/scratch/markov3/users/mxa1026/containers/logs/%x_build.out"
 # Build a dedicated app SIF:  sbatch -J build-<name> containers/build-app.slurm <name>
