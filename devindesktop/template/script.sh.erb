@@ -9,6 +9,20 @@ cd "${HOME}"
 #
 # Launch Xfce Window Manager and Panel
 #
+# xfwm4 dies instantly without a session bus + xfconfd (the host carries
+# neither; in-container images had dbus service activation).
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-$TMPDIR}"
+mkdir -p "$XDG_RUNTIME_DIR"
+export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+[ -S "$XDG_RUNTIME_DIR/bus" ] || \
+  dbus-daemon --session --fork --address="$DBUS_SESSION_BUS_ADDRESS" 2>/dev/null || true
+XFCONFD=""
+for c in "${VNC_RT:-}/usr/lib64/xfce4/xfconf/xfconfd" \
+         /usr/lib64/xfce4/xfconf/xfconfd /usr/lib/xfce4/xfconf/xfconfd; do
+  [ -x "$c" ] && XFCONFD="$c" && break
+done
+[ -n "$XFCONFD" ] && { pgrep -x xfconfd >/dev/null 2>&1 || "$XFCONFD" & }
+
 (
   export SEND_256_COLORS_TO_REMOTE=1
   export XDG_CONFIG_HOME="<%= session.staged_root.join("config") %>"
@@ -19,7 +33,9 @@ cd "${HOME}"
   # Kiosk: window manager + settings only — no panel, desktop icons, or
   # appfinder. Devin IS the session; its exit ends the session.
   if command -v xfwm4 >/dev/null 2>&1; then
-    xfwm4 --compositor=off --sm-client-disable &
+    # --replace: OOD's vnc xstartup already runs a minimal WM; take the
+    # screen over or xfwm4 exits with "another window manager is running"
+    xfwm4 --replace --compositor=off --sm-client-disable &
     xfsettingsd --sm-client-disable &
   elif command -v openbox >/dev/null 2>&1; then
     openbox &
@@ -84,7 +100,7 @@ set -x
 (
   while true; do  # session-lifetime: wrapper scripts can exec/fork
     if command -v xfwm4 >/dev/null 2>&1; then
-      pgrep -x xfwm4 >/dev/null 2>&1 || xfwm4 --compositor=off >/dev/null 2>&1 &
+      pgrep -x xfwm4 >/dev/null 2>&1 || xfwm4 --replace --compositor=off >/dev/null 2>&1 &
     fi
     # maximize every real window each pass — kiosk means the app fills
     # the display; no width filter (Electron maps small before layout)

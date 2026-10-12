@@ -35,6 +35,11 @@ batch_connect:
     # runtime paths APPENDED — its usr/bin shadows system coreutils
     # wrappers with a #!/usr/bin/coreutils shebang; host tools must win.
     export PATH="$PATH:<%= vnc_rt %>/opt/TurboVNC/bin:<%= vnc_rt %>/usr/bin"
+    export VNC_RT=<%= vnc_rt %>
+    # xfwm4/xfsettingsd resolve defaults + autostart files via the
+    # compiled-in /usr/share and /etc/xdg — repoint them at the runtime
+    export XDG_DATA_DIRS="<%= vnc_rt %>/usr/share:/usr/share:/usr/local/share"
+    export XDG_CONFIG_DIRS="<%= vnc_rt %>/etc/xdg:/etc/xdg"
     export LD_LIBRARY_PATH="<%= vnc_rt %>/opt/libjpeg-turbo/lib64:<%= vnc_rt %>/usr/lib64:$LD_LIBRARY_PATH"
     export PYTHONPATH="<%= vnc_rt %>/usr/lib/python3.9/site-packages:$PYTHONPATH"
     export XDG_RUNTIME_DIR=$TMPDIR
