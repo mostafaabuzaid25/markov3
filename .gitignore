@@ -12,3 +12,6 @@ ood.zip
 /probe-*.out
 /copybases-*.out
 /basechk-*.out
+# per-app SIF symlinks -> user scratch sif/ (absolute, user-specific)
+*.sif
+.webui_secret_key

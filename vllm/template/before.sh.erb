@@ -9,3 +9,14 @@ export BACKEND_PORT=$(find_port "${host}")
 while [ "$TLS_PORT" = "$port" ]; do TLS_PORT=$(find_port "${host}"); done
 while [ "$BACKEND_PORT" = "$port" ] || [ "$BACKEND_PORT" = "$TLS_PORT" ]; do BACKEND_PORT=$(find_port "${host}"); done
 chmod +x "${PWD}/script.sh" 2>/dev/null || true
+
+# Model allowlist enforcement (fail closed — rule.md AI policy): the form
+# select is populated from the same file, so this only fails if the file
+# or the submitted value was tampered with.
+ALLOW=/scratch/markov3/users/mxa1026/containers/sources/model-allowlist.txt
+MODEL="<%= context.model %>"
+if ! grep -qxF "$MODEL" <(grep -v '^\s*#' "$ALLOW" 2>/dev/null); then
+  echo "DENY: model '$MODEL' is not in the approved registry ($ALLOW)" >&2
+  exit 1
+fi
+export VLLM_MODEL="$MODEL"

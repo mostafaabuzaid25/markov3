@@ -37,10 +37,13 @@ attributes:
     max: 8
     hide_by_default: true
   model:
-    label: "Hugging Face model"
-    widget: "text_field"
-    value: "Qwen/Qwen2.5-0.5B-Instruct"
-    help: "Model repo id to serve — downloaded once into your scratch HF cache. Gated models need HF_TOKEN in your env."
+    label: "Approved model"
+    widget: "select"
+    options:
+      <%- File.readlines("/home/mxa1026/ondemand/dev/markov3/containers/model-allowlist.txt").map(&:strip).reject { |l| l.empty? || l.start_with?("#") }.each do |m| -%>
+      - [ "<%= m %>", "<%= m %>" ]
+      <%- end -%>
+    help: "University-approved model allowlist (containers/model-allowlist.txt). Served read-only from the shared model store — sessions cannot download models."
 form:
   - bc_account
   - type_partition
