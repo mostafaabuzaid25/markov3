@@ -60,10 +60,13 @@ cp -a "$STORE_DIR/." "$DATA_DIR/" 2>/dev/null || true
 find "$DATA_DIR" \( -name '*-shm' -o -name '*-wal' \) -delete 2>/dev/null || true
 ( while :; do sleep 60; sync_store; done ) &
 
-if [ ! -f "$OLLAMA_MODELS/.preseeded" ] && [ -d /opt/ollama/models ]; then
-    cp -asn /opt/ollama/models/. "$OLLAMA_MODELS/" 2>/dev/null
-    touch "$OLLAMA_MODELS/.preseeded"
+# Empty/partial stores must not suppress reseeding (scratch purges leave
+# empty dirs behind); a missing manifests tree means "seed again".
+if [ -d "$OLLAMA_MODELS" ] && [ ! -d "$OLLAMA_MODELS/manifests" -o -z "$(ls -A "$OLLAMA_MODELS/manifests" 2>/dev/null)" ]; then
+    rm -rf "$OLLAMA_MODELS"
 fi
+mkdir -p "$OLLAMA_MODELS"
+cp -asn /opt/ollama/models/. "$OLLAMA_MODELS/" 2>/dev/null || true
 # sync persisted ollama URL to this session's dynamic port
 if [ -f "$DATA_DIR/webui.db" ]; then
     /opt/webui-venv/bin/python /opt/app/webui_db_sync.py || true

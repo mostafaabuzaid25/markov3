@@ -4,7 +4,9 @@ TIMING_TSV="$PWD/timing.tsv"
 echo -e "T2_container_start\t$(ts)" >> "$TIMING_TSV" 2>/dev/null || true
 
 # Set working directory to home directory
-cd "${HOME}"
+WORK="/scratch/markov3/users/${USER}/apps/mathematica/workspace"
+mkdir -p "$WORK"
+cd "$WORK"
 
 # Launch Xfce Window Manager and Panel
 export SEND_256_COLORS_TO_REMOTE=1

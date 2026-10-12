@@ -2,7 +2,7 @@
 # mkdocs backend — mkdocs serve on the session backend port (loopback).
 set -euo pipefail
 
-DOCS="${DOCS_DIR:-$HOME/ondemand/dev/markov3/CWRU_HPC_Documentation_MDTest}"
+DOCS="${DOCS_DIR:-$HOME/ondemand/dev/markov3/docs/CWRU_HPC_Documentation_MDTest}"
 [ -f "$DOCS/mkdocs.yml" ] || { echo "FATAL: no mkdocs.yml in $DOCS"; exit 1; }
 cd "$DOCS"
 

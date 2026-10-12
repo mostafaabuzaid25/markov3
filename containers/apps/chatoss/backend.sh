@@ -11,10 +11,13 @@ export WEBUI_AUTH=false
 export WEBUI_SYSTEM_USER_NAME="${WEBUI_SYSTEM_USER_NAME:-$USER}"
 export WEBUI_NAME="ChatOSS"
 mkdir -p "$OLLAMA_MODELS" "$DATA_DIR"
-if [ ! -f "$OLLAMA_MODELS/.preseeded" ] && [ -d /opt/ollama/models ]; then
-    cp -asn /opt/ollama/models/. "$OLLAMA_MODELS/" 2>/dev/null
-    touch "$OLLAMA_MODELS/.preseeded"
+# Empty/partial stores must not suppress reseeding (scratch purges leave
+# empty dirs behind); a missing manifests tree means "seed again".
+if [ -d "$OLLAMA_MODELS" ] && [ ! -d "$OLLAMA_MODELS/manifests" -o -z "$(ls -A "$OLLAMA_MODELS/manifests" 2>/dev/null)" ]; then
+    rm -rf "$OLLAMA_MODELS"
 fi
+mkdir -p "$OLLAMA_MODELS"
+cp -asn /opt/ollama/models/. "$OLLAMA_MODELS/" 2>/dev/null || true
 if [ -f "$DATA_DIR/webui.db" ]; then
     /opt/webui-venv/bin/python /opt/app/webui_db_sync.py || true
 fi

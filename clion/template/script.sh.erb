@@ -46,8 +46,10 @@ set -x
 # JetBrains refuses symlinked config dirs (FileAlreadyExistsException in
 # DirectoryLock). Keep small config on $HOME; move the heavy system/index
 # caches to scratch via idea.properties.
-mkdir -p "$APP_STORE/idea/system" "$APP_STORE/idea/log" "$APP_STORE/idea/plugins"
+mkdir -p "$APP_STORE/idea/system" "$APP_STORE/idea/log" "$APP_STORE/idea/plugins" \
+         "$APP_STORE/idea/config" "$APP_STORE/jetbrains/.config/JetBrains"
 cat > "$APP_STORE/idea/idea.properties" <<EOP
+idea.config.path=$APP_STORE/idea/config
 idea.system.path=$APP_STORE/idea/system
 idea.log.path=$APP_STORE/idea/log
 idea.plugins.path=$APP_STORE/idea/plugins

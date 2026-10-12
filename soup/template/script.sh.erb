@@ -15,21 +15,11 @@ mkdir -p "$APP_STORE/workspace" "$APP_STORE/hf"
 export HF_HUB_CACHE="$APP_STORE/hf"
 export HF_HOME="$APP_STORE/hf"
 
-# ---- Session-local Ollama (shared runtime on scratch, per-user model store) ----
+# ---- Session-local Ollama (baked binary + read-only approved model store) ----
+export PATH="/opt/ollama/bin:$PATH"
+export OLLAMA_MODELS=/opt/ollama/models
 trap 'kill ${OLLAMA_PID:-} 2>/dev/null' EXIT
 APP_ROOT="$APP_STORE"
-mkdir -p "$APP_ROOT/bin" "$APP_ROOT/lib"
-export PATH="$APP_ROOT/bin:$PATH"
-if ! command -v ollama >/dev/null 2>&1 && [ -d /scratch/markov3/users/ollama-runtime ]; then
-    ln -sfn /scratch/markov3/users/ollama-runtime/bin/ollama "$APP_ROOT/bin/ollama"
-    ln -sfn /scratch/markov3/users/ollama-runtime/lib/ollama "$APP_ROOT/lib/ollama"
-fi
-export OLLAMA_MODELS="/scratch/markov3/users/${USER}/ollama/models"
-mkdir -p "$OLLAMA_MODELS"
-if [ ! -f "$OLLAMA_MODELS/.preseeded" ] && [ -d /scratch/markov3/users/ollama-runtime/models ]; then
-    cp -asn /scratch/markov3/users/ollama-runtime/models/. "$OLLAMA_MODELS/" 2>/dev/null
-    touch "$OLLAMA_MODELS/.preseeded"
-fi
 OLLAMA_LOCAL_PORT=""
 if command -v ollama >/dev/null 2>&1; then
     if (exec 3<>/dev/tcp/127.0.0.1/11434) 2>/dev/null; then
@@ -62,6 +52,12 @@ cat > "$APACHE_CONF" <<APPCONF
 LoadModule substitute_module modules/mod_substitute.so
 LoadModule filter_module modules/mod_filter.so
 <Location "/">
+    # The backend pins Origin == <scheme>://<Host> for cookie-auth state
+    # changes. Through OOD the browser Origin is the portal domain and can
+    # never match the loopback backend; normalise both to the backend
+    # endpoint (Bearer token + OOD SSO remain the real gates).
+    RequestHeader set Host "127.0.0.1:${BACKEND_PORT}"
+    RequestHeader set Origin "http://127.0.0.1:${BACKEND_PORT}"
     AddOutputFilterByType SUBSTITUTE text/html application/javascript
     Substitute "s|\\"/static/|\\"/rnode/${host}/${port}/static/|n"
     Substitute "s|'/static/|'/rnode/${host}/${port}/static/|n"

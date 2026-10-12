@@ -3,10 +3,11 @@
 # Chain: app backend (loopback) <- Apache TLS <- OOD proxy <- browser.
 set -euo pipefail
 ts(){ date +%s%3N; }
-cd "${HOME}"
 export APP_NAME="rstudio"
 export APP_STORE="/scratch/markov3/users/${USER}/apps/rstudio"
 export TIMING_TSV="$PWD/timing.tsv"
+mkdir -p "$APP_STORE/workspace"
+cd "$APP_STORE/workspace"
 export APP_HEALTH_URL="/"
 export APP_HEALTH_TIMEOUT=300
 export APP_BACKEND_CMD="/opt/app/start-backend.sh"

@@ -23,6 +23,13 @@ From: /scratch/markov3/users/mxa1026/containers/sif/rshiny.sif
     mkdir -p /etc/httpd/run /var/log/httpd
     chmod +x /opt/app/start-backend.sh
 
+    # Bake radiant + its launcher deps — backend calls shiny::runApp on
+    # system.file("app", package="radiant") which returns "" without it.
+    /opt/rshiny/bin/Rscript -e 'install.packages(c("radiant"), repos="https://cloud.r-project.org", lib="/opt/rshiny/lib/R/library", Ncpus=8)' \
+        || { echo 'FATAL: radiant install failed'; exit 1; }
+    /opt/rshiny/bin/Rscript -e 'stopifnot(dir.exists(system.file("app", package="radiant")))' \
+        || { echo 'FATAL: radiant app dir missing'; exit 1; }
+
 %environment
     export MARKOV3_APP_NAME=radiant
     export OOD_COMMON=/opt/ood

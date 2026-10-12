@@ -6,8 +6,12 @@
 (function () {
   var P = '__PREFIX__';
   function fix(u) {
-    return (typeof u === 'string' && u.charAt(0) === '/' &&
-            u.indexOf(P + '/') !== 0 && u !== P) ? P + u : u;
+    if (typeof u !== 'string') return u;
+    if (u.charAt(0) === '/' && u.indexOf(P + '/') !== 0 && u !== P) return P + u;
+    var O = location.origin;
+    if (O && u.indexOf(O + '/') === 0 && u.indexOf(O + P + '/') !== 0 && u !== O + P)
+      return O + P + u.slice(O.length);
+    return u;
   }
   var isWorker = (typeof Window === 'undefined');
 

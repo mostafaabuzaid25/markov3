@@ -13,6 +13,23 @@ export APP_HEALTH_TIMEOUT=300
 # Session-staged backend override: mlruns.db on node-local $TMPDIR
 # (sqlite cannot take NFS cross-host locks). Remove once the baked
 # /opt/app/start-backend.sh carries the same fix.
+# OOD prefix shim — the MLflow SPA calls /ajax-api/… absolute, escaping
+# /rnode/<h>/<p>. Inject the prefix-patcher inline via mod_substitute.
+SHIM=$(awk 'BEGIN{c=0} /\/\*/{c=1} !c&&NF{print} /\*\//{c=0}' "$SESSION_DIR/rootpath-shim.js" \
+       | tr '\n' ' ' | tr -s ' ' \
+       | sed "s|__PREFIX__|/rnode/${host}/${port}|g")
+APACHE_CONF="$SESSION_DIR/apache-app.conf"
+cat > "$APACHE_CONF" <<APPCONF
+LoadModule substitute_module modules/mod_substitute.so
+LoadModule filter_module modules/mod_filter.so
+<Location "/">
+    RequestHeader unset Accept-Encoding
+    AddOutputFilterByType SUBSTITUTE text/html
+    Substitute "s#</head>#<script>${SHIM}</script></head>#n"
+</Location>
+APPCONF
+export APACHE_EXTRA_CONF="$APACHE_CONF"
+
 chmod +x "$SESSION_DIR/start-backend.sh" 2>/dev/null || true
 export APP_BACKEND_CMD="$SESSION_DIR/start-backend.sh"
 exec /opt/ood/bin/start-web.sh

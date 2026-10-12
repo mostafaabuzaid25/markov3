@@ -118,10 +118,15 @@ command -v ollama >/dev/null 2>&1 || fail "ollama not baked into the image — r
 # seeded from the image's baked store — sessions never pull.
 export OLLAMA_MODELS="/scratch/markov3/users/${USER}/ollama/models"
 mkdir -p "$OLLAMA_MODELS"
-if [ ! -f "$OLLAMA_MODELS/.preseeded" ] && [ -d /opt/ollama/models ]; then
-    cp -asn /opt/ollama/models/. "$OLLAMA_MODELS/" 2>/dev/null
-    touch "$OLLAMA_MODELS/.preseeded"
+# Idempotent link-seed — a .preseeded marker cannot be trusted across
+# scratch purges (marker survives, blobs don't).
+# Empty/partial stores must not suppress reseeding (scratch purges leave
+# empty dirs behind); a missing manifests tree means "seed again".
+if [ -d "$OLLAMA_MODELS" ] && [ ! -d "$OLLAMA_MODELS/manifests" -o -z "$(ls -A "$OLLAMA_MODELS/manifests" 2>/dev/null)" ]; then
+    rm -rf "$OLLAMA_MODELS"
 fi
+mkdir -p "$OLLAMA_MODELS"
+cp -asn /opt/ollama/models/. "$OLLAMA_MODELS/" 2>/dev/null || true
 
 CHATOSS_MODEL="${CHATOSS_MODEL:-juliusai/chatoss:latest}"
 # ChatOSS's built-in "local model server" manages its backend at the

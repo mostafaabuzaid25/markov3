@@ -1,12 +1,12 @@
 <%
+    # The CPU partition has no GPUs — never let a stale num_gpu through.
+    gpus = type_partition == "markov_cpu" ? 0 : num_gpu.to_i
     slurm_args = [ "-c", "#{num_cores}", "--mem", "#{num_mem}gb" ]
-    if Integer(num_gpu) > 0
-        slurm_args += [ "--gpus-per-node", "#{num_gpu}" ]
-    end
+    slurm_args += [ "--gpus-per-node", "#{gpus}" ] if gpus > 0
     # soup.sif — dedicated SIF with the soup-cli[train,ui,data] env baked
     # at /opt/envs/soup (env provisioned on scratch, injected via %files).
     image = "/scratch/markov3/users/mxa1026/containers/sif/soup.sif"
-    nv_flag = Integer(num_gpu) > 0 ? "--nv" : ""
+    nv_flag = gpus > 0 ? "--nv" : ""
 %>
 ---
 script:
@@ -43,7 +43,7 @@ batch_connect:
     APPTAINER_BIND="$PWD,$HOME,/scratch,$TMPDIR"
 
     # Libraries and commands to bind for GPU/Nvidia functionality
-    <% if Integer(num_gpu) > 0 %>
+    <% if gpus > 0 %>
     NVIDIA_DRIVERS=`find /usr/lib64/ -type f -name "libnv*" -or -name "libcuda*" | tr '\n' ','`
     NVIDIA_COMMANDS=`find /usr/bin/ -type f -name "nvidia*" | tr '\n' ','`
     APPTAINER_BIND="$APPTAINER_BIND,$NVIDIA_DRIVERS,$NVIDIA_COMMANDS"

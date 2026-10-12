@@ -7,10 +7,13 @@ export OLLAMA_HOST="127.0.0.1:${OLLAMA_LOCAL_PORT}"
 export OLLAMA_NUM_PARALLEL=1
 export OLLAMA_KEEP_ALIVE=-1
 mkdir -p "$OLLAMA_MODELS"
-if [ ! -f "$OLLAMA_MODELS/.preseeded" ] && [ -d /opt/ollama/models ]; then
-    cp -asn /opt/ollama/models/. "$OLLAMA_MODELS/" 2>/dev/null
-    touch "$OLLAMA_MODELS/.preseeded"
+# Empty/partial stores must not suppress reseeding (scratch purges leave
+# empty dirs behind); a missing manifests tree means "seed again".
+if [ -d "$OLLAMA_MODELS" ] && [ ! -d "$OLLAMA_MODELS/manifests" -o -z "$(ls -A "$OLLAMA_MODELS/manifests" 2>/dev/null)" ]; then
+    rm -rf "$OLLAMA_MODELS"
 fi
+mkdir -p "$OLLAMA_MODELS"
+cp -asn /opt/ollama/models/. "$OLLAMA_MODELS/" 2>/dev/null || true
 ollama serve >> "${TMPDIR:-/tmp}/ollama.log" 2>&1 &
 
 python3 /opt/app/api_proxy.py >> "${TMPDIR:-/tmp}/api_proxy.log" 2>&1 &

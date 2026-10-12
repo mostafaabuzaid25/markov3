@@ -3,18 +3,18 @@
 # Chain: app backend (loopback) <- Apache TLS <- OOD proxy <- browser.
 set -euo pipefail
 ts(){ date +%s%3N; }
-cd "${HOME}"
 export APP_NAME="jupyter"
 export APP_STORE="/scratch/markov3/users/${USER}/apps/jupyter"
 export TIMING_TSV="$PWD/timing.tsv"
+mkdir -p "$APP_STORE/workspace"
+cd "$APP_STORE/workspace"
 export APP_HEALTH_URL="/node/${host}/${port}/"
 export APP_HEALTH_TIMEOUT=300
 export APP_BACKEND_CMD="/opt/app/start-backend.sh"
 export CONFIG_FILE
 export SERVER_TYPE="<%= context.jupyter_server_type rescue "lab" %>"
 export PROXY_STRIP_PREFIX=0
-# DVC client (py312 env built inside this image's /opt/jvenv
-# userspace — shebangs resolve in-session)
-export PATH="/scratch/markov3/users/dvc-runtime/env312/bin:${PATH}"
+# Tool env baked in-image at /opt/jvenv — shebangs resolve in-session.
+export PATH="/opt/jvenv/bin:${PATH}"
 
 exec /opt/ood/bin/start-web.sh

@@ -48,7 +48,7 @@ chmod +x "$PWD/octave-launch.sh"
 export APP_LAUNCHER="$PWD/octave-launch.sh"
 echo "$(date): GNU Octave will run via ${APP_LAUNCHER}"
 
-cd "${HOME}"
+cd "$APP_ROOT"
 export SHELL="$(getent passwd $USER | cut -d: -f7)"
 SAFE_PATH=$(echo -n "$PATH" | tr : '\0' | grep -zvE ^"$HOME"'($|/)' | tr '\0' : | head -c -1)
 DESKTOP_SH="<%= session.staged_root.join("desktops", "#{context.desktop}.sh") %>"

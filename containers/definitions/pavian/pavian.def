@@ -23,6 +23,12 @@ From: /scratch/markov3/users/mxa1026/containers/sif/rshiny.sif
     mkdir -p /etc/httpd/run /var/log/httpd
     chmod +x /opt/app/start-backend.sh
 
+    # Bake pavian (pinned release) — backend calls pavian::runApp.
+    /opt/rshiny/bin/Rscript -e 'remotes::install_github("fbreitwieser/pavian@v1.0", upgrade="never")' \
+        || { echo 'FATAL: pavian install failed'; exit 1; }
+    /opt/rshiny/bin/Rscript -e 'stopifnot("pavian" %in% rownames(installed.packages()))' \
+        || { echo 'FATAL: pavian missing after install'; exit 1; }
+
 %environment
     export MARKOV3_APP_NAME=pavian
     export OOD_COMMON=/opt/ood

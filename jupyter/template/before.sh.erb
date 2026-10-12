@@ -9,6 +9,8 @@ export BACKEND_PORT=$(find_port "${host}")
 while [ "$TLS_PORT" = "$port" ]; do TLS_PORT=$(find_port "${host}"); done
 while [ "$BACKEND_PORT" = "$port" ] || [ "$BACKEND_PORT" = "$TLS_PORT" ]; do BACKEND_PORT=$(find_port "${host}"); done
 
+mkdir -p "/scratch/markov3/users/${USER}/apps/jupyter/workspace"
+
 # Generate SHA1 encrypted password (requires OpenSSL installed)
 SALT="$(create_passwd 16)"
 password="$(create_passwd 16)"
@@ -30,7 +32,7 @@ c.NotebookApp.password = u'sha1:${SALT}:${PASSWORD_SHA1}'
 c.NotebookApp.base_url = '/node/${host}/${port}/'
 c.NotebookApp.open_browser = False
 c.NotebookApp.allow_origin = '*'
-c.NotebookApp.notebook_dir = '${HOME}'
+c.NotebookApp.notebook_dir = '/scratch/markov3/users/${USER}/apps/jupyter/workspace'
 c.NotebookApp.disable_check_xsrf = True
 c.NotebookApp.terminado_settings = {'shell_command': ['/bin/bash', '--noprofile', '--rcfile', '/etc/markov3/bashrc', '-i']}
 EOL

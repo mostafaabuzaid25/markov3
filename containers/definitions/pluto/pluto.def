@@ -23,6 +23,19 @@ From: /scratch/markov3/users/mxa1026/containers/sif/bc_pluto.sif
     mkdir -p /etc/httpd/run /var/log/httpd
     chmod +x /opt/app/start-backend.sh
 
+    # The bc_pluto base baked a truncated General.tar.zst — replace it with
+    # a complete registry fetched at build (runtime stays offline-clean).
+    rm -f /opt/pluto-depot/registries/General.tar.zst \
+          /opt/pluto-depot/registries/General.toml
+    export JULIA_DEPOT_PATH=/opt/pluto-depot
+    /opt/pluto/bin/julia -e 'using Pkg; Pkg.Registry.add("General")' \
+        || { echo 'FATAL: julia registry repair failed'; exit 1; }
+    zstd -t /opt/pluto-depot/registries/General.tar.zst 2>/dev/null \
+        || ls -la /opt/pluto-depot/registries/ | grep -i general \
+        || { echo 'FATAL: registry still incomplete'; exit 1; }
+    /opt/pluto/bin/julia -e 'using Pluto; println("pluto ok")' \
+        || { echo 'FATAL: Pluto import failed'; exit 1; }
+
 %environment
     export MARKOV3_APP_NAME=pluto
     export OOD_COMMON=/opt/ood

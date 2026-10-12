@@ -24,6 +24,14 @@ From: /scratch/markov3/users/mxa1026/containers/sif/rshiny.sif
     mkdir -p /etc/httpd/run /var/log/httpd
     chmod +x /opt/app/start-backend.sh
 
+    # Bake the idepGolem package — backend calls idepGolem::run_app() and
+    # the source tree is already at /opt/apps/idep (heavy deps ship in the
+    # rshiny base; dependencies=FALSE keeps them untouched).
+    /opt/rshiny/bin/Rscript -e 'remotes::install_local("/opt/apps/idep", dependencies=FALSE, upgrade="never")' \
+        || { echo 'FATAL: idepGolem install failed'; exit 1; }
+    /opt/rshiny/bin/Rscript -e 'stopifnot("idepGolem" %in% rownames(installed.packages()))' \
+        || { echo 'FATAL: idepGolem missing after install'; exit 1; }
+
 %environment
     export MARKOV3_APP_NAME=idep
     export OOD_COMMON=/opt/ood

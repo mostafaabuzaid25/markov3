@@ -31,6 +31,10 @@ mkdir -p "$APPTAINER_CACHEDIR" "$BUILD_ROOT/logs/$NAME" "$BUILD_ROOT/sif"
 # multi-TB local disk; the .sif itself is written back to scratch (a
 # plain file write is fine).
 WORK="$BUILD_ROOT/build/$NAME"
+# serialize same-app builds — a second job deleting our CWD kills apptainer
+# with 'stale NFS file handle'
+exec 9>"$BUILD_ROOT/build/.$NAME.lock"
+flock -w 300 9 || { echo "FATAL: another build of $NAME holds the lock"; exit 1; }
 # stale workdirs may contain userns-mapped files plain rm cannot delete
 rm -rf "$WORK" 2>/dev/null || unshare -Ur rm -rf "$WORK"
 mkdir -p "$WORK"
@@ -63,7 +67,7 @@ rm -rf "$APPTAINER_TMPDIR" 2>/dev/null || unshare -Ur rm -rf "$APPTAINER_TMPDIR"
 # keep only the .sif — wipe the workspace on failure too (build.log is in logs/)
 [ "$rc" -eq 0 ] || {
     echo "FATAL: apptainer build failed" | tee -a "$BUILD_ROOT/logs/$NAME/build.log"
-    rm -rf "$WORK" 2>/dev/null || unshare -Ur rm -rf "$WORK"; exit 1; }
+    cd "$BUILD_ROOT"; rm -rf "$WORK" 2>/dev/null || unshare -Ur rm -rf "$WORK"; exit 1; }
 "$APPTAINER" exec "${NAME}.sif" true || { echo "FATAL: sif exec smoke failed"; exit 1; }
 mv -f "${NAME}.sif" "$BUILD_ROOT/sif/${NAME}.sif.tmp" && \
     mv "$BUILD_ROOT/sif/${NAME}.sif.tmp" "$BUILD_ROOT/sif/${NAME}.sif"
@@ -71,4 +75,4 @@ echo "== deployed: $BUILD_ROOT/sif/${NAME}.sif ==" | tee -a "$BUILD_ROOT/logs/$N
 ls -la "$BUILD_ROOT/sif/${NAME}.sif" | tee -a "$BUILD_ROOT/logs/$NAME/build.log"
 sha256sum "$BUILD_ROOT/sif/${NAME}.sif" > "$BUILD_ROOT/sif/${NAME}.sif.sha256"
 echo "== build done: $(date -Is) ==" | tee -a "$BUILD_ROOT/logs/$NAME/build.log"
-rm -rf "$WORK" 2>/dev/null || unshare -Ur rm -rf "$WORK"
+cd "$BUILD_ROOT"; rm -rf "$WORK" 2>/dev/null || unshare -Ur rm -rf "$WORK"

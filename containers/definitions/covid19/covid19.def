@@ -28,8 +28,15 @@ From: /scratch/markov3/users/mxa1026/containers/sif/rshiny.sif
     wget -qO /tmp/covid19.tar.gz https://github.com/chrl3hr5/COVID-19/archive/refs/heads/main.tar.gz \
         || wget -qO /tmp/covid19.tar.gz https://github.com/chrl3hr5/COVID-19/archive/refs/heads/master.tar.gz
     tar -xzf /tmp/covid19.tar.gz -C /opt/app/covid19 --strip-components=1 && rm -f /tmp/covid19.tar.gz
-    # shiny deps used by the app (best-effort — app also gets a runtime rlib)
-    /opt/rshiny/bin/Rscript -e 'install.packages(c("shinydashboard","plotly","DT","leaflet","tidyverse","shinyWidgets","shinyjs","fresh","waiter","maps","geosphere"), repos="https://cloud.r-project.org", lib="/opt/rshiny/lib/R/library", Ncpus=8)' || echo "WARN: covid19 dep install partially failed"
+    # shiny deps used by the app — the full set its external/libraries.R
+    # sources; a partial install dies on first library() at runtime.
+    /opt/rshiny/bin/Rscript -e 'install.packages(c("shinydashboard","plotly","DT","leaflet","tidyverse","shinyWidgets","shinyjs","fresh","waiter","maps","geosphere","dashboardthemes","shinycssloaders","rnaturalearth","sf"), repos="https://cloud.r-project.org", lib="/opt/rshiny/lib/R/library", Ncpus=8)' \
+        || echo "WARN: covid19 dep install partially failed"
+    # COVID19 data-hub package (not on CRAN)
+    /opt/rshiny/bin/Rscript -e 'remotes::install_github("covid19datahub/COVID19", upgrade="never")' \
+        || echo "WARN: COVID19 install failed"
+    /opt/rshiny/bin/Rscript -e 'for(p in c("COVID19","dashboardthemes","shinycssloaders","leaflet","sf","rnaturalearth")) if(!requireNamespace(p, quietly=TRUE)) stop("missing: ",p)' \
+        || { echo 'FATAL: covid19 app deps incomplete'; exit 1; }
 
 %environment
     export MARKOV3_APP_NAME=covid19

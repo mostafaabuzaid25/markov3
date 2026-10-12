@@ -76,9 +76,20 @@ supervise_add $PROXY_PID ood-proxy
         [ -n "${TIMING_TSV:-}" ] && echo -e "T4_ready\t$(ts)" >> "$TIMING_TSV" 2>/dev/null || true
         exit 0
     fi
-    kill -0 $BACKEND_PID 2>/dev/null || { echo "$(date -Is) [start-web] backend died before ready" >&2; exit 1; }
+    kill -0 $BACKEND_PID 2>/dev/null || {
+        echo "$(date -Is) [start-web] backend died before ready" >&2
+        echo "----- backend.log tail -----" >&2
+        tail -60 "$RUN/logs/backend.log" >&2 2>/dev/null
+        echo "----------------------------" >&2
+        exit 1
+    }
     [ $(( $(date +%s) - t0 )) -gt "$HEALTH_TIMEOUT" ] && {
-        echo "$(date -Is) [start-web] readiness TIMEOUT after ${HEALTH_TIMEOUT}s" >&2; exit 1; }
+        echo "$(date -Is) [start-web] readiness TIMEOUT after ${HEALTH_TIMEOUT}s" >&2
+        echo "----- backend.log tail -----" >&2
+        tail -60 "$RUN/logs/backend.log" >&2 2>/dev/null
+        echo "----------------------------" >&2
+        exit 1
+    }
     sleep 0.5
   done ) &
 GATE_PID=$!

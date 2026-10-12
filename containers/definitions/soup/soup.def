@@ -33,6 +33,30 @@ From: /scratch/markov3/users/mxa1026/containers/sif/datasci.sif
     test -x /opt/envs/soup/bin/soup || { echo 'FATAL: soup binary missing'; exit 1; }
     /opt/envs/soup/bin/soup --help >/dev/null || true
 
+    # Bake Ollama (pinned, checksum-verified) + the approved default model.
+    # Sessions serve from /opt/ollama/models — the read-only squashfs makes
+    # runtime `ollama pull` fail closed; no runtime model downloads.
+    export OLLAMA_VERSION="0.40.3"
+    export OLLAMA_SHA256="ce6f8b671a699bf1ebafb28d60dbbabf4f37b30b499145fa308a8ba72de021d6"
+    dnf -y install zstd tar && dnf clean all && rm -rf /var/cache/dnf
+    curl -fsSL -o /tmp/ollama.tar.zst \
+        "https://github.com/ollama/ollama/releases/download/v${OLLAMA_VERSION}/ollama-linux-amd64.tar.zst"
+    echo "${OLLAMA_SHA256}  /tmp/ollama.tar.zst" | sha256sum -c - \
+        || { echo 'FATAL: ollama tarball checksum mismatch'; exit 1; }
+    mkdir -p /opt/ollama && tar --zstd -xf /tmp/ollama.tar.zst -C /opt/ollama
+    rm -f /tmp/ollama.tar.zst
+    test -x /opt/ollama/bin/ollama || { echo 'FATAL: /opt/ollama/bin/ollama missing'; exit 1; }
+    export OLLAMA_MODELS=/opt/ollama/models
+    ( /opt/ollama/bin/ollama serve & echo $! > /tmp/ollama.pid )
+    for i in $(seq 1 30); do
+        /opt/ollama/bin/ollama list >/dev/null 2>&1 && break; sleep 2
+    done
+    /opt/ollama/bin/ollama pull llama3.2:1b \
+        || { echo 'FATAL: model pull failed'; kill "$(cat /tmp/ollama.pid)"; exit 1; }
+    kill "$(cat /tmp/ollama.pid)" 2>/dev/null || true
+    find /opt/ollama/models -name '*llama3.2*' | grep -q . \
+        || { echo 'FATAL: baked model missing'; exit 1; }
+
 %environment
     export MARKOV3_APP_NAME=soup
     export OOD_COMMON=/opt/ood
