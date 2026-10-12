@@ -40,7 +40,7 @@ batch_connect:
     # compiled-in /usr/share and /etc/xdg — repoint them at the runtime
     export XDG_DATA_DIRS="<%= vnc_rt %>/usr/share:/usr/share:/usr/local/share"
     export XDG_CONFIG_DIRS="<%= vnc_rt %>/etc/xdg:/etc/xdg"
-    export LD_LIBRARY_PATH="<%= vnc_rt %>/opt/libjpeg-turbo/lib64:<%= vnc_rt %>/usr/lib64:$LD_LIBRARY_PATH"
+    export LD_LIBRARY_PATH="<%= vnc_rt %>/opt/libjpeg-turbo/lib64:<%= vnc_rt %>/usr/lib64/mutter-8:<%= vnc_rt %>/usr/lib64:$LD_LIBRARY_PATH"
     export PYTHONPATH="<%= vnc_rt %>/usr/lib/python3.9/site-packages:$PYTHONPATH"
     export XDG_RUNTIME_DIR=$TMPDIR
     export DEVIN_HOME=<%= devin_rt %>

@@ -32,15 +32,16 @@ done
   set -x
   # Kiosk: window manager + settings only — no panel, desktop icons, or
   # appfinder. Devin IS the session; its exit ends the session.
-  if command -v xfwm4 >/dev/null 2>&1; then
-    # --replace: OOD's vnc xstartup already runs a minimal WM; take the
-    # screen over or xfwm4 exits with "another window manager is running"
+  # openbox first: it's the only runtime WM with no compiled-in /usr
+  # paths (xfwm4 needs /usr/share/xfwm4/defaults, mutter needs
+  # /usr/lib64/mutter-8/plugins — both die natively). --replace: OOD's
+  # vnc xstartup already runs a minimal WM; take the screen over.
+  if command -v openbox >/dev/null 2>&1; then
+    openbox --replace &
+    xfsettingsd --sm-client-disable &
+  elif command -v xfwm4 >/dev/null 2>&1; then
     xfwm4 --replace --compositor=off --sm-client-disable &
     xfsettingsd --sm-client-disable &
-  elif command -v openbox >/dev/null 2>&1; then
-    openbox &
-  elif command -v metacity >/dev/null 2>&1; then
-    metacity &
   else
     twm 2>/dev/null &
   fi
@@ -98,14 +99,12 @@ set -x
 "${DEVIN_HOME}/bin/devin-desktop" --no-sandbox --disable-gpu --disable-dev-shm-usage \
     --ozone-platform=x11 --unity-launch --kiosk "$HOME" &
 (
-  _xfwm_tries=0
   while true; do  # session-lifetime: wrapper scripts can exec/fork
-    if ! pgrep -x xfwm4 >/dev/null 2>&1 && ! pgrep -x mutter >/dev/null 2>&1; then
-      if [ "$_xfwm_tries" -lt 3 ] && command -v xfwm4 >/dev/null 2>&1; then
+    if ! pgrep -x openbox >/dev/null 2>&1 && ! pgrep -x xfwm4 >/dev/null 2>&1; then
+      if command -v openbox >/dev/null 2>&1; then
+        openbox --replace >/dev/null 2>&1 &
+      elif command -v xfwm4 >/dev/null 2>&1; then
         xfwm4 --replace --compositor=off >/dev/null 2>&1 &
-        _xfwm_tries=$((_xfwm_tries + 1))
-      elif command -v mutter >/dev/null 2>&1; then
-        mutter --replace >/dev/null 2>&1 &
       fi
     fi
     # maximize every real window each pass — kiosk means the app fills
