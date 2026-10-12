@@ -60,8 +60,10 @@ for attempt in 1 2; do
         2>&1 | tee -a "$BUILD_ROOT/logs/$NAME/build.log" && { rc=0; break; }
 done
 rm -rf "$APPTAINER_TMPDIR" 2>/dev/null || unshare -Ur rm -rf "$APPTAINER_TMPDIR"
+# keep only the .sif — wipe the workspace on failure too (build.log is in logs/)
 [ "$rc" -eq 0 ] || {
-    echo "FATAL: apptainer build failed" | tee -a "$BUILD_ROOT/logs/$NAME/build.log"; exit 1; }
+    echo "FATAL: apptainer build failed" | tee -a "$BUILD_ROOT/logs/$NAME/build.log"
+    rm -rf "$WORK" 2>/dev/null || unshare -Ur rm -rf "$WORK"; exit 1; }
 "$APPTAINER" exec "${NAME}.sif" true || { echo "FATAL: sif exec smoke failed"; exit 1; }
 mv -f "${NAME}.sif" "$BUILD_ROOT/sif/${NAME}.sif.tmp" && \
     mv "$BUILD_ROOT/sif/${NAME}.sif.tmp" "$BUILD_ROOT/sif/${NAME}.sif"
@@ -69,3 +71,4 @@ echo "== deployed: $BUILD_ROOT/sif/${NAME}.sif ==" | tee -a "$BUILD_ROOT/logs/$N
 ls -la "$BUILD_ROOT/sif/${NAME}.sif" | tee -a "$BUILD_ROOT/logs/$NAME/build.log"
 sha256sum "$BUILD_ROOT/sif/${NAME}.sif" > "$BUILD_ROOT/sif/${NAME}.sif.sha256"
 echo "== build done: $(date -Is) ==" | tee -a "$BUILD_ROOT/logs/$NAME/build.log"
+rm -rf "$WORK" 2>/dev/null || unshare -Ur rm -rf "$WORK"
