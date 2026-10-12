@@ -4,6 +4,11 @@
     if Integer(num_gpu) > 0
       slurm_args += [ "--gpus-per-node", "#{num_gpu}" ]
     end
+
+    # Native runtimes staged on scratch (extracted once from the
+    # rhel9-xfce SIF + the Devin release tarball) — no container.
+    vnc_rt = "/scratch/markov3/users/vnc-runtime"
+    devin_rt = "/scratch/markov3/users/devin-runtime/Devin"
 %>
 
 script:
@@ -18,17 +23,22 @@ script:
 
 batch_connect:
   template: "vnc"
-  websockify_cmd: '/usr/bin/websockify'
-  # Runs NATIVELY on the compute node — no apptainer. The Devin Desktop
-  # payload lives on shared scratch (extracted once from the release
-  # tarball); TurboVNC/websockify/XFCE come from the host.
+  websockify_cmd: '<%= vnc_rt %>/usr/bin/websockify'
+  # Runs NATIVELY on the compute node — no apptainer. TurboVNC,
+  # websockify, XFCE tools come from the scratch vnc-runtime (el9
+  # binaries lifted from rhel9-xfce); the Devin payload comes from
+  # the scratch devin-runtime.
   script_wrapper: |
     cat << "CTRSCRIPT" > container.sh
     # # # # # # # # # # # # #
     # START: session script (runs on the host OS)
-    export PATH="$PATH:/opt/TurboVNC/bin:/usr/local/ha/extbin"
+    # runtime paths APPENDED — its usr/bin shadows system coreutils
+    # wrappers with a #!/usr/bin/coreutils shebang; host tools must win.
+    export PATH="$PATH:<%= vnc_rt %>/opt/TurboVNC/bin:<%= vnc_rt %>/usr/bin"
+    export LD_LIBRARY_PATH="<%= vnc_rt %>/opt/libjpeg-turbo/lib64:<%= vnc_rt %>/usr/lib64:$LD_LIBRARY_PATH"
+    export PYTHONPATH="<%= vnc_rt %>/usr/lib/python3.9/site-packages:$PYTHONPATH"
     export XDG_RUNTIME_DIR=$TMPDIR
-    export DEVIN_HOME=/scratch/markov3/users/devin-runtime/Devin
+    export DEVIN_HOME=<%= devin_rt %>
     %s
     # END: session script
     # # # # # # # # # # # # #
